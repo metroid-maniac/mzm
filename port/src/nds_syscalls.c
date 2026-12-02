@@ -197,7 +197,7 @@ u32 MidiKey2Freq(u32 *wd, u8 mk, u8 fp)
         65536u, 69433u, 73562u, 77936u, 82570u, 87480u,
         92682u, 98193u, 104032u, 110218u, 116772u, 123715u, 131072u
     };
-    u32 baseFreq;
+    u32 rawFreq;
     s32 keyDiff;
     s32 octaves;
     s32 semi;
@@ -207,8 +207,8 @@ u32 MidiKey2Freq(u32 *wd, u8 mk, u8 fp)
     if (!wd)
         return 13379u;
 
-    baseFreq = nds_read_rom_u32(wd, 4) >> 10; /* WaveData.freq >> 10 (Hz at MIDI key 60) */
-    if (baseFreq == 0)
+    rawFreq = nds_read_rom_u32(wd, 4); /* WaveData.freq (Hz * 1024 at MIDI key 60) */
+    if (rawFreq == 0)
         return 13379u;
 
     keyDiff = (s32)mk - 60;
@@ -222,14 +222,14 @@ u32 MidiKey2Freq(u32 *wd, u8 mk, u8 fp)
 
     /* Linear interpolation between semitone[semi] and semitone[semi+1] by fp/256 */
     scale = kSemiTable[semi] + (((kSemiTable[semi + 1] - kSemiTable[semi]) * (u32)fp) >> 8);
-    freq = ((u64)baseFreq * (u64)scale) >> 16;
+    freq = ((u64)rawFreq * (u64)scale) >> 16;
 
     if (octaves > 0)
         freq <<= octaves;
     else if (octaves < 0)
         freq >>= (-octaves);
 
-    return (u32)freq;
+    return (u32)((freq + 512u) >> 10);
 }
 
 int Multiboot(void *mbp)

@@ -17,6 +17,9 @@ extern void CallbackCallVcount(void);
 /* HBlank DMA hook in nds_dma.c */
 extern void nds_hdma_vblank_reset(void);
 extern void nds_hdma_hblank_step(u16 gba_line);
+extern u8 nds_hdma_is_active(void);
+
+void nds_hal_update_hblank_irq(void);
 
 /* VROM, SRAM & Audio hooks */
 extern u8 nds_vrom_init(const char *romPath);
@@ -32,21 +35,23 @@ extern unsigned int nds_sram_is_dldi(void);
 extern void nds_audio_vblank_tick(void);
 extern void nds_audio_psg_write(u32 regAddr, u16 val, u8 is8Bit);
 
-/* Shadowed GBA I/O registers */
-static u16 sGbaDispcnt = 0;
-static u16 sGbaDispstat = 0;
-static u16 sGbaIe = 0;
-static u16 sGbaIf = 0;
-static u16 sGbaIme = 0;
-static u16 sGbaWaitcnt = 0;
-static u16 sGbaBgHofs[4] = {0, 0, 0, 0};
-static u16 sGbaBgVofs[4] = {0, 0, 0, 0};
-static u16 sGbaWin0H = 0, sGbaWin1H = 0;
-static u16 sGbaWin0V = 0, sGbaWin1V = 0;
+/* Shadowed GBA I/O registers (placed in DTCM for zero-wait-state HBlank/VBlank/IO access) */
+static u16 sGbaDispcnt __attribute__((section(".dtcm"))) = 0;
+static u16 sGbaDispstat __attribute__((section(".dtcm"))) = 0;
+static u16 sGbaIe __attribute__((section(".dtcm"))) = 0;
+static u16 sGbaIf __attribute__((section(".dtcm"))) = 0;
+static u16 sGbaIme __attribute__((section(".dtcm"))) = 0;
+static u16 sGbaWaitcnt __attribute__((section(".dtcm"))) = 0;
+static u16 sGbaBgHofs[4] __attribute__((section(".dtcm"))) = {0, 0, 0, 0};
+static u16 sGbaBgVofs[4] __attribute__((section(".dtcm"))) = {0, 0, 0, 0};
+static u16 sGbaWin0H __attribute__((section(".dtcm"))) = 0;
+static u16 sGbaWin1H __attribute__((section(".dtcm"))) = 0;
+static u16 sGbaWin0V __attribute__((section(".dtcm"))) = 0;
+static u16 sGbaWin1V __attribute__((section(".dtcm"))) = 0;
 
-volatile u8 gNdsInIrq = 0;
+volatile u8 gNdsInIrq __attribute__((section(".dtcm"))) = 0;
 
-static void nds_vblank_isr(void)
+static void __attribute__((section(".itcm"))) nds_vblank_isr(void)
 {
     gNdsInIrq = 1;
     nds_hdma_vblank_reset();
@@ -59,17 +64,20 @@ static void nds_vblank_isr(void)
     gNdsInIrq = 0;
 }
 
-static void nds_hblank_isr(void)
+static void __attribute__((section(".itcm"))) nds_hblank_isr(void)
 {
     u16 vcount = *(vu16 *)0x04000006;
 
     gNdsInIrq = 1;
+    /* HBlank DMA0 loads the next scanline's value: NDS vcount 15..174 sets up GBA lines 0..159 (NDS 16..175) */
+    if (vcount >= (NDS_SCREEN_OFFSET_Y - 1) && vcount < (NDS_SCREEN_OFFSET_Y - 1 + 160))
+    {
+        nds_hdma_hblank_step((u16)(vcount - (NDS_SCREEN_OFFSET_Y - 1)));
+    }
+
     if (vcount >= NDS_SCREEN_OFFSET_Y && vcount < (NDS_SCREEN_OFFSET_Y + 160))
     {
-        u16 gba_line = vcount - NDS_SCREEN_OFFSET_Y;
-        nds_hdma_hblank_step(gba_line);
-
-        if (sGbaIme && (sGbaIe & 0x0002u))
+        if (sGbaIme && (sGbaDispstat & (1u << 4)) && (sGbaIe & 0x0002u))
         {
             CallbackCallHblank();
         }
@@ -77,12 +85,20 @@ static void nds_hblank_isr(void)
     gNdsInIrq = 0;
 }
 
+void nds_hal_update_hblank_irq(void)
+{
+    if (nds_hdma_is_active() || ((sGbaDispstat & (1u << 4)) && (sGbaIe & 0x0002u)))
+        irqEnable(IRQ_HBLANK);
+    else
+        irqDisable(IRQ_HBLANK);
+}
+
 /* Upstream MZM state for bottom-screen debug display */
 extern u16 gMainGameMode;
 extern u8 gSubGameMode1;
 extern u16 gFrameCounter16Bit;
 
-static u32 sNdsFrameCount = 0;
+static u32 sNdsFrameCount __attribute__((section(".dtcm"))) = 0;
 
 void nds_hal_init(const char *romPath)
 {
@@ -107,8 +123,9 @@ void nds_hal_init(const char *romPath)
     memset((void *)0x05000000, 0, 0x400);
     memset((void *)0x07000000, 0, 0x400);
 
-    /* Start with Main Engine blanked in 2D mode */
+    /* Start with Main Engine blanked in 2D mode, normal brightness */
     *(vu32 *)0x04000000 = (1u << 16) | (1u << 7);
+    *(vu16 *)0x0400006C = 0; /* Main Engine REG_MASTER_BRIGHT = 0 */
 
     /* Initialize NitroFS VROM (Slot-1 primary, automatic DLDI fallback on flashcarts) */
     iprintf("Initializing NitroFS VROM...\n");
@@ -147,7 +164,7 @@ void nds_halt_vblank(void)
     }
 }
 
-void *nds_translate_vram_ptr(void *ptr)
+void * __attribute__((section(".itcm"))) nds_translate_vram_ptr(void *ptr)
 {
     u32 addr = (u32)ptr;
     if (addr >= 0x06010000u && addr < 0x06018000u)
@@ -155,7 +172,7 @@ void *nds_translate_vram_ptr(void *ptr)
     return ptr;
 }
 
-const void *nds_translate_vram_cptr(const void *ptr)
+const void * __attribute__((section(".itcm"))) nds_translate_vram_cptr(const void *ptr)
 {
     u32 addr = (u32)ptr;
     if (addr >= 0x06010000u && addr < 0x06018000u)
@@ -163,18 +180,26 @@ const void *nds_translate_vram_cptr(const void *ptr)
     return ptr;
 }
 
-static u16 offset_win_h(u16 val)
+static u16 __attribute__((section(".itcm"))) offset_win_h(u16 val)
 {
     if (val == 0)
         return 0;
     u32 left = ((val >> 8) & 0xFFu) + NDS_SCREEN_OFFSET_X;
-    u32 right = (val & 0xFFu) + NDS_SCREEN_OFFSET_X;
-    if (left > 255) left = 255;
-    if (right > 255) right = 255;
+    u32 right = val & 0xFFu;
+    if (left > 255u)
+        left = 255u;
+    if (right == 0)
+        right = 240u + NDS_SCREEN_OFFSET_X;
+    else
+    {
+        right += NDS_SCREEN_OFFSET_X;
+        if (right > 255u)
+            right = 255u;
+    }
     return (u16)((left << 8) | right);
 }
 
-static u16 offset_win_v(u16 val)
+static u16 __attribute__((section(".itcm"))) offset_win_v(u16 val)
 {
     if (val == 0)
         return 0;
@@ -185,7 +210,7 @@ static u16 offset_win_v(u16 val)
     return (u16)((top << 8) | bottom);
 }
 
-u16 nds_io_write16(void *addr, u16 val)
+u16 __attribute__((section(".itcm"))) nds_io_write16(void *addr, u16 val)
 {
     u32 a = (u32)addr;
 
@@ -208,10 +233,7 @@ u16 nds_io_write16(void *addr, u16 val)
         }
         case 0x04000004u: /* REG_DISPSTAT */
             sGbaDispstat = val;
-            if (val & (1u << 4))
-                irqEnable(IRQ_HBLANK);
-            else
-                irqDisable(IRQ_HBLANK);
+            nds_hal_update_hblank_irq();
             break;
 
         case 0x04000010u: sGbaBgHofs[0] = val; *(vu16 *)a = (u16)(val - NDS_SCREEN_OFFSET_X); break;
@@ -230,10 +252,7 @@ u16 nds_io_write16(void *addr, u16 val)
 
         case 0x04000200u: /* REG_IE */
             sGbaIe = val;
-            if (val & 0x0002u)
-                irqEnable(IRQ_HBLANK);
-            else
-                irqDisable(IRQ_HBLANK);
+            nds_hal_update_hblank_irq();
             break;
         case 0x04000202u: /* REG_IF */
             sGbaIf &= (u16)~val;
@@ -262,7 +281,7 @@ u16 nds_io_write16(void *addr, u16 val)
     return val;
 }
 
-u8 nds_io_write8(void *addr, u8 val)
+u8 __attribute__((section(".itcm"))) nds_io_write8(void *addr, u8 val)
 {
     u32 a = (u32)addr;
     if (a < 0x04000000u || a >= 0x04000400u)
@@ -288,7 +307,7 @@ u8 nds_io_write8(void *addr, u8 val)
     return val;
 }
 
-u32 nds_io_write32(void *addr, u32 val)
+u32 __attribute__((section(".itcm"))) nds_io_write32(void *addr, u32 val)
 {
     u32 a = (u32)addr;
     if (a < 0x04000000u || a >= 0x04000400u)
@@ -302,13 +321,13 @@ u32 nds_io_write32(void *addr, u32 val)
     return val;
 }
 
-u64 nds_io_write64(void *addr, u64 val)
+u64 __attribute__((section(".itcm"))) nds_io_write64(void *addr, u64 val)
 {
     *(vu64 *)nds_translate_vram_ptr(addr) = val;
     return val;
 }
 
-u16 nds_io_read16(const void *addr)
+u16 __attribute__((section(".itcm"))) nds_io_read16(const void *addr)
 {
     u32 a = (u32)addr;
     if (a < 0x04000000u || a >= 0x04000400u)
@@ -346,7 +365,7 @@ u16 nds_io_read16(const void *addr)
     }
 }
 
-u8 nds_io_read8(const void *addr)
+u8 __attribute__((section(".itcm"))) nds_io_read8(const void *addr)
 {
     u32 a = (u32)addr;
     if (a < 0x04000000u || a >= 0x04000400u)
@@ -360,7 +379,7 @@ u8 nds_io_read8(const void *addr)
     return 0;
 }
 
-u32 nds_io_read32(const void *addr)
+u32 __attribute__((section(".itcm"))) nds_io_read32(const void *addr)
 {
     u32 a = (u32)addr;
     if (a < 0x04000000u || a >= 0x04000400u)
@@ -369,7 +388,7 @@ u32 nds_io_read32(const void *addr)
     return (u32)nds_io_read16(addr) | ((u32)nds_io_read16((const u8 *)addr + 2) << 16);
 }
 
-u64 nds_io_read64(const void *addr)
+u64 __attribute__((section(".itcm"))) nds_io_read64(const void *addr)
 {
     return *(const vu64 *)nds_translate_vram_cptr(addr);
 }

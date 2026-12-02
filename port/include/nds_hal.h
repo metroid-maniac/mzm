@@ -32,6 +32,8 @@ void nds_dma_set(u8 channel, const void *src, void *dst, u32 cnt);
 void nds_oam_copy(const void *src, u32 byteLen);
 void *nds_translate_vram_ptr(void *ptr);
 const void *nds_translate_vram_cptr(const void *ptr);
+boolu8 nds_hdma_is_active(void);
+void nds_hal_update_hblank_irq(void);
 
 /* NDS Cartridge / DLDI Save Memory */
 void nds_sram_init(const char *romPath, u8 useDldi);

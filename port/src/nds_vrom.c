@@ -9,22 +9,25 @@
 #define NDS_VROM_END  0x09000000u
 
 /*
- * Virtual ROM (0x08000000+) NitroFS LRU Page Cache.
+ * Virtual ROM (0x08000000+) NitroFS 4-Way Set-Associative LRU Page Cache.
  * Primary: Standard retail Slot-1 0xB7 ROM reads (works out of the box on emulators).
  * Fallback: Standard libnds DLDI / libfat (works on all DS flashcarts, e.g. DSPico/R4/Acekard).
- * 16 pages * 4 KB = 64 KB RAM cache.
+ * 16 sets * 4 ways = 64 pages * 4 KB = 256 KB RAM cache (metadata in DTCM, hot paths in ITCM).
  */
 #define VROM_PAGE_SHIFT 12
 #define VROM_PAGE_SIZE  (1u << VROM_PAGE_SHIFT)
 #define VROM_PAGE_MASK  (VROM_PAGE_SIZE - 1u)
-#define VROM_NUM_PAGES  16
+#define VROM_NUM_SETS   16
+#define VROM_SET_MASK   (VROM_NUM_SETS - 1u)
+#define VROM_NUM_WAYS   4
+#define VROM_NUM_PAGES  (VROM_NUM_SETS * VROM_NUM_WAYS)
 
 #define NDS_CARD_READ_FLAGS (CARD_ACTIVATE | CARD_nRESET | CARD_BLK_SIZE(1) | CARD_DELAY1(0x18) | CARD_DELAY2(0x10))
 
-static u32 sCardReadFlags = NDS_CARD_READ_FLAGS;
-static u32 sVromRomOffset = 0;
-static u32 sVromRomSize = 0;
-static FILE *sVromFile = NULL;
+static u32 sCardReadFlags __attribute__((section(".dtcm"))) = NDS_CARD_READ_FLAGS;
+static u32 sVromRomOffset __attribute__((section(".dtcm"))) = 0;
+static u32 sVromRomSize __attribute__((section(".dtcm"))) = 0;
+static FILE *sVromFile __attribute__((section(".dtcm"))) = NULL;
 static u32 sDebugFatOff = 0;
 static u32 sDebugFat0 = 0;
 static u32 sDebugFat1 = 0;
@@ -34,9 +37,9 @@ unsigned int nds_vrom_get_debug_f0(void)  { return (unsigned int)sDebugFat0; }
 unsigned int nds_vrom_get_debug_f1(void)  { return (unsigned int)sDebugFat1; }
 unsigned int nds_vrom_is_dldi(void)       { return (sVromFile != NULL) ? 1u : 0u; }
 static u8 sVromCacheData[VROM_NUM_PAGES][VROM_PAGE_SIZE] __attribute__((aligned(4)));
-static u32 sVromPageTag[VROM_NUM_PAGES];
-static u32 sVromPageStamp[VROM_NUM_PAGES];
-static u32 sVromClock = 1;
+static u32 sVromPageTag[VROM_NUM_PAGES] __attribute__((section(".sbss")));
+static u32 sVromPageStamp[VROM_NUM_PAGES] __attribute__((section(".sbss")));
+static u32 sVromClock __attribute__((section(".dtcm"))) = 1;
 
 static void card_read_sector_512(u32 romAddrAligned, u32 *dst128Words)
 {
@@ -172,13 +175,15 @@ u8 nds_vrom_init(const char *romPath)
     return 0;
 }
 
-static const u8 *vrom_fetch_page(u32 page_idx)
+static const u8 * __attribute__((section(".itcm"), long_call)) vrom_fetch_page(u32 page_idx)
 {
+    u32 base = (page_idx & VROM_SET_MASK) * VROM_NUM_WAYS;
+    u32 end = base + VROM_NUM_WAYS;
     u32 i;
-    u32 lru_slot = 0;
+    u32 lru_slot = base;
     u32 min_stamp = 0xFFFFFFFFu;
 
-    for (i = 0; i < VROM_NUM_PAGES; i++)
+    for (i = base; i < end; i++)
     {
         if (sVromPageTag[i] == page_idx)
         {
@@ -230,7 +235,7 @@ static const u8 *vrom_fetch_page(u32 page_idx)
     return sVromCacheData[lru_slot];
 }
 
-void nds_vrom_read(unsigned int vrom_addr, void *dst, unsigned int len)
+void __attribute__((section(".itcm"))) nds_vrom_read(unsigned int vrom_addr, void *dst, unsigned int len)
 {
     u32 offset = vrom_addr - NDS_VROM_BASE;
     u8 *out = (u8 *)dst;
@@ -254,21 +259,21 @@ void nds_vrom_read(unsigned int vrom_addr, void *dst, unsigned int len)
     }
 }
 
-u8 nds_vrom_read8(unsigned int vrom_addr)
+u8 __attribute__((section(".itcm"))) nds_vrom_read8(unsigned int vrom_addr)
 {
     u32 offset = vrom_addr - NDS_VROM_BASE;
     const u8 *page = vrom_fetch_page(offset >> VROM_PAGE_SHIFT);
     return page[offset & VROM_PAGE_MASK];
 }
 
-u16 nds_vrom_read16(unsigned int vrom_addr)
+u16 __attribute__((section(".itcm"))) nds_vrom_read16(unsigned int vrom_addr)
 {
     u8 buf[2];
     nds_vrom_read(vrom_addr, buf, 2);
     return (u16)buf[0] | ((u16)buf[1] << 8);
 }
 
-unsigned int nds_vrom_read32(unsigned int vrom_addr)
+unsigned int __attribute__((section(".itcm"))) nds_vrom_read32(unsigned int vrom_addr)
 {
     u8 buf[4];
     nds_vrom_read(vrom_addr, buf, 4);
@@ -276,7 +281,7 @@ unsigned int nds_vrom_read32(unsigned int vrom_addr)
          | ((unsigned int)buf[2] << 16) | ((unsigned int)buf[3] << 24);
 }
 
-u8 nds_read_rom_u8(const void *ptr, unsigned int offset)
+u8 __attribute__((section(".itcm"))) nds_read_rom_u8(const void *ptr, unsigned int offset)
 {
     const u8 *p = (const u8 *)ptr + offset;
     u32 addr = (u32)p;
@@ -285,7 +290,7 @@ u8 nds_read_rom_u8(const void *ptr, unsigned int offset)
     return *p;
 }
 
-unsigned int nds_read_rom_u32(const void *ptr, unsigned int offset)
+unsigned int __attribute__((section(".itcm"))) nds_read_rom_u32(const void *ptr, unsigned int offset)
 {
     const u8 *p = (const u8 *)ptr + offset;
     u32 addr = (u32)p;

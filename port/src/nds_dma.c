@@ -6,12 +6,21 @@
 
 #include <string.h>
 
-/* HBlank DMA0 state (used by haze.c for per-scanline BG scroll / color effects) */
-static boolu8 sHdmaActive = FALSE;
-static const u8 *sHdmaSrc = NULL;
-static void *sHdmaDst = NULL;
-static u32 sHdmaCount = 0;
-static u8 sHdmaBitSize = 16;
+/* Linker symbols for MZM hot IWRAM globals placed in DTCM */
+extern u8 __mzm_dtcm_start[];
+extern u8 __mzm_dtcm_end[];
+
+/* HBlank DMA0 state in DTCM (runs 160x/frame in HBlank ISR) */
+static boolu8 sHdmaActive __attribute__((section(".dtcm"))) = FALSE;
+static const u8 *sHdmaSrc __attribute__((section(".dtcm"))) = NULL;
+static void *sHdmaDst __attribute__((section(".dtcm"))) = NULL;
+static u32 sHdmaCount __attribute__((section(".dtcm"))) = 0;
+static u8 sHdmaBitSize __attribute__((section(".dtcm"))) = 16;
+
+boolu8 nds_hdma_is_active(void)
+{
+    return sHdmaActive;
+}
 
 void nds_hdma_vblank_reset(void)
 {
@@ -20,7 +29,7 @@ void nds_hdma_vblank_reset(void)
 
 void nds_hdma_hblank_step(u16 gba_line)
 {
-    if (!sHdmaActive || !sHdmaSrc || !sHdmaDst)
+    if (!sHdmaActive || !sHdmaSrc || !sHdmaDst || gba_line >= 160u)
         return;
 
     if (sHdmaBitSize == 32)
@@ -38,6 +47,21 @@ void nds_hdma_hblank_step(u16 gba_line)
             nds_io_write16((u8 *)sHdmaDst + i * 2, src16[i]);
     }
 }
+
+/* GBA/NDS OBJ dimensions indexed by [shape (attr0 bits 14-15)][size (attr1 bits 14-15)] */
+static const u8 sOamWidth[4][4] = {
+    {  8, 16, 32, 64 }, /* Square */
+    { 16, 32, 32, 64 }, /* Wide */
+    {  8,  8, 16, 32 }, /* Tall */
+    {  8,  8,  8,  8 }, /* Prohibited */
+};
+
+static const u8 sOamHeight[4][4] = {
+    {  8, 16, 32, 64 }, /* Square */
+    {  8,  8, 16, 32 }, /* Wide */
+    { 16, 32, 32, 64 }, /* Tall */
+    {  8,  8,  8,  8 }, /* Prohibited */
+};
 
 void nds_oam_copy(const void *src, u32 byteLen)
 {
@@ -57,20 +81,42 @@ void nds_oam_copy(const void *src, u32 byteLen)
         u16 aff   = s[i * 4 + 3];
 
         u16 objMode = attr0 & 0x0300u;
-        u16 y = attr0 & 0x00FFu;
 
-        /* Hide sprites that are disabled or parked offscreen below GBA 160px */
-        if (objMode == 0x0200u || (y >= 160u && y < 224u) || y == 0xFFu)
+        if (objMode == 0x0200u)
         {
-            attr0 = (attr0 & ~0x0300u) | 0x0200u;
+            /* Already disabled */
         }
         else
         {
-            u16 newY = (u16)((y + NDS_SCREEN_OFFSET_Y) & 0x00FFu);
+            u16 y = attr0 & 0x00FFu;
             u16 x = attr1 & 0x01FFu;
-            u16 newX = (u16)((x + NDS_SCREEN_OFFSET_X) & 0x01FFu);
-            attr0 = (attr0 & 0xFF00u) | newY;
-            attr1 = (attr1 & 0xFE00u) | newX;
+            u32 shape = (attr0 >> 14) & 3u;
+            u32 size  = (attr1 >> 14) & 3u;
+            u32 w = sOamWidth[shape][size];
+            u32 h = sOamHeight[shape][size];
+
+            if (objMode == 0x0300u) /* Affine double-size */
+            {
+                w <<= 1;
+                h <<= 1;
+            }
+
+            /*
+             * Hide sprites completely outside GBA [0, 240) x [0, 160), including
+             * unused OAM entries parked by ResetFreeOam() at (x=255, y=255), while
+             * preserving sprites wrapping across the top (y + h > 256) or left (x + w > 512) edge.
+             */
+            if ((y >= 160u && (y + h) <= 256u) || (x >= 240u && (x + w) <= 512u))
+            {
+                attr0 = (attr0 & ~0x0300u) | 0x0200u;
+            }
+            else
+            {
+                u16 newY = (u16)((y + NDS_SCREEN_OFFSET_Y) & 0x00FFu);
+                u16 newX = (u16)((x + NDS_SCREEN_OFFSET_X) & 0x01FFu);
+                attr0 = (attr0 & 0xFF00u) | newY;
+                attr1 = (attr1 & 0xFE00u) | newX;
+            }
         }
 
         d[i * 4 + 0] = attr0;
@@ -83,6 +129,58 @@ void nds_oam_copy(const void *src, u32 byteLen)
 static void copy_chunk(const void *src, void *dst, u32 len, u8 bitSize)
 {
     u32 dAddr = (u32)dst;
+
+    /* Route DMA transfers targeting GBA I/O registers through the HAL translation layer */
+    if (dAddr >= 0x04000000u && dAddr < 0x04000400u)
+    {
+        if (nds_is_vrom(src))
+        {
+            u8 buf[64];
+            u32 sAddr = (u32)src;
+            u8 *d = (u8 *)dst;
+            while (len > 0)
+            {
+                u32 chunk = len > sizeof(buf) ? sizeof(buf) : len;
+                nds_vrom_read(sAddr, buf, chunk);
+                if (bitSize == 32 && (chunk & 3) == 0)
+                {
+                    const u32 *s32 = (const u32 *)buf;
+                    u32 i, n = chunk >> 2;
+                    for (i = 0; i < n; i++)
+                        nds_io_write32(d + i * 4, s32[i]);
+                }
+                else
+                {
+                    const u16 *s16 = (const u16 *)buf;
+                    u32 i, n = chunk >> 1;
+                    for (i = 0; i < n; i++)
+                        nds_io_write16(d + i * 2, s16[i]);
+                }
+                sAddr += chunk;
+                d += chunk;
+                len -= chunk;
+            }
+        }
+        else
+        {
+            src = nds_translate_vram_cptr(src);
+            if (bitSize == 32 && (len & 3) == 0 && (((u32)src & 3) == 0))
+            {
+                const u32 *s32 = (const u32 *)src;
+                u32 i, n = len >> 2;
+                for (i = 0; i < n; i++)
+                    nds_io_write32((u8 *)dst + i * 4, s32[i]);
+            }
+            else
+            {
+                const u16 *s16 = (const u16 *)src;
+                u32 i, n = len >> 1;
+                for (i = 0; i < n; i++)
+                    nds_io_write16((u8 *)dst + i * 2, s16[i]);
+            }
+        }
+        return;
+    }
 
     /* Intercept OAM transfers to apply 240x160 -> 256x192 centering */
     if (dAddr == (u32)OAM_BASE)
@@ -165,6 +263,14 @@ static void fill_chunk(u32 value, void *dst, u32 len, u8 bitSize)
 {
     u32 dAddr = (u32)dst;
 
+    /* When init_game / soft_reset wipes IWRAM_BASE, also clear MZM globals relocated to DTCM */
+    if (dst == (void *)IWRAM_BASE && value == 0 && len >= 0x4000u)
+    {
+        u32 dtcmLen = (u32)(__mzm_dtcm_end - __mzm_dtcm_start);
+        if (dtcmLen > 0)
+            memset(__mzm_dtcm_start, 0, dtcmLen);
+    }
+
     /* Split fills crossing GBA BG VRAM -> OBJ VRAM */
     if (dAddr >= 0x06000000u && dAddr < 0x06010000u && (dAddr + len) > 0x06010000u)
     {
@@ -217,7 +323,11 @@ void nds_dma_set(u8 channel, const void *src, void *dst, u32 cnt)
     {
         if (!(cntHi & DMA_ENABLE))
         {
-            sHdmaActive = FALSE;
+            if (sHdmaActive)
+            {
+                sHdmaActive = FALSE;
+                nds_hal_update_hblank_irq();
+            }
             return;
         }
         if ((cntHi & DMA_START_MASK) == DMA_START_HBLANK)
@@ -226,8 +336,17 @@ void nds_dma_set(u8 channel, const void *src, void *dst, u32 cnt)
             sHdmaDst = dst;
             sHdmaCount = count ? count : 1;
             sHdmaBitSize = bitSize;
-            sHdmaActive = TRUE;
+            if (!sHdmaActive)
+            {
+                sHdmaActive = TRUE;
+                nds_hal_update_hblank_irq();
+            }
             return;
+        }
+        if (sHdmaActive)
+        {
+            sHdmaActive = FALSE;
+            nds_hal_update_hblank_irq();
         }
     }
 

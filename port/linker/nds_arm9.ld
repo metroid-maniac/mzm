@@ -37,7 +37,7 @@ SECTIONS
 	{
 		__vrom_start = ABSOLUTE(.);
 		*direct_sound_data.o(.rodata)
-		*samus_graphics.o(.rodata)
+		*samus_graphics.o(.rodata.sSamusGfx_*)
 		*tilesets_set*.o(.rodata.sTileset_*_Gfx .rodata.sTileset_*_Bg_Gfx .rodata.sTileset_*_Tilemap)
 		*cutscenes/*.o(.rodata.*Gfx .rodata.*Gfx_* .rodata.*TileTable .rodata.*TileTable_*)
 		*fusion_gallery_data.o(.rodata.*Gfx .rodata.*Gfx_* .rodata.*TileTable .rodata.*TileTable_*)
@@ -69,9 +69,9 @@ SECTIONS
 
 	.text :
 	{
-		*(EXCLUDE_FILE(*.itcm* *.vectors* *.twl*) .text)
-		*(EXCLUDE_FILE(*.itcm* *.vectors* *.twl*) .stub)
-		*(EXCLUDE_FILE(*.itcm* *.vectors* *.twl*) .text.*)
+		*(EXCLUDE_FILE(*.itcm* *.vectors* *.twl* *nds_dma.o *nds_syscalls.o *nds_audio.o *nds_audio_bridge.o *in_game.o *sprite.o *scroll.o *clipdata.o *display.o *complex_oam.o *callbacks.o *oam_id.o *fixed_point.o) .text)
+		*(EXCLUDE_FILE(*.itcm* *.vectors* *.twl* *nds_dma.o *nds_syscalls.o *nds_audio.o *nds_audio_bridge.o *in_game.o *sprite.o *scroll.o *clipdata.o *display.o *complex_oam.o *callbacks.o *oam_id.o *fixed_point.o) .stub)
+		*(EXCLUDE_FILE(*.itcm* *.vectors* *.twl* *nds_dma.o *nds_syscalls.o *nds_audio.o *nds_audio_bridge.o *in_game.o *sprite.o *scroll.o *clipdata.o *display.o *complex_oam.o *callbacks.o *oam_id.o *fixed_point.o) .text.*)
 		*(EXCLUDE_FILE(*.twl*) .gnu.warning)
 		*(EXCLUDE_FILE(*.twl*) .gnu.linkonce.t*)
 		*(.glue_7)
@@ -190,7 +190,21 @@ SECTIONS
 		__itcm_lma = LOADADDR(.itcm);
 		__itcm_start = ABSOLUTE(.);
 		*(.itcm)
+		*(.itcm.*)
 		*.itcm*(.text .stub .text.*)
+		*nds_dma.o(.text .stub .text.*)
+		*nds_syscalls.o(.text .stub .text.*)
+		*nds_audio.o(.text .stub .text.*)
+		*nds_audio_bridge.o(.text .stub .text.*)
+		*in_game.o(.text .stub .text.*)
+		*sprite.o(.text .stub .text.*)
+		*scroll.o(.text .stub .text.*)
+		*clipdata.o(.text .stub .text.*)
+		*display.o(.text .stub .text.*)
+		*complex_oam.o(.text .stub .text.*)
+		*callbacks.o(.text .stub .text.*)
+		*oam_id.o(.text .stub .text.*)
+		*fixed_point.o(.text .stub .text.*)
 		. = ALIGN(4);
 		__itcm_end = ABSOLUTE(.);
 	} >itcm AT>ewram :itcm = 0xff
@@ -209,7 +223,13 @@ SECTIONS
 		__sbss_start = ABSOLUTE(.);
 		__sbss_start__ = ABSOLUTE(.);
 		*(.sbss)
+		*(.sbss.*)
 		. = ALIGN(4);
+		__mzm_dtcm_start = ABSOLUTE(.);
+		KEEP(*(.mzm_dtcm))
+		KEEP(*(.mzm_dtcm.*))
+		. = ALIGN(4);
+		__mzm_dtcm_end = ABSOLUTE(.);
 		__sbss_end = ABSOLUTE(.);
 	} >dtcm :NONE
 

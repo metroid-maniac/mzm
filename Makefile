@@ -16,14 +16,15 @@ BUILD      := build
 NITRO_DIR  := nitrofiles
 UPSTREAM   := upstream/mzm
 
-ARCH := -marm -mthumb-interwork -march=armv5te -mtune=arm946e-s
+ARCH_ARM   := -marm -mthumb-interwork -march=armv5te -mtune=arm946e-s
+ARCH_THUMB := -mthumb -mthumb-interwork -march=armv5te -mtune=arm946e-s
 
 # Common flags
 INCLUDES := -Iport/include -I$(UPSTREAM)/include -I$(LIBNDS)/include
 DEFINES  := -DARM9 -DNDS -DREGION_EU -DNON_MATCHING -DBUGFIX $(EXTRA_DEFINES)
 
-CFLAGS_COMMON := $(ARCH) -O2 -ffunction-sections $(INCLUDES) $(DEFINES)
-CFLAGS_PORT   := $(CFLAGS_COMMON) -fdata-sections -Wall -Wextra -Wno-unused-parameter
+CFLAGS_COMMON := -O2 -ffunction-sections $(INCLUDES) $(DEFINES)
+CFLAGS_PORT   := $(ARCH_ARM) $(CFLAGS_COMMON) -fdata-sections -Wall -Wextra -Wno-unused-parameter
 # Upstream MZM was written for agbcc (C89/GNU89); relax warnings for clean compilation.
 # Force-include our NDS HAL headers first so their include guards always supersede upstream/mzm/include/*.h.
 # Keep -fdata-sections OFF globally for MZM so adjacent data arrays preserve exact GBA ROM order
@@ -33,9 +34,10 @@ MZM_HAL_INCLUDES := \
 	-include port/include/gba/memory.h \
 	-include port/include/gba/dma.h \
 	-include port/include/syscalls.h
+MZM_ARCH      := $(ARCH_THUMB)
 CFLAGS_MZM    := $(CFLAGS_COMMON) $(MZM_HAL_INCLUDES) -std=gnu89 -w -funsigned-char -fno-strict-aliasing -fno-toplevel-reorder
 
-LDFLAGS := $(ARCH) -specs=port/linker/nds_arm9.specs -Wl,-Map,$(BUILD)/$(TARGET).map
+LDFLAGS := $(ARCH_ARM) -specs=port/linker/nds_arm9.specs -Wl,-Map,$(BUILD)/$(TARGET).map
 LIBS    := -L$(LIBNDS)/lib -lfat -lnds9 -lm
 
 # Port HAL sources
@@ -79,12 +81,27 @@ $(BUILD)/port/%.o: port/src/%.c
 	@echo "[CC PORT] $<"
 	@$(CC) $(CFLAGS_PORT) -c $< -o $@
 
+# Hot MZM per-frame modules placed in ITCM: compile as 32-bit ARM for maximum speed
+ITCM_MZM_OBJS := \
+	$(BUILD)/mzm/in_game.o \
+	$(BUILD)/mzm/sprite.o \
+	$(BUILD)/mzm/scroll.o \
+	$(BUILD)/mzm/clipdata.o \
+	$(BUILD)/mzm/display.o \
+	$(BUILD)/mzm/complex_oam.o \
+	$(BUILD)/mzm/callbacks.o \
+	$(BUILD)/mzm/oam_id.o \
+	$(BUILD)/mzm/fixed_point.o
+
+$(ITCM_MZM_OBJS): MZM_ARCH := $(ARCH_ARM)
+
 # Enable -fdata-sections only on bulk asset files that split symbols into .vrom (NitroFS)
 VROM_DATA_OBJS := \
 	$(filter $(BUILD)/mzm/data/tilesets/%.o,$(MZM_OBJS)) \
 	$(filter $(BUILD)/mzm/data/cutscenes/%.o,$(MZM_OBJS)) \
 	$(filter $(BUILD)/mzm/data/sprites/%.o,$(MZM_OBJS)) \
 	$(filter $(BUILD)/mzm/data/rooms/%.o,$(MZM_OBJS)) \
+	$(BUILD)/mzm/data/samus/samus_graphics.o \
 	$(BUILD)/mzm/data/fusion_gallery_data.o \
 	$(BUILD)/mzm/data/ending_and_gallery_data.o \
 	$(BUILD)/mzm/data/tourian_escape_data.o \
@@ -97,16 +114,16 @@ $(BUILD)/mzm/data/text_data.o: $(UPSTREAM)/src/data/text_data.c $(UPSTREAM)/char
 	@mkdir -p $(dir $@)
 	@echo "[PREPROC+CC] $<"
 	@python3 $(UPSTREAM)/tools/preproc.py $< $(UPSTREAM)/charmap.txt > $(BUILD)/mzm/data/text_data.preproc.c
-	@$(CC) $(CFLAGS_MZM) -c $(BUILD)/mzm/data/text_data.preproc.c -o $@
+	@$(CC) $(MZM_ARCH) $(CFLAGS_MZM) -c $(BUILD)/mzm/data/text_data.preproc.c -o $@
 
 $(BUILD)/mzm/%.o: $(UPSTREAM)/src/%.c
 	@mkdir -p $(dir $@)
-	@$(CC) $(CFLAGS_MZM) -c $< -o $@
+	@$(CC) $(MZM_ARCH) $(CFLAGS_MZM) -c $< -o $@
 
 $(BUILD)/mzm/%.o: $(UPSTREAM)/%.s
 	@mkdir -p $(dir $@)
 	@echo "[AS] $<"
-	@$(AS) -mcpu=arm946e-s -mthumb-interwork -I $(UPSTREAM) --defsym REGION_EU=1 $< -o $@
+	@$(AS) -mcpu=arm946e-s -mthumb-interwork -I $(UPSTREAM) --defsym REGION_EU=1 --defsym NDS=1 $< -o $@
 
 $(BUILD)/$(TARGET).elf: $(ALL_OBJS) port/linker/nds_arm9.ld
 	@echo "[LD] $@"

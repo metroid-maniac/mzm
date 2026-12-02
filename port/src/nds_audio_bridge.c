@@ -1,4 +1,5 @@
 #include "structs/audio.h"
+#include "data/audio.h"
 
 /*
  * Clean C bridge between upstream MZM's structs/audio.h and port/src/nds_audio.c
@@ -8,6 +9,36 @@
 unsigned short mzm_audio_get_sample_rate(void)
 {
     return gMusicInfo.sampleRate;
+}
+
+unsigned char mzm_audio_get_reverb(void)
+{
+    return gMusicInfo.reverb;
+}
+
+unsigned short mzm_audio_get_samples_per_frame(void)
+{
+    return gMusicInfo.unk_14;
+}
+
+unsigned char mzm_audio_get_ring_blocks(void)
+{
+    return gMusicInfo.unk_E;
+}
+
+unsigned char *mzm_audio_get_sound_raw_data(void)
+{
+    return gMusicInfo.soundRawData;
+}
+
+unsigned int *mzm_audio_get_music_raw_data(void)
+{
+    return gMusicInfo.musicRawData;
+}
+
+const unsigned char *mzm_audio_get_clip_lut(void)
+{
+    return sArray_808cce2;
 }
 
 int mzm_audio_get_channel_index(const void *pChannel)
