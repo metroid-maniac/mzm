@@ -14,6 +14,8 @@ static inline boolu8 nds_is_vrom(const void *ptr)
 
 boolu8 nds_vrom_init(void);
 void nds_vrom_read(u32 vrom_addr, void *dst, u32 len);
+void nds_vrom_read_uncached(u32 vrom_addr, void *dst, u32 len);
+const u8 *nds_vrom_get_page_ptr(u32 vrom_addr, u32 *avail_out);
 u8 nds_vrom_read8(u32 vrom_addr);
 u16 nds_vrom_read16(u32 vrom_addr);
 u32 nds_vrom_read32(u32 vrom_addr);

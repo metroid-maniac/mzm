@@ -19,9 +19,18 @@ UPSTREAM   := upstream/mzm
 ARCH_ARM   := -marm -mthumb-interwork -march=armv5te -mtune=arm946e-s
 ARCH_THUMB := -mthumb -mthumb-interwork -march=armv5te -mtune=arm946e-s
 
+# Audio resolution:
+#   1 (default) = High-res software mixer (26,758 Hz, 16-bit stereo PCM, GBA linear interp + reverb)
+#   0           = Original GBA resolution  (13,379 Hz,  8-bit stereo PCM, GBA linear interp + reverb)
+NDS_HIRES_AUDIO ?= 1
+# DirectSound voice count:
+#   0 (default) = 12 DirectSound voices + 4 PSG
+#   1           = Original GBA 7 DirectSound voices + 4 PSG
+NDS_ORIGINAL_CHANNELS ?= 0
+
 # Common flags
 INCLUDES := -Iport/include -I$(UPSTREAM)/include -I$(LIBNDS)/include
-DEFINES  := -DARM9 -DNDS -DREGION_EU -DNON_MATCHING -DBUGFIX $(EXTRA_DEFINES)
+DEFINES  := -DARM9 -DNDS -DNDS_HIRES_AUDIO=$(NDS_HIRES_AUDIO) -DNDS_ORIGINAL_CHANNELS=$(NDS_ORIGINAL_CHANNELS) -DREGION_EU -DNON_MATCHING -DBUGFIX $(EXTRA_DEFINES)
 
 CFLAGS_COMMON := -O2 -ffunction-sections $(INCLUDES) $(DEFINES)
 CFLAGS_PORT   := $(ARCH_ARM) $(CFLAGS_COMMON) -fdata-sections -Wall -Wextra -Wno-unused-parameter

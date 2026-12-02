@@ -38,5 +38,9 @@ void nds_hal_update_hblank_irq(void);
 /* NDS Cartridge / DLDI Save Memory */
 void nds_sram_init(const char *romPath, u8 useDldi);
 void nds_sram_flush(u32 offset, u32 size);
+unsigned int nds_sram_is_busy(void);
+
+/* Cooperative main-thread audio catch-up for missed VBlanks during long I/O / room loads */
+unsigned int nds_audio_pump(void);
 
 #endif /* NDS_HAL_H */

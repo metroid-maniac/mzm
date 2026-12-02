@@ -4,18 +4,27 @@
 #include <nds/fifomessages.h>
 #include <string.h>
 
+#ifndef NDS_HIRES_AUDIO
+#define NDS_HIRES_AUDIO 1
+#endif
+
 /*
- * Bit-Exact GBA DirectSound Software Mixer + 2-Channel Drift-Locked NDS PCM Stream
+ * GBA DirectSound Software Mixer + 2-Channel Drift-Locked NDS PCM Stream
  * for Metroid: Zero Mission.
  *
- * - Runs MZM's exact GBA mixing pipeline (SoundCodeB w/ reverb, SoundCodeA w/ linear
- *   interpolation, reverse & fixed-frequency modes, SoundCodeC w/ GBA saturation LUT)
- *   into gMusicInfo.soundRawData[0..bufBytes-1] (Right) and [+0x600..] (Left).
+ * Build-time configurable via Makefile:
+ * - NDS_HIRES_AUDIO=1 (default): 26,758 Hz (2x GBA rate), 16-bit stereo PCM stream
+ *   into dedicated sHiresRingR/L buffers with full 16-bit reverb & linear interpolation.
+ * - NDS_HIRES_AUDIO=0: Original GBA 13,379 Hz, 8-bit stereo PCM stream into
+ *   gMusicInfo.soundRawData[0..bufBytes-1] (Right) and [+0x600..] (Left).
+ * - NDS_ORIGINAL_CHANNELS=0 (default): 12 DirectSound voices + 4 PSG.
+ * - NDS_ORIGINAL_CHANNELS=1: Original GBA 7 DirectSound voices + 4 PSG.
+ *
  * - Streams the stereo ring buffer continuously via 2 permanently looping NDS hardware
  *   PCM channels (Right pan=127, Left pan=0, vol=127), Bresenham-locked to NDS VBlank
  *   (280,095 sound-clock ticks/frame) for zero clock drift.
  * - Uses a 256 KB Main RAM PCM sample cache backed by NitroFS .vrom (evicting samples
- *   never kills any playing voice because ARM7 only reads gMusicInfo.soundRawData).
+ *   never kills any playing voice because ARM7 only reads the ring buffer).
  * - Delegates GBA PSG channels 1-4 to port/src/nds_audio_psg.c.
  */
 
@@ -26,7 +35,9 @@
 #define NDS_SOUND_TICKS_PER_VBLANK 280095u
 
 extern volatile u8 gNdsInIrq;
+extern volatile u8 gNdsInVblankWait;
 extern void nds_vrom_read(unsigned int vrom_addr, void *dst, unsigned int len);
+extern void nds_vrom_read_uncached(unsigned int vrom_addr, void *dst, unsigned int len);
 
 /* PSG driver hooks implemented in port/src/nds_audio_psg.c */
 extern void nds_audio_psg_init(void);
@@ -59,7 +70,7 @@ struct MzmSoundChannel {
     u8 unk_12; /* final left volume */
     u8 unk_13;
     u32 *pSize;
-    u32 unk_18; /* fixed-point sample position (<< 14), or integer sample index for unk_1 == 0x08 */
+    u32 unk_18; /* fixed-point sample position (<< 14), or sample index for unk_1 == 0x08 */
     u32 unk_1C; /* fixed-point pitch step (0x4000 = 1.0 * sampleRate) */
     u32 *pSample;
     u8 *pData;
@@ -77,6 +88,7 @@ struct MzmWaveHeader {
 };
 
 /* Upstream MZM globals/functions (via nds_audio_bridge.c, zero hardcoded offsets) */
+extern void UpdateAudio(void);
 extern void unk_20a4(void *pChannel);
 extern unsigned short mzm_audio_get_sample_rate(void);
 extern unsigned char mzm_audio_get_reverb(void);
@@ -84,8 +96,33 @@ extern unsigned short mzm_audio_get_samples_per_frame(void);
 extern unsigned char mzm_audio_get_ring_blocks(void);
 extern unsigned char *mzm_audio_get_sound_raw_data(void);
 extern unsigned int *mzm_audio_get_music_raw_data(void);
-extern const unsigned char *mzm_audio_get_clip_lut(void);
 extern void mzm_audio_advance_vblank(void);
+extern unsigned char mzm_audio_is_vblank_active(void);
+extern unsigned char mzm_audio_is_occupied(void);
+
+/* Monotonic VBlank catch-up counters for stutter-free audio during long I/O or room loads */
+static volatile u32 sAudioVblankNeed __attribute__((section(".dtcm"))) = 0;
+static u32 sAudioVblankDone __attribute__((section(".dtcm"))) = 0;
+static u32 sAudioPumpCount __attribute__((section(".dtcm"))) = 0;
+static u32 sAudioMaxLag __attribute__((section(".dtcm"))) = 0;
+static u8 sInAudioPump __attribute__((section(".dtcm"))) = 0;
+
+/*
+ * Dedicated NDS 32-bit stereo mix buffer (replaces GBA's 768-word gMusicInfo.musicRawData).
+ * - NDS_HIRES_AUDIO=1 (26,758 Hz, 448 smp/frame): 6144 words = 3072 stereo samples = 192 blocks (6+ frames).
+ * - NDS_HIRES_AUDIO=0 (13,379 Hz, 224 smp/frame): 3072 words = 1536 stereo samples =  96 blocks (6+ frames).
+ */
+#if NDS_HIRES_AUDIO
+#define HIRES_RING_SAMPLES 3072u
+u32 gNdsMusicMixBuf[6144] __attribute__((aligned(4)));
+static s16 sHiresRingR[HIRES_RING_SAMPLES] __attribute__((aligned(4)));
+static s16 sHiresRingL[HIRES_RING_SAMPLES] __attribute__((aligned(4)));
+#else
+u32 gNdsMusicMixBuf[3072] __attribute__((aligned(4)));
+#endif
+
+unsigned int nds_audio_get_pump_count(void) { return (unsigned int)sAudioPumpCount; }
+unsigned int nds_audio_get_max_lag(void)    { return (unsigned int)sAudioMaxLag; }
 
 /* --- 256 KB Main RAM Raw PCM Sample Cache (VROM -> ARM9 RAM for fast ITCM mixing) --- */
 #define PCM_POOL_SIZE   (256 * 1024)
@@ -106,18 +143,28 @@ static u32 sPcmEntryCount __attribute__((section(".dtcm"))) = 0;
 static u32 sPcmPoolUsed __attribute__((section(".dtcm"))) = 0;
 
 /* 2-channel NDS hardware PCM stereo ring stream state */
-static int sStreamHwR      __attribute__((section(".dtcm"))) = -1;
-static int sStreamHwL      __attribute__((section(".dtcm"))) = -1;
-static u32 sStreamBufBytes __attribute__((section(".dtcm"))) = 0;
-static u16 sStreamSpf      __attribute__((section(".dtcm"))) = 0;
-static u16 sLastStreamFreq __attribute__((section(".dtcm"))) = 0;
-static u32 sDriftErr       __attribute__((section(".dtcm"))) = 0;
+static int sStreamHwR       __attribute__((section(".dtcm"))) = -1;
+static int sStreamHwL       __attribute__((section(".dtcm"))) = -1;
+static u32 sStreamBufBytes  __attribute__((section(".dtcm"))) = 0;
+static u16 sStreamSpf       __attribute__((section(".dtcm"))) = 0;
+static u16 sLastStreamFreq  __attribute__((section(".dtcm"))) = 0;
+static u32 sDriftErr        __attribute__((section(".dtcm"))) = 0;
 static u8  sAudioInitialized __attribute__((section(".dtcm"))) = 0;
 
 u8 nds_audio_is_initialized(void)
 {
     return sAudioInitialized;
 }
+
+#if NDS_HIRES_AUDIO
+void nds_audio_clear_ring(void)
+{
+    memset(sHiresRingR, 0, sizeof(sHiresRingR));
+    memset(sHiresRingL, 0, sizeof(sHiresRingL));
+    DC_FlushRange(sHiresRingR, sizeof(sHiresRingR));
+    DC_FlushRange(sHiresRingL, sizeof(sHiresRingL));
+}
+#endif
 
 /* Safe non-deadlocking wrappers around libnds FIFO_SOUND play commands */
 static int nds_fifo_sound_play(FifoMessage *msg)
@@ -225,7 +272,7 @@ static struct PcmCacheEntry *pcm_cache_get(const void *pSample)
 
     s8 *dst = sPcmPool + sPcmPoolUsed;
     if (addr >= NDS_VROM_BASE && addr < NDS_VROM_END)
-        nds_vrom_read(addr + 16u, dst, hdr.size);
+        nds_vrom_read_uncached(addr + 16u, dst, hdr.size);
     else
         memcpy(dst, (const u8 *)pSample + 16u, hdr.size);
 
@@ -267,10 +314,16 @@ static void nds_audio_stream_sync(void)
 {
     u8 ringBlocks = mzm_audio_get_ring_blocks();
     u16 spf = mzm_audio_get_samples_per_frame();
-    u32 bufBytes = (u32)ringBlocks * 16u;
-
+    u32 bufSamples = (u32)ringBlocks * 16u;
+#if NDS_HIRES_AUDIO
+    u32 bufBytes = bufSamples * sizeof(s16);
+    if (bufSamples < 16u || spf == 0u || bufSamples > HIRES_RING_SAMPLES)
+        return;
+#else
+    u32 bufBytes = bufSamples;
     if (bufBytes < 16u || spf == 0u || bufBytes > 0x600u)
         return;
+#endif
 
     u32 ticks = NDS_SOUND_TICKS_PER_VBLANK / spf;
     u32 rem   = NDS_SOUND_TICKS_PER_VBLANK % spf;
@@ -279,12 +332,18 @@ static void nds_audio_stream_sync(void)
 
     if (sStreamHwR < 0 || sStreamHwL < 0 || bufBytes != sStreamBufBytes || spf != sStreamSpf)
     {
-        u8 *rawBuf = mzm_audio_get_sound_raw_data();
         nds_audio_stream_stop();
+#if NDS_HIRES_AUDIO
+        DC_FlushRange(sHiresRingR, bufBytes);
+        DC_FlushRange(sHiresRingL, bufBytes);
+        sStreamHwR = nds_safe_play_sample(sHiresRingR, SoundFormat_16Bit, bufBytes, freqHi, 127, 127, true, 0);
+        sStreamHwL = nds_safe_play_sample(sHiresRingL, SoundFormat_16Bit, bufBytes, freqHi, 127, 0,   true, 0);
+#else
+        u8 *rawBuf = mzm_audio_get_sound_raw_data();
         DC_FlushRange(rawBuf, 0xC00u);
-
         sStreamHwR = nds_safe_play_sample(rawBuf,          SoundFormat_8Bit, bufBytes, freqHi, 127, 127, true, 0);
         sStreamHwL = nds_safe_play_sample(rawBuf + 0x600u, SoundFormat_8Bit, bufBytes, freqHi, 127, 0,   true, 0);
+#endif
         sStreamBufBytes = bufBytes;
         sStreamSpf      = spf;
         sLastStreamFreq = freqHi;
@@ -322,9 +381,15 @@ void nds_audio_init(void)
     }
 
     nds_audio_stream_stop();
+#if NDS_HIRES_AUDIO
+    nds_audio_clear_ring();
+#endif
 
     sPcmEntryCount = 0;
     sPcmPoolUsed = 0;
+    sAudioVblankNeed = 0;
+    sAudioVblankDone = 0;
+    sInAudioPump = 0;
 
     nds_audio_psg_init();
 }
@@ -336,16 +401,50 @@ void nds_audio_vblank_tick(void)
         return;
 
     mzm_audio_advance_vblank();
+
+    /*
+     * On GBA, CallbackCallVblank() calls UpdateAudio() whenever a slow frame
+     * (such as RoomLoad) overruns VBlank (!gVblankActive). On NDS we defer that
+     * work to the main thread via a lock-free monotonic counter so Slot-1/DLDI I/O
+     * and libnds FIFO calls never re-enter from IRQ context.
+     */
+    if (!mzm_audio_is_vblank_active() || !gNdsInVblankWait)
+        sAudioVblankNeed++;
 }
 
 /*
- * Exact GBA SoundCodeB replacement: initializes interleaved stereo mix buffer
- * (gMusicInfo.musicRawData) with reverb feedback from gMusicInfo.soundRawData.
+ * Cooperative main-thread audio pump called at safe checkpoints during I/O,
+ * LZ77 decompression, and DMA transfers. Returns 1 if UpdateAudio() ran.
+ */
+unsigned int nds_audio_pump(void)
+{
+    if (__builtin_expect(sAudioVblankDone == sAudioVblankNeed, 1))
+        return 0;
+    if (!sAudioInitialized || sInAudioPump || gNdsInIrq || mzm_audio_is_occupied())
+        return 0;
+
+    sInAudioPump = 1;
+    {
+        u32 lag = sAudioVblankNeed - sAudioVblankDone;
+        if (lag > sAudioMaxLag)
+            sAudioMaxLag = lag;
+    }
+    while (sAudioVblankDone != sAudioVblankNeed)
+    {
+        sAudioVblankDone++;
+        sAudioPumpCount++;
+        UpdateAudio();
+    }
+    sInAudioPump = 0;
+    return 1;
+}
+
+/*
+ * GBA SoundCodeB replacement: initializes interleaved stereo mix buffer
+ * (gNdsMusicMixBuf) with reverb feedback from the previous ring buffer pass.
  */
 u32 *nds_sound_code_b(u32 *dst1, u32 *dst2, u32 *rawData, u32 count)
 {
-    const s8 *r0 = (const s8 *)dst1;
-    const s8 *r1 = (const s8 *)dst2;
     s32 *out = (s32 *)rawData;
     s32 reverb = (s32)mzm_audio_get_reverb();
     u32 totalSamples = count * 2u;
@@ -364,6 +463,25 @@ u32 *nds_sound_code_b(u32 *dst1, u32 *dst2, u32 *rawData, u32 count)
         return rawData + count * 4u;
     }
 
+#if NDS_HIRES_AUDIO
+    (void)dst2;
+    u32 off = (u32)((const u8 *)dst1 - mzm_audio_get_sound_raw_data());
+    const s16 *ringR = sHiresRingR + off;
+    const s16 *ringL = sHiresRingL + off;
+
+    for (i = 0; i < totalSamples; i++)
+    {
+        /* Exact GBA reverb gain at full 16-bit precision (s16 = mix << 1) */
+        s32 sum = ((s32)ringR[i] + (s32)ringL[i]) << 1;
+        s32 rev = (reverb * sum) >> 10;
+        out[0] = rev;
+        out[1] = rev;
+        out += 2;
+    }
+#else
+    const s8 *r0 = (const s8 *)dst1;
+    const s8 *r1 = (const s8 *)dst2;
+
     for (i = 0; i < totalSamples; i++)
     {
         s32 sum = (s32)r0[i] + (s32)r1[i] + (s32)r0[i + 0x600] + (s32)r1[i + 0x600];
@@ -376,13 +494,14 @@ u32 *nds_sound_code_b(u32 *dst1, u32 *dst2, u32 *rawData, u32 count)
         out[1] = rev;
         out += 2;
     }
+#endif
 
     return (u32 *)out;
 }
 
 /*
- * Exact GBA SoundCodeA replacement: mixes a DirectSound channel into
- * gMusicInfo.musicRawData with GBA linear interpolation, reverse, and fixed-freq modes.
+ * GBA SoundCodeA replacement: mixes a DirectSound channel into gNdsMusicMixBuf
+ * with linear interpolation, reverse, and fixed-frequency modes.
  */
 void nds_sound_code_a(void *pChanVoid, u32 *rawData, u32 numSamples)
 {
@@ -444,7 +563,54 @@ void nds_sound_code_a(void *pChanVoid, u32 *rawData, u32 numSamples)
     }
     else if (ch->unk_1 == 0x08u)
     {
-        /* Fixed-frequency 1:1 playback (unk_18 is unshifted integer sample index) */
+#if NDS_HIRES_AUDIO
+        /*
+         * Fixed-frequency playback (originally 1:1 at GBA 13,379 Hz):
+         * At 26,758 Hz (2x GBA rate), advance by 0.5 sample/step with 2x linear
+         * interpolation (ch->unk_18 holds pos << 1) so pitch & duration stay exact.
+         */
+        u32 pos = ch->unk_18;
+        u32 size2 = size << 1;
+        u32 loop2 = loop << 1;
+        u32 loopLen2 = isLooped ? (size2 - loop2) : 0u;
+
+        for (i = 0; i < totalSamples; i++)
+        {
+            if (pos >= size2)
+            {
+                if (isLooped)
+                {
+                    pos = loop2 + ((pos - loop2) % loopLen2);
+                }
+                else
+                {
+                    ch->unk_0 = 0;
+                    unk_20a4(ch);
+                    return;
+                }
+            }
+            u32 idx = pos >> 1;
+            s32 s0 = data[idx];
+            s32 samp = (pos & 1u) ? ((s0 + (s32)data[idx + 1u]) >> 1) : s0;
+            mix[0] += samp * volR;
+            mix[1] += samp * volL;
+            mix += 2;
+            pos++;
+        }
+        if (pos >= size2)
+        {
+            if (isLooped)
+                pos = loop2 + ((pos - loop2) % loopLen2);
+            else
+            {
+                ch->unk_0 = 0;
+                unk_20a4(ch);
+                return;
+            }
+        }
+        ch->unk_18 = pos;
+#else
+        /* Fixed-frequency 1:1 playback at 13,379 Hz (unk_18 is unshifted integer sample index) */
         u32 idx = ch->unk_18;
 
         for (i = 0; i < totalSamples; i++)
@@ -479,10 +645,11 @@ void nds_sound_code_a(void *pChanVoid, u32 *rawData, u32 numSamples)
             }
         }
         ch->unk_18 = idx;
+#endif
     }
     else
     {
-        /* Standard interpolated playback */
+        /* Standard linearly interpolated playback */
         u32 pos = ch->unk_18;
         u32 step = ch->unk_1C;
         u32 loopLenFixed = isLooped ? ((size - loop) << 14) : 0u;
@@ -532,27 +699,52 @@ void nds_sound_code_a(void *pChanVoid, u32 *rawData, u32 numSamples)
 }
 
 /*
- * Exact GBA SoundCodeC replacement: saturates/quantizes interleaved 32-bit mix buffer
- * through GBA's sArray_808cce2 LUT into gMusicInfo.soundRawData (Right & Left) and flushes D-Cache.
+ * GBA SoundCodeC replacement: saturates/quantizes interleaved 32-bit mix buffer
+ * into the stereo PCM ring buffer and flushes ARM9 D-Cache for ARM7 DMA.
  */
 u32 *nds_sound_code_c(u32 *dst, u32 *rawData, u32 count)
 {
-    u8 *dstR = (u8 *)dst;
-    u8 *dstL = dstR + 0x600;
-    const u32 *in = rawData;
-    const u8 *lut = mzm_audio_get_clip_lut();
+    const s32 *in = (const s32 *)rawData;
     u32 totalSamples = count * 4u;
     u32 i;
 
+#if NDS_HIRES_AUDIO
+    u32 off = (u32)((const u8 *)dst - mzm_audio_get_sound_raw_data());
+    s16 *dstR = sHiresRingR + off;
+    s16 *dstL = sHiresRingL + off;
+
     for (i = 0; i < totalSamples; i++)
     {
-        dstR[i] = lut[(in[0] >> 7) & 0x1FFu];
-        dstL[i] = lut[(in[1] >> 7) & 0x1FFu];
+        /* Preserve full 15-bit mix precision into 16-bit PCM (exact same gain as s8 = mix >> 7) */
+        s32 r = in[0] << 1;
+        s32 l = in[1] << 1;
+        if (r > 32767) r = 32767; else if (r < -32768) r = -32768;
+        if (l > 32767) l = 32767; else if (l < -32768) l = -32768;
+        dstR[i] = (s16)r;
+        dstL[i] = (s16)l;
+        in += 2;
+    }
+
+    DC_FlushRange(dstR, totalSamples * sizeof(s16));
+    DC_FlushRange(dstL, totalSamples * sizeof(s16));
+#else
+    u8 *dstR = (u8 *)dst;
+    u8 *dstL = dstR + 0x600;
+
+    for (i = 0; i < totalSamples; i++)
+    {
+        s32 r = in[0] >> 7;
+        s32 l = in[1] >> 7;
+        if (r > 127) r = 127; else if (r < -128) r = -128;
+        if (l > 127) l = 127; else if (l < -128) l = -128;
+        dstR[i] = (u8)(s8)r;
+        dstL[i] = (u8)(s8)l;
         in += 2;
     }
 
     DC_FlushRange(dstR, totalSamples);
     DC_FlushRange(dstL, totalSamples);
+#endif
 
     return (u32 *)in;
 }

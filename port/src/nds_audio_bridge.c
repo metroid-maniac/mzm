@@ -1,4 +1,5 @@
 #include "structs/audio.h"
+#include "structs/game_state.h"
 #include "data/audio.h"
 
 /*
@@ -31,9 +32,11 @@ unsigned char *mzm_audio_get_sound_raw_data(void)
     return gMusicInfo.soundRawData;
 }
 
+extern unsigned int gNdsMusicMixBuf[];
+
 unsigned int *mzm_audio_get_music_raw_data(void)
 {
-    return gMusicInfo.musicRawData;
+    return gNdsMusicMixBuf;
 }
 
 const unsigned char *mzm_audio_get_clip_lut(void)
@@ -62,4 +65,14 @@ void mzm_audio_advance_vblank(void)
     if (next >= unk_e)
         next -= unk_e;
     gMusicInfo.unk_10 = next;
+}
+
+unsigned char mzm_audio_is_vblank_active(void)
+{
+    return gVblankActive ? 1u : 0u;
+}
+
+unsigned char mzm_audio_is_occupied(void)
+{
+    return gMusicInfo.occupied ? 1u : 0u;
 }

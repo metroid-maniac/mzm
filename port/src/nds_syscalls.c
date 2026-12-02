@@ -81,36 +81,86 @@ void CpuFastSet(void *src, void *dst, u16 size)
     DmaTransfer(3, src, dst, count * 4u, 32);
 }
 
-static inline u8 lz_read_byte(const u8 *src, u32 offset, boolu8 isVrom)
+struct LzStream {
+    const u8 *ptr;
+    const u8 *end;
+    u32 vromAddr;
+};
+
+static inline void lz_stream_init(struct LzStream *st, const void *src)
 {
-    if (isVrom)
-        return nds_vrom_read8((u32)src + offset);
-    return src[offset];
+    if (nds_is_vrom(src))
+    {
+        u32 avail = 0;
+        st->vromAddr = (u32)src;
+        st->ptr = nds_vrom_get_page_ptr(st->vromAddr, &avail);
+        st->end = st->ptr + avail;
+        st->vromAddr += avail;
+    }
+    else
+    {
+        st->vromAddr = 0;
+        st->ptr = (const u8 *)src;
+        st->end = (const u8 *)0;
+    }
+}
+
+static inline u8 lz_stream_next(struct LzStream *st)
+{
+    if (__builtin_expect(st->ptr == st->end, 0))
+    {
+        u32 avail = 0;
+        nds_audio_pump();
+        st->ptr = nds_vrom_get_page_ptr(st->vromAddr, &avail);
+        st->end = st->ptr + avail;
+        st->vromAddr += avail;
+    }
+    return *st->ptr++;
+}
+
+static inline void lz_stream_pump_audio(struct LzStream *st)
+{
+    if (nds_audio_pump() && st->end != (const u8 *)0)
+    {
+        u32 curVrom = st->vromAddr - (u32)(st->end - st->ptr);
+        u32 avail = 0;
+        st->ptr = nds_vrom_get_page_ptr(curVrom, &avail);
+        st->end = st->ptr + avail;
+        st->vromAddr = curVrom + avail;
+    }
 }
 
 void LZ77UncompWram(const void *src, void *dst)
 {
-    const u8 *s = (const u8 *)src;
+    struct LzStream st;
     u8 *d = (u8 *)nds_translate_vram_ptr(dst);
-    boolu8 isVrom = nds_is_vrom(src);
-    u32 header = (u32)lz_read_byte(s, 0, isVrom)
-               | ((u32)lz_read_byte(s, 1, isVrom) << 8)
-               | ((u32)lz_read_byte(s, 2, isVrom) << 16)
-               | ((u32)lz_read_byte(s, 3, isVrom) << 24);
-    u32 decompSize = header >> 8;
-    u32 srcOff = 4;
+    u32 header;
+    u32 decompSize;
     u32 dstOff = 0;
+    u32 nextPump = 512u;
+
+    lz_stream_init(&st, src);
+    header = (u32)lz_stream_next(&st)
+           | ((u32)lz_stream_next(&st) << 8)
+           | ((u32)lz_stream_next(&st) << 16)
+           | ((u32)lz_stream_next(&st) << 24);
+    decompSize = header >> 8;
 
     while (dstOff < decompSize)
     {
-        u8 flags = lz_read_byte(s, srcOff++, isVrom);
+        u8 flags = lz_stream_next(&st);
         s32 i;
+        if (dstOff >= nextPump)
+        {
+            lz_stream_pump_audio(&st);
+            nextPump = dstOff + 512u;
+        }
         for (i = 0; i < 8 && dstOff < decompSize; i++)
         {
             if (flags & 0x80u)
             {
-                u8 b1 = lz_read_byte(s, srcOff++, isVrom);
-                u8 b2 = lz_read_byte(s, srcOff++, isVrom);
+                u8 b1 = lz_stream_next(&st);
+                u8 b2 = lz_stream_next(&st);
                 u32 length = ((b1 >> 4) & 0x0Fu) + 3u;
                 u32 disp = (((u32)(b1 & 0x0Fu) << 8) | b2) + 1u;
                 while (length-- > 0 && dstOff < decompSize)
@@ -121,11 +171,12 @@ void LZ77UncompWram(const void *src, void *dst)
             }
             else
             {
-                d[dstOff++] = lz_read_byte(s, srcOff++, isVrom);
+                d[dstOff++] = lz_stream_next(&st);
             }
             flags <<= 1;
         }
     }
+    nds_audio_pump();
 }
 
 /*
@@ -135,29 +186,37 @@ void LZ77UncompWram(const void *src, void *dst)
  */
 void LZ77UncompVram(const void *src, void *dst)
 {
-    const u8 *s = (const u8 *)src;
+    struct LzStream st;
     vu16 *d16 = (vu16 *)nds_translate_vram_ptr(dst);
-    boolu8 isVrom = nds_is_vrom(src);
     u8 window[4096];
-    u32 header = (u32)lz_read_byte(s, 0, isVrom)
-               | ((u32)lz_read_byte(s, 1, isVrom) << 8)
-               | ((u32)lz_read_byte(s, 2, isVrom) << 16)
-               | ((u32)lz_read_byte(s, 3, isVrom) << 24);
-    u32 decompSize = header >> 8;
-    u32 srcOff = 4;
+    u32 header;
+    u32 decompSize;
     u32 dstOff = 0;
+    u32 nextPump = 512u;
     u16 half = 0;
+
+    lz_stream_init(&st, src);
+    header = (u32)lz_stream_next(&st)
+           | ((u32)lz_stream_next(&st) << 8)
+           | ((u32)lz_stream_next(&st) << 16)
+           | ((u32)lz_stream_next(&st) << 24);
+    decompSize = header >> 8;
 
     while (dstOff < decompSize)
     {
-        u8 flags = lz_read_byte(s, srcOff++, isVrom);
+        u8 flags = lz_stream_next(&st);
         s32 i;
+        if (dstOff >= nextPump)
+        {
+            lz_stream_pump_audio(&st);
+            nextPump = dstOff + 512u;
+        }
         for (i = 0; i < 8 && dstOff < decompSize; i++)
         {
             if (flags & 0x80u)
             {
-                u8 b1 = lz_read_byte(s, srcOff++, isVrom);
-                u8 b2 = lz_read_byte(s, srcOff++, isVrom);
+                u8 b1 = lz_stream_next(&st);
+                u8 b2 = lz_stream_next(&st);
                 u32 length = ((b1 >> 4) & 0x0Fu) + 3u;
                 u32 disp = (((u32)(b1 & 0x0Fu) << 8) | b2) + 1u;
                 while (length-- > 0 && dstOff < decompSize)
@@ -173,7 +232,7 @@ void LZ77UncompVram(const void *src, void *dst)
             }
             else
             {
-                u8 val = lz_read_byte(s, srcOff++, isVrom);
+                u8 val = lz_stream_next(&st);
                 window[dstOff & 0xFFFu] = val;
                 if (dstOff & 1u)
                     *d16++ = half | ((u16)val << 8);
@@ -187,6 +246,7 @@ void LZ77UncompVram(const void *src, void *dst)
 
     if (dstOff & 1u)
         *d16++ = half;
+    nds_audio_pump();
 }
 
 /* Exact GBA BIOS SWI 0x1F (MidiKey2Freq) reading WaveData.freq from VROM or RAM */

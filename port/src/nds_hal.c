@@ -33,6 +33,9 @@ extern int nds_sram_get_type(void);
 extern unsigned int nds_sram_get_size(void);
 extern unsigned int nds_sram_is_dldi(void);
 extern void nds_audio_vblank_tick(void);
+extern unsigned int nds_audio_pump(void);
+extern unsigned int nds_audio_get_pump_count(void);
+extern unsigned int nds_audio_get_max_lag(void);
 extern void nds_audio_psg_write(u32 regAddr, u16 val, u8 is8Bit);
 
 /* Shadowed GBA I/O registers (placed in DTCM for zero-wait-state HBlank/VBlank/IO access) */
@@ -50,6 +53,7 @@ static u16 sGbaWin0V __attribute__((section(".dtcm"))) = 0;
 static u16 sGbaWin1V __attribute__((section(".dtcm"))) = 0;
 
 volatile u8 gNdsInIrq __attribute__((section(".dtcm"))) = 0;
+volatile u8 gNdsInVblankWait __attribute__((section(".dtcm"))) = 0;
 
 static void __attribute__((section(".itcm"))) nds_vblank_isr(void)
 {
@@ -152,15 +156,20 @@ void nds_hal_init(const char *romPath)
 
 void nds_halt_vblank(void)
 {
+    nds_audio_pump();
     nds_sram_flush_pending();
+    nds_audio_pump();
+    gNdsInVblankWait = 1;
     swiWaitForVBlank();
+    gNdsInVblankWait = 0;
     sNdsFrameCount++;
     if ((sNdsFrameCount & 15u) == 0)
     {
-        iprintf("\x1b[8;0HMode:%2u Sub1:%2u Frm:%5u\nDISPCNT:%04X IE:%04X IME:%u",
+        iprintf("\x1b[8;0HMode:%2u Sub1:%2u Frm:%5u\nDISPCNT:%04X IE:%04X IME:%u\nAudPmp:%5u MaxLag:%2u",
             (unsigned)gMainGameMode, (unsigned)gSubGameMode1,
             (unsigned)gFrameCounter16Bit, (unsigned)sGbaDispcnt,
-            (unsigned)sGbaIe, (unsigned)sGbaIme);
+            (unsigned)sGbaIe, (unsigned)sGbaIme,
+            nds_audio_get_pump_count(), nds_audio_get_max_lag());
     }
 }
 
@@ -339,6 +348,8 @@ u16 __attribute__((section(".itcm"))) nds_io_read16(const void *addr)
         case 0x04000004u: return (sGbaDispstat & 0xFFF8u) | (*(vu16 *)0x04000004u & 0x0007u);
         case 0x04000006u:
         {
+            if (!gNdsInIrq)
+                nds_audio_pump();
             u16 v = *(vu16 *)0x04000006u;
             return (v < NDS_SCREEN_OFFSET_Y) ? 0 : (u16)(v - NDS_SCREEN_OFFSET_Y);
         }

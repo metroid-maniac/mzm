@@ -2,22 +2,23 @@
 #include <nds/memory.h>
 #include <nds/system.h>
 #include <fat.h>
-#include <stdio.h>
+#include <fcntl.h>
 #include <string.h>
+#include <unistd.h>
 
 #define NDS_VROM_BASE 0x08000000u
 #define NDS_VROM_END  0x09000000u
 
 /*
  * Virtual ROM (0x08000000+) NitroFS 4-Way Set-Associative LRU Page Cache.
- * Primary: Standard retail Slot-1 0xB7 ROM reads (works out of the box on emulators).
- * Fallback: Standard libnds DLDI / libfat (works on all DS flashcarts, e.g. DSPico/R4/Acekard).
- * 16 sets * 4 ways = 64 pages * 4 KB = 256 KB RAM cache (metadata in DTCM, hot paths in ITCM).
+ * Primary: Standard retail Slot-1 0xB7 ROM reads (4 KB aligned single-command reads).
+ * Fallback: Standard libnds DLDI / libfat via raw POSIX fd (avoids stdio fseek thrash).
+ * 32 sets * 4 ways = 128 pages * 4 KB = 512 KB RAM cache (metadata in DTCM, hot paths in ITCM).
  */
 #define VROM_PAGE_SHIFT 12
 #define VROM_PAGE_SIZE  (1u << VROM_PAGE_SHIFT)
 #define VROM_PAGE_MASK  (VROM_PAGE_SIZE - 1u)
-#define VROM_NUM_SETS   16
+#define VROM_NUM_SETS   32
 #define VROM_SET_MASK   (VROM_NUM_SETS - 1u)
 #define VROM_NUM_WAYS   4
 #define VROM_NUM_PAGES  (VROM_NUM_SETS * VROM_NUM_WAYS)
@@ -25,9 +26,14 @@
 #define NDS_CARD_READ_FLAGS (CARD_ACTIVATE | CARD_nRESET | CARD_BLK_SIZE(1) | CARD_DELAY1(0x18) | CARD_DELAY2(0x10))
 
 static u32 sCardReadFlags __attribute__((section(".dtcm"))) = NDS_CARD_READ_FLAGS;
+static u32 sCardReadFlags4k __attribute__((section(".dtcm"))) =
+    (NDS_CARD_READ_FLAGS & ~CARD_BLK_SIZE(7)) | CARD_BLK_SIZE(4);
 static u32 sVromRomOffset __attribute__((section(".dtcm"))) = 0;
 static u32 sVromRomSize __attribute__((section(".dtcm"))) = 0;
-static FILE *sVromFile __attribute__((section(".dtcm"))) = NULL;
+/* Physical 4 KB-aligned base in ROM so every cache page miss is a single 4 KB card read */
+static u32 sVromAlignedBase __attribute__((section(".dtcm"))) = 0;
+static u32 sVromBaseLead __attribute__((section(".dtcm"))) = 0;
+static int sVromFd __attribute__((section(".dtcm"))) = -1;
 static u32 sDebugFatOff = 0;
 static u32 sDebugFat0 = 0;
 static u32 sDebugFat1 = 0;
@@ -35,7 +41,8 @@ static u32 sDebugFat1 = 0;
 unsigned int nds_vrom_get_debug_off(void) { return (unsigned int)sDebugFatOff; }
 unsigned int nds_vrom_get_debug_f0(void)  { return (unsigned int)sDebugFat0; }
 unsigned int nds_vrom_get_debug_f1(void)  { return (unsigned int)sDebugFat1; }
-unsigned int nds_vrom_is_dldi(void)       { return (sVromFile != NULL) ? 1u : 0u; }
+unsigned int nds_vrom_is_dldi(void)       { return (sVromFd >= 0) ? 1u : 0u; }
+
 static u8 sVromCacheData[VROM_NUM_PAGES][VROM_PAGE_SIZE] __attribute__((aligned(4)));
 static u32 sVromPageTag[VROM_NUM_PAGES] __attribute__((section(".sbss")));
 static u32 sVromPageStamp[VROM_NUM_PAGES] __attribute__((section(".sbss")));
@@ -48,12 +55,27 @@ static void card_read_sector_512(u32 romAddrAligned, u32 *dst128Words)
     cardParamCommand(CARD_CMD_DATA_READ, romAddrAligned, sCardReadFlags, dst128Words, 128);
 }
 
+static void card_read_block_4k(u32 romAddr4kAligned, u32 *dst1024Words)
+{
+    REG_AUXSPICNT = CARD_ENABLE;
+    cardParamCommand(CARD_CMD_DATA_READ, romAddr4kAligned, sCardReadFlags4k, dst1024Words, 1024);
+}
+
 static void card_read_bytes(u32 romAddr, u8 *dst, u32 len)
 {
     u32 sectorBuf[128];
 
     while (len > 0)
     {
+        if ((romAddr & 0xFFFu) == 0 && len >= 4096u && (((u32)dst & 3u) == 0))
+        {
+            card_read_block_4k(romAddr, (u32 *)dst);
+            romAddr += 4096u;
+            dst += 4096u;
+            len -= 4096u;
+            continue;
+        }
+
         u32 aligned = romAddr & ~511u;
         u32 off = romAddr & 511u;
         u32 chunk = 512u - off;
@@ -76,6 +98,28 @@ static void card_read_bytes(u32 romAddr, u8 *dst, u32 len)
     }
 }
 
+static void dldi_read_bytes(u32 fileOffset, u8 *dst, u32 len)
+{
+    if (lseek(sVromFd, (off_t)fileOffset, SEEK_SET) == (off_t)fileOffset)
+    {
+        while (len > 0)
+        {
+            ssize_t got = read(sVromFd, dst, len);
+            if (got <= 0)
+            {
+                memset(dst, 0, len);
+                return;
+            }
+            dst += (u32)got;
+            len -= (u32)got;
+        }
+    }
+    else
+    {
+        memset(dst, 0, len);
+    }
+}
+
 u8 nds_vrom_init(const char *romPath)
 {
     u32 i;
@@ -89,7 +133,7 @@ u8 nds_vrom_init(const char *romPath)
         sVromPageStamp[i] = 0;
     }
 
-    sVromFile = NULL;
+    sVromFd = -1;
     sysSetBusOwners(true, true);
 
     /* Read NitroFS FAT location from NDS header loaded in RAM at 0x027FFE00 */
@@ -118,6 +162,7 @@ u8 nds_vrom_init(const char *romPath)
         for (attempt = 0; attempt < 3; attempt++)
         {
             sCardReadFlags = tryFlags[attempt];
+            sCardReadFlags4k = (sCardReadFlags & ~CARD_BLK_SIZE(7)) | CARD_BLK_SIZE(4);
             fatEntry[0] = 0;
             fatEntry[1] = 0;
             /* File ID 0 in our NitroFS is nitrofiles/mzm_vrom.bin */
@@ -126,8 +171,10 @@ u8 nds_vrom_init(const char *romPath)
             sDebugFat1 = fatEntry[1];
             if (fatEntry[0] >= 0x4000u && fatEntry[1] > fatEntry[0] && fatEntry[1] < 0x10000000u)
             {
-                sVromRomOffset = fatEntry[0];
-                sVromRomSize   = fatEntry[1] - fatEntry[0];
+                sVromRomOffset   = fatEntry[0];
+                sVromRomSize     = fatEntry[1] - fatEntry[0];
+                sVromAlignedBase = sVromRomOffset & ~VROM_PAGE_MASK;
+                sVromBaseLead    = sVromRomOffset & VROM_PAGE_MASK;
                 return 1;
             }
         }
@@ -136,8 +183,9 @@ u8 nds_vrom_init(const char *romPath)
     /*
      * 2. Fallback path: Standard libnds DLDI / libfat (flashcart-agnostic: works on
      *    DSPico, R4, Acekard, DSTT, TWiLightMenu++, etc. via argv[0] or fallback path).
+     *    Use a compact 4-page (16 KB) libfat cache since we have a 512 KB VROM page cache.
      */
-    if (fatInitDefault())
+    if (fatInit(4, true))
     {
         const char *candidates[5];
         u32 c = 0;
@@ -150,24 +198,27 @@ u8 nds_vrom_init(const char *romPath)
 
         for (i = 0; i < c; i++)
         {
-            FILE *fp = fopen(candidates[i], "rb");
-            if (fp != NULL)
+            int fd = open(candidates[i], O_RDONLY);
+            if (fd >= 0)
             {
                 fatEntry[0] = 0;
                 fatEntry[1] = 0;
-                if (fseek(fp, (long)fatOffset, SEEK_SET) == 0 && fread(fatEntry, 4, 2, fp) == 2)
+                if (lseek(fd, (off_t)fatOffset, SEEK_SET) == (off_t)fatOffset
+                    && read(fd, fatEntry, 8) == 8)
                 {
                     sDebugFat0 = fatEntry[0];
                     sDebugFat1 = fatEntry[1];
                     if (fatEntry[0] >= 0x4000u && fatEntry[1] > fatEntry[0] && fatEntry[1] < 0x10000000u)
                     {
-                        sVromFile      = fp;
-                        sVromRomOffset = fatEntry[0];
-                        sVromRomSize   = fatEntry[1] - fatEntry[0];
+                        sVromFd          = fd;
+                        sVromRomOffset   = fatEntry[0];
+                        sVromRomSize     = fatEntry[1] - fatEntry[0];
+                        sVromAlignedBase = sVromRomOffset & ~VROM_PAGE_MASK;
+                        sVromBaseLead    = sVromRomOffset & VROM_PAGE_MASK;
                         return 1;
                     }
                 }
-                fclose(fp);
+                close(fd);
             }
         }
     }
@@ -202,25 +253,19 @@ static const u8 * __attribute__((section(".itcm"), long_call)) vrom_fetch_page(u
 
     if (sVromRomSize > 0)
     {
-        u32 offset = page_idx << VROM_PAGE_SHIFT;
-        if (offset < sVromRomSize)
+        u32 physOff = page_idx << VROM_PAGE_SHIFT;
+        if (physOff < (sVromBaseLead + sVromRomSize))
         {
-            u32 toRead = sVromRomSize - offset;
-            if (toRead > VROM_PAGE_SIZE)
-                toRead = VROM_PAGE_SIZE;
-            if (sVromFile != NULL)
+            u32 romAddr = sVromAlignedBase + physOff;
+            if (sVromFd >= 0)
             {
-                if (fseek(sVromFile, (long)(sVromRomOffset + offset), SEEK_SET) == 0)
-                    (void)fread(sVromCacheData[lru_slot], 1, toRead, sVromFile);
-                else
-                    memset(sVromCacheData[lru_slot], 0, toRead);
+                dldi_read_bytes(romAddr, sVromCacheData[lru_slot], VROM_PAGE_SIZE);
             }
             else
             {
-                card_read_bytes(sVromRomOffset + offset, sVromCacheData[lru_slot], toRead);
+                /* romAddr is always 4 KB aligned -> single 0xB7 CARD_BLK_SIZE(4) read */
+                card_read_block_4k(romAddr, (u32 *)sVromCacheData[lru_slot]);
             }
-            if (toRead < VROM_PAGE_SIZE)
-                memset(sVromCacheData[lru_slot] + toRead, 0, VROM_PAGE_SIZE - toRead);
         }
         else
         {
@@ -235,15 +280,26 @@ static const u8 * __attribute__((section(".itcm"), long_call)) vrom_fetch_page(u
     return sVromCacheData[lru_slot];
 }
 
+const u8 * __attribute__((section(".itcm"))) nds_vrom_get_page_ptr(unsigned int vrom_addr, unsigned int *avail_out)
+{
+    u32 phys = (vrom_addr - NDS_VROM_BASE) + sVromBaseLead;
+    u32 page_idx = phys >> VROM_PAGE_SHIFT;
+    u32 page_off = phys & VROM_PAGE_MASK;
+    const u8 *page = vrom_fetch_page(page_idx);
+    if (avail_out != NULL)
+        *avail_out = VROM_PAGE_SIZE - page_off;
+    return page + page_off;
+}
+
 void __attribute__((section(".itcm"))) nds_vrom_read(unsigned int vrom_addr, void *dst, unsigned int len)
 {
-    u32 offset = vrom_addr - NDS_VROM_BASE;
+    u32 phys = (vrom_addr - NDS_VROM_BASE) + sVromBaseLead;
     u8 *out = (u8 *)dst;
 
     while (len > 0)
     {
-        u32 page_idx = offset >> VROM_PAGE_SHIFT;
-        u32 page_off = offset & VROM_PAGE_MASK;
+        u32 page_idx = phys >> VROM_PAGE_SHIFT;
+        u32 page_off = phys & VROM_PAGE_MASK;
         u32 chunk = VROM_PAGE_SIZE - page_off;
         const u8 *page;
 
@@ -254,16 +310,40 @@ void __attribute__((section(".itcm"))) nds_vrom_read(unsigned int vrom_addr, voi
         memcpy(out, page + page_off, chunk);
 
         out += chunk;
-        offset += chunk;
+        phys += chunk;
         len -= chunk;
     }
 }
 
-u8 __attribute__((section(".itcm"))) nds_vrom_read8(unsigned int vrom_addr)
+void nds_vrom_read_uncached(unsigned int vrom_addr, void *dst, unsigned int len)
 {
     u32 offset = vrom_addr - NDS_VROM_BASE;
-    const u8 *page = vrom_fetch_page(offset >> VROM_PAGE_SHIFT);
-    return page[offset & VROM_PAGE_MASK];
+    u8 *out = (u8 *)dst;
+
+    if (sVromRomSize == 0 || offset >= sVromRomSize)
+    {
+        memset(out, 0, len);
+        return;
+    }
+
+    u32 toRead = sVromRomSize - offset;
+    if (toRead > len)
+        toRead = len;
+
+    if (sVromFd >= 0)
+        dldi_read_bytes(sVromRomOffset + offset, out, toRead);
+    else
+        card_read_bytes(sVromRomOffset + offset, out, toRead);
+
+    if (toRead < len)
+        memset(out + toRead, 0, len - toRead);
+}
+
+u8 __attribute__((section(".itcm"))) nds_vrom_read8(unsigned int vrom_addr)
+{
+    u32 phys = (vrom_addr - NDS_VROM_BASE) + sVromBaseLead;
+    const u8 *page = vrom_fetch_page(phys >> VROM_PAGE_SHIFT);
+    return page[phys & VROM_PAGE_MASK];
 }
 
 u16 __attribute__((section(".itcm"))) nds_vrom_read16(unsigned int vrom_addr)

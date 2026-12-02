@@ -237,6 +237,7 @@ static void copy_chunk(const void *src, void *dst, u32 len, u8 bitSize)
             sAddr += chunk;
             d += chunk;
             len -= chunk;
+            nds_audio_pump();
         }
         return;
     }
@@ -303,6 +304,7 @@ void DmaTransfer(u8 channel, const void *src, void *dst, u32 len, u8 bitSize)
     if (len == 0)
         return;
     copy_chunk(src, dst, len, bitSize);
+    nds_audio_pump();
 }
 
 void BitFill(u8 channel, u32 value, void *dst, u32 len, u8 bitSize)
