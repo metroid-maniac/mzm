@@ -305,8 +305,13 @@ IWRAM_DATA u8 gUnk_3003760[12] = {};
 IWRAM_DATA struct PsgSoundData gUnk_300376C[1] = {};
 
 IWRAM_DATA struct PsgSoundData gPsgSounds[4] = {};
+#ifdef NDS
+IWRAM_DATA struct SoundChannelBackup gSoundChannelBackup[NDS_MAX_SOUND_CHANNELS] = {};
+IWRAM_DATA struct SoundChannelBackup gSoundChannelTrack2Backup[NDS_MAX_SOUND_CHANNELS] = {};
+#else
 IWRAM_DATA struct SoundChannelBackup gSoundChannelBackup[7] = {};
 IWRAM_DATA struct SoundChannelBackup gSoundChannelTrack2Backup[7] = {};
+#endif
 IWRAM_DATA struct SoundQueue gSoundQueue[9] = {};
 IWRAM_DATA SoundCodeAFunc_T gSoundCodeAPointer = 0;
 IWRAM_DATA u8 gSoundCodeA[1624] = {};

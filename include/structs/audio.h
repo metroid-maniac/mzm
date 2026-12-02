@@ -226,6 +226,20 @@ struct SoundEntry {
 };
 
 
+#ifdef NDS
+#ifndef NDS_HIRES_AUDIO
+#define NDS_HIRES_AUDIO 1
+#endif
+#ifndef NDS_ORIGINAL_CHANNELS
+#define NDS_ORIGINAL_CHANNELS 0
+#endif
+#if NDS_ORIGINAL_CHANNELS
+#define NDS_MAX_SOUND_CHANNELS 7
+#else
+#define NDS_MAX_SOUND_CHANNELS 12
+#endif
+#endif
+
 struct MusicInfo {
     u8 unk_0;
     boolu8 occupied;
@@ -257,7 +271,11 @@ struct MusicInfo {
     u16 musicTrackOnTransition;
     u32 musicRawData[768];
     u8 soundRawData[PCM_DMA_BUF_SIZE * 2];
+#ifdef NDS
+    struct SoundChannel soundChannels[NDS_MAX_SOUND_CHANNELS];
+#else
     struct SoundChannel soundChannels[11];
+#endif
 };
 
 
@@ -284,8 +302,13 @@ extern struct TrackData gTrackData7;
 extern struct TrackData gTrackData2;
 extern struct TrackData gTrackData5;
 
+#ifdef NDS
+extern struct SoundChannelBackup gSoundChannelBackup[NDS_MAX_SOUND_CHANNELS];
+extern struct SoundChannelBackup gSoundChannelTrack2Backup[NDS_MAX_SOUND_CHANNELS];
+#else
 extern struct SoundChannelBackup gSoundChannelBackup[7];
 extern struct SoundChannelBackup gSoundChannelTrack2Backup[7];
+#endif
 extern struct SoundQueue gSoundQueue[9];
 
 extern struct TrackVariables gTrack0Variables[12];
@@ -298,9 +321,16 @@ extern struct TrackVariables gTrack6Variables[3];
 extern struct TrackVariables gTrack7Variables[1];
 extern struct TrackVariables gTrack8Variables[6];
 
+#ifdef NDS
+typedef void (*SoundCodeAFunc_T)(struct SoundChannel*, u32*, u32);
+typedef u8* (*SoundCodeBFunc_T)(u32*, u32*, u32*, u32);
+typedef u8* (*SoundCodeCFunc_T)(u32*, u32*, u32);
+extern u32 gNdsMusicMixBuf[];
+#else
 typedef void (*SoundCodeAFunc_T)(struct SoundChannel*, u32*, u8);
 typedef u8* (*SoundCodeBFunc_T)(u32*, u32*, u32*, u8);
 typedef u8* (*SoundCodeCFunc_T)(u32*, u32*, u8);
+#endif
 
 extern SoundCodeAFunc_T gSoundCodeAPointer;
 extern u8 gSoundCodeA[1624];

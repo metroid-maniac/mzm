@@ -119,6 +119,15 @@ void UpdateMusic(void)
         return;
 
     buffer2 = &gMusicInfo.soundRawData[var_4];
+#ifdef NDS
+    tmp = gNdsMusicMixBuf;
+    buffer = gSoundCodeBPointer((u32*)buffer2, (u32*)buffer2, gNdsMusicMixBuf, (u32)var_6 * 8u);
+    if (var_3 != 0)
+    {
+        buffer2 = gMusicInfo.soundRawData;
+        gSoundCodeBPointer((u32*)buffer2, (u32*)buffer2, (u32*)buffer, (u32)var_3 * 8u);
+    }
+#else
     tmp = gMusicInfo.musicRawData;
     buffer = gSoundCodeBPointer((u32*)buffer2, (u32*)buffer2, gMusicInfo.musicRawData, var_6 * 8);
     if (var_3 != 0)
@@ -126,6 +135,7 @@ void UpdateMusic(void)
         buffer2 = gMusicInfo.soundRawData;
         gSoundCodeBPointer((u32*)buffer2, (u32*)buffer2, (u32*)buffer, var_3 * 8);
     }
+#endif
 
     gMusicInfo.currentSoundChannel = 0;
     for (i = 0; i < gMusicInfo.maxSoundChannels; i++)
@@ -274,6 +284,20 @@ void UpdateMusic(void)
         pChannel->unk_11 = var_2 * pChannel->unk_4 >> 8;
         pChannel->unk_12 = var_2 * pChannel->unk_5 >> 8;
 
+#ifdef NDS
+        tmp = gNdsMusicMixBuf;
+        gSoundCodeAPointer(pChannel, tmp, ((u32)var_6 + (u32)var_3) * 4u);
+    }
+
+    buffer2 = &gMusicInfo.soundRawData[var_4];
+    tmp = gNdsMusicMixBuf;
+    buffer = gSoundCodeCPointer((u32*)buffer2, tmp, (u32)var_6 * 4u);
+    if (var_3 != 0)
+    {
+        buffer2 = gMusicInfo.soundRawData;
+        gSoundCodeCPointer((u32*)buffer2, (u32*)buffer, (u32)var_3 * 4u);
+    }
+#else
         tmp = gMusicInfo.musicRawData;
         gSoundCodeAPointer(pChannel, tmp, (var_6 + var_3) * 4);
     }
@@ -286,6 +310,7 @@ void UpdateMusic(void)
         buffer2 = gMusicInfo.soundRawData;
         gSoundCodeCPointer((u32*)buffer2, (u32*)buffer, var_3 * 4);
     }
+#endif
 }
 
 /**

@@ -116,11 +116,19 @@ void DoSoundAction(u32 action)
 
     if (action & SOUND_ACTION_MAX_CHANNELS_FLAG)
     {
+#ifdef NDS
+        gMusicInfo.maxSoundChannels = NDS_MAX_SOUND_CHANNELS;
+        for (i = ARRAY_SIZE(gMusicInfo.soundChannels) - 1; i >= 0; i--)
+        {
+            gMusicInfo.soundChannels[i].unk_0 = 0;
+        }
+#else
         gMusicInfo.maxSoundChannels = (action & SOUND_ACTION_MAX_CHANNELS_FLAG) >> SOUND_ACTION_MAX_CHANNELS_SHIFT;
         for (i = ARRAY_SIZE(gMusicInfo.soundChannels); i >= 0 ; i--)
         {
             gMusicInfo.soundChannels[i].unk_0 = 0;
         }
+#endif
     }
 
     if (action & SOUND_ACTION_VOLUME_FLAG)
@@ -128,9 +136,14 @@ void DoSoundAction(u32 action)
 
     if (action & SOUND_ACTION_FREQ_INDEX_FLAG)
     {
+#if defined(NDS) && NDS_HIRES_AUDIO
+        gMusicInfo.freqIndex = SOUND_MODE_FREQ_26758;
+        SetupSoundTransfer();
+#else
         gMusicInfo.freqIndex = (action & SOUND_ACTION_FREQ_INDEX_FLAG) >> SOUND_ACTION_FREQ_INDEX_SHIFT;
         if (gMusicInfo.freqIndex != SOUND_MODE_FREQ_NONE)
             SetupSoundTransfer();
+#endif
     }
 
     // Set PWM amplitude control
@@ -180,6 +193,12 @@ void SetupSoundTransfer(void)
 
     buffer = 0;
     CpuFastSet(&buffer, gMusicInfo.soundRawData, C_32_2_16(CPU_SET_SRC_FIXED, sizeof(gMusicInfo.soundRawData) / sizeof(u32)));
+#if defined(NDS) && NDS_HIRES_AUDIO
+    {
+        extern void nds_audio_clear_ring(void);
+        nds_audio_clear_ring();
+    }
+#endif
 
     gMusicInfo.sampleRate = sNativeSampleRate[gMusicInfo.freqIndex];
     gMusicInfo.pitch = sMusicPitchData[gMusicInfo.freqIndex];
@@ -188,7 +207,11 @@ void SetupSoundTransfer(void)
 
     unk_1 = samplesPerFrame / 16;
     gMusicInfo.unk_C = unk_1; // samplesPerFrame / 16
+#if defined(NDS) && NDS_HIRES_AUDIO
+    unk_2 = 192 / gMusicInfo.unk_C; // 6 frames (168 blocks = 2688 samples) at 26,758 Hz
+#else
     unk_2 = 96 / gMusicInfo.unk_C;
+#endif
     gMusicInfo.unk_D = unk_2;  // PCM_DMA_BUF_SIZE / samplesPerFrame, number of frames to process sample?
     gMusicInfo.unk_E = unk_2 * unk_1;  // 96
     gMusicInfo.unk_10 = gMusicInfo.unk_E - 1; // 95

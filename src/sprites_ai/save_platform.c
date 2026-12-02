@@ -336,6 +336,10 @@ static void SavePlatformOpenedOffInit(void)
  */
 static void SavePlatformSpawnSaveDoneMessage(void)
 {
+#ifdef NDS
+    if (nds_sram_is_busy())
+        return;
+#endif
     APPLY_DELTA_TIME_DEC(gCurrentSprite.work0);
     if (gCurrentSprite.work0 == 0)
     {
@@ -562,6 +566,14 @@ static void SavePlatformPartSpawnRay(void)
  */
 static void SavePlatformPartTubeIdle(void)
 {
+#ifdef NDS
+    if ((nds_sram_is_busy() || gSpriteData[gCurrentSprite.primarySpriteRamSlot].pose == SAVE_PLATFORM_POSE_SAVING) &&
+        gCurrentSprite.yPositionSpawn <= CONVERT_SECONDS(0.4f))
+    {
+        gCurrentSprite.yPositionSpawn = CONVERT_SECONDS(0.4f);
+        return;
+    }
+#endif
     APPLY_DELTA_TIME_DEC(gCurrentSprite.yPositionSpawn);
     if (gCurrentSprite.yPositionSpawn == 0)
     {
@@ -606,6 +618,14 @@ static void SavePlatformPartRayIdle(void)
 
     if (gCurrentSprite.work0 == 0)
     {
+#ifdef NDS
+        if (nds_sram_is_busy())
+        {
+            gCurrentSprite.yPosition = gSpriteData[gCurrentSprite.primarySpriteRamSlot].yPosition;
+            gCurrentSprite.work0 = CONVERT_SECONDS(1.6f);
+            return;
+        }
+#endif
         gSpriteData[gCurrentSprite.primarySpriteRamSlot].pose = SAVE_PLATFORM_POSE_OPENED_OFF_INIT;
         gCurrentSprite.status = 0;
     }

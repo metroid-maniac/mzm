@@ -59,6 +59,12 @@ void RestartSound(void)
     WRITE_16(REG_DMA2_CNT + 2, DMA_SRC_FIXED | DMA_32BIT);
 
     CPU_FILL_32(0, gMusicInfo.soundRawData, sizeof(gMusicInfo.soundRawData));
+#if defined(NDS) && NDS_HIRES_AUDIO
+    {
+        extern void nds_audio_clear_ring(void);
+        nds_audio_clear_ring();
+    }
+#endif
     WRITE_8(REG_SOUNDCNT_X, 0); // Disable and reset sound (PSG and FIFO) registers
 
     gMusicInfo.occupied = FALSE;
@@ -82,6 +88,12 @@ void ClearSoundData(void)
     WRITE_16(REG_DMA2_CNT + 2, DMA_SRC_FIXED | DMA_32BIT);
 
     CPU_FILL_32(0, gMusicInfo.soundRawData, sizeof(gMusicInfo.soundRawData));
+#if defined(NDS) && NDS_HIRES_AUDIO
+    {
+        extern void nds_audio_clear_ring(void);
+        nds_audio_clear_ring();
+    }
+#endif
 
     gMusicInfo.occupied = FALSE;
 }

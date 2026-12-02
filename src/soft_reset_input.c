@@ -32,6 +32,10 @@ void SoftResetCheck(void)
 
     if (gDisableSoftReset)
         return;
+#ifdef NDS
+    if (nds_sram_is_busy())
+        return;
+#endif
 
     if ((gButtonInput & SOFT_RESET_KEYS) == SOFT_RESET_KEYS)
         gMainGameMode = GM_START_SOFT_RESET;
