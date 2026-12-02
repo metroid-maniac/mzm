@@ -804,6 +804,7 @@ lbl_080050cc:
     bx lr
     .align 2, 0
 
+.ifndef NDS
 @ Signature: void UploadSampleToWaveRam(const u32* pSample)
     thumb_func_start UploadSampleToWaveRam
 UploadSampleToWaveRam: @ 0x080050d0
@@ -913,4 +914,5 @@ lbl_08005184:
     pop {r4, r5}
     bx lr
     .align 2, 0
+.endif
     

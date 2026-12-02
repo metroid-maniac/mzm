@@ -7278,15 +7278,27 @@ void SamusUpdateGraphicsOam(struct SamusData* pData, u8 direction)
 
     // Update head and upper body
     pGraphics = pAnim->pTopGfx;
+#ifdef NDS
+    pPhysics->shoulderGfxSize = nds_read_rom_u8(pGraphics, 0) * SAMUS_GFX_PART_SIZE;
+    pPhysics->torsoGfxSize = nds_read_rom_u8(pGraphics, 1) * SAMUS_GFX_PART_SIZE;
+    pGraphics += 2;
+#else
     pPhysics->shoulderGfxSize = *pGraphics++ * SAMUS_GFX_PART_SIZE;
     pPhysics->torsoGfxSize = *pGraphics++ * SAMUS_GFX_PART_SIZE;
+#endif
     pPhysics->pShouldersGfx = pGraphics;
     pPhysics->pTorsoGfx = &pGraphics[pPhysics->shoulderGfxSize];
 
     // Update legs and lower body
     pGraphics = pAnim->pBottomGfx;
+#ifdef NDS
+    pPhysics->legsGfxSize = nds_read_rom_u8(pGraphics, 0) * SAMUS_GFX_PART_SIZE;
+    pPhysics->bodyLowerHalfGfxSize = nds_read_rom_u8(pGraphics, 1) * SAMUS_GFX_PART_SIZE;
+    pGraphics += 2;
+#else
     pPhysics->legsGfxSize = *pGraphics++ * SAMUS_GFX_PART_SIZE;
     pPhysics->bodyLowerHalfGfxSize = *pGraphics++ * SAMUS_GFX_PART_SIZE;
+#endif
     pPhysics->pLegsGfx = pGraphics;
     pPhysics->pBodyLowerHalfGfx = &pGraphics[pPhysics->legsGfxSize];
 

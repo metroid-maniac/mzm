@@ -281,13 +281,11 @@ void UpdateMusic(void)
     buffer2 = &gMusicInfo.soundRawData[var_4];
     tmp = gMusicInfo.musicRawData;
     buffer = gSoundCodeCPointer((u32*)buffer2, tmp, var_6 * 4);
-#ifndef NDS
     if (var_3 != 0)
     {
         buffer2 = gMusicInfo.soundRawData;
         gSoundCodeCPointer((u32*)buffer2, (u32*)buffer, var_3 * 4);
     }
-#endif
 }
 
 /**
@@ -363,6 +361,40 @@ void UpdatePsgSounds(void)
                 pSound->unk_1A = (pSound->unk_2 + pSound->unk_3) >> 4;
                 pSound->unk_1B = (pSound->unk_1A * pSound->envelope.sustain + 0xF) >> 4;
 
+#ifdef NDS
+                {
+                    static u8 sPsgSoundCntLHi = 0;
+                    u8 newVal;
+
+                    control = sPsgSoundCntLHi & ~(0x11 << i);
+
+                    if (pSound->unk_2 >= pSound->unk_3)
+                    {
+                        if ((pSound->unk_2 >> 1) > pSound->unk_3)
+                        {
+                            newVal = control | (1 << i);
+                        }
+                        else
+                        {
+                            newVal = control | (17 << i);
+                        }
+                    }
+                    else
+                    {
+                        if ((pSound->unk_3 >> 1) > pSound->unk_2)
+                        {
+                            newVal = control | (16 << i);
+                        }
+                        else
+                        {
+                            newVal = control | (17 << i);
+                        }
+                    }
+
+                    sPsgSoundCntLHi = newVal;
+                    WRITE_8(REG_SOUNDCNT_L + 1, newVal);
+                }
+#else
                 ptr = (u8*)(REG_SOUNDCNT_L + 1);
                 control = READ_8(ptr) & ~(0x11 << i);
 
@@ -388,6 +420,7 @@ void UpdatePsgSounds(void)
                         *ptr = control | (17 << i);
                     }
                 }
+#endif
 
                 pSound->unk_12 = 0;
                 pSound->unk_14 |= 0x8000;

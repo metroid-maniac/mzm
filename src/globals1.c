@@ -43,24 +43,30 @@
 #include "oam.h"
 #include "temp_globals.h"
 
+#ifdef NDS
+/* Hot per-frame IWRAM globals placed in ARM9 DTCM (zeroed at boot and on soft reset) */
+#define DTCM_IWRAM_DATA __attribute__((section(".mzm_dtcm")))
+#else
+#define DTCM_IWRAM_DATA IWRAM_DATA
+#endif
 
 IWRAM_DATA u8 gDebugMode = 0;
 IWRAM_DATA u8 gBootDebugActive = 0;
-IWRAM_DATA u16 gFrameCounter16Bit = 0;
+DTCM_IWRAM_DATA u16 gFrameCounter16Bit = 0;
 IWRAM_DATA u8 gStereoFlag = 0;
 IWRAM_DATA u8 gSubGameModeStage = 0;
-IWRAM_DATA u16 gWrittenToBldalpha = 0;
-IWRAM_DATA u16 gWrittenToBldcnt_Internal = 0;
-IWRAM_DATA u16 gWrittenToDispcnt = 0;
+DTCM_IWRAM_DATA u16 gWrittenToBldalpha = 0;
+DTCM_IWRAM_DATA u16 gWrittenToBldcnt_Internal = 0;
+DTCM_IWRAM_DATA u16 gWrittenToDispcnt = 0;
 
 #ifdef RAM_PADDING
 IWRAM_DATA u16 gUnk_300000C = 0;
 #endif
 
-IWRAM_DATA u8 gWrittenToWinIn_H = 0;
-IWRAM_DATA u8 gWrittenToWinOut_L = 0;
-IWRAM_DATA u16 gBackdropColor = 0;
-IWRAM_DATA s8 gWrittenToBldy = 0;
+DTCM_IWRAM_DATA u8 gWrittenToWinIn_H = 0;
+DTCM_IWRAM_DATA u8 gWrittenToWinOut_L = 0;
+DTCM_IWRAM_DATA u16 gBackdropColor = 0;
+DTCM_IWRAM_DATA s8 gWrittenToBldy = 0;
 
 IWRAM_DATA struct FileScreenOptionsUnlocked gFileScreenOptionsUnlocked = {};
 IWRAM_DATA s8 gLanguage = 0;
@@ -122,26 +128,26 @@ IWRAM_DATA u8 gDisableDrawingSprites = 0;
 IWRAM_DATA Cutscene gCurrentCutscene = 0;
 IWRAM_DATA s8 gTourianEscapeCutsceneStage = 0;
 IWRAM_DATA u8 gNoClipLockCamera = 0;
-IWRAM_DATA struct Haze gHazeInfo = {};
-IWRAM_DATA struct IoRegistersBackup gIoRegistersBackup = {};
-IWRAM_DATA struct BackgroundPointersAndDimensions gBgPointersAndDimensions = {};
-IWRAM_DATA struct RoomEntry gCurrentRoomEntry = {};
-IWRAM_DATA struct CurrentAffectingClip gCurrentAffectingClipdata = {};
+DTCM_IWRAM_DATA struct Haze gHazeInfo = {};
+DTCM_IWRAM_DATA struct IoRegistersBackup gIoRegistersBackup = {};
+DTCM_IWRAM_DATA struct BackgroundPointersAndDimensions gBgPointersAndDimensions = {};
+DTCM_IWRAM_DATA struct RoomEntry gCurrentRoomEntry = {};
+DTCM_IWRAM_DATA struct CurrentAffectingClip gCurrentAffectingClipdata = {};
 
 #ifdef RAM_PADDING
 IWRAM_DATA u32 gUnk_30000E0 = 0;
 #endif
 
-IWRAM_DATA struct BackgroundPositions gBackgroundPositions = {};
+DTCM_IWRAM_DATA struct BackgroundPositions gBackgroundPositions = {};
 IWRAM_DATA struct Coordinates gWaitingSpacePiratesPosition = {};
-IWRAM_DATA struct BG2Movement gBg2Movement = {};
-IWRAM_DATA struct LockScreen gLockScreen = {};
+DTCM_IWRAM_DATA struct BG2Movement gBg2Movement = {};
+DTCM_IWRAM_DATA struct LockScreen gLockScreen = {};
 IWRAM_DATA struct SuitFlashEffect gSuitFlashEffect = {};
-IWRAM_DATA struct ScreenShake gScreenShakeY = {};
-IWRAM_DATA struct ScreenShake gScreenShakeX = {};
-IWRAM_DATA struct Scroll gCurrentScrolls[2] = {};
-IWRAM_DATA struct PowerBomb gCurrentPowerBomb = {};
-IWRAM_DATA struct Camera gCamera = {};
+DTCM_IWRAM_DATA struct ScreenShake gScreenShakeY = {};
+DTCM_IWRAM_DATA struct ScreenShake gScreenShakeX = {};
+DTCM_IWRAM_DATA struct Scroll gCurrentScrolls[2] = {};
+DTCM_IWRAM_DATA struct PowerBomb gCurrentPowerBomb = {};
+DTCM_IWRAM_DATA struct Camera gCamera = {};
 IWRAM_DATA u8 gMaxInGameTimerFlag = 0;
 IWRAM_DATA struct InGameTimer gInGameTimer = {};
 IWRAM_DATA struct InGameTimer gBestCompletionTimes[12] = {};
@@ -149,21 +155,21 @@ IWRAM_DATA struct InGameTimer gInGameTimerAtBosses[MAX_AMOUNT_OF_IGT_AT_BOSSES] 
 IWRAM_DATA struct LastElevatorUsed gLastElevatorUsed = {};
 IWRAM_DATA struct InGameCutscene gInGameCutscene = {};
 IWRAM_DATA u16 gAlarmTimer = 0;
-IWRAM_DATA struct SpriteData gSpriteData[MAX_AMOUNT_OF_SPRITES] = {};
+DTCM_IWRAM_DATA struct SpriteData gSpriteData[MAX_AMOUNT_OF_SPRITES] = {};
 IWRAM_DATA u8 gSpritesetSpritesId[MAX_AMOUNT_OF_SPRITE_TYPES] = {};
 IWRAM_DATA u8 gSpritesetGfxSlots[MAX_AMOUNT_OF_SPRITE_TYPES] = {};
-IWRAM_DATA struct SubSpriteData gSubSpriteData1 = {};
-IWRAM_DATA struct SubSpriteData gSubSpriteData2 = {};
+DTCM_IWRAM_DATA struct SubSpriteData gSubSpriteData1 = {};
+DTCM_IWRAM_DATA struct SubSpriteData gSubSpriteData2 = {};
 IWRAM_DATA u8 gParasiteRelated = 0;
-IWRAM_DATA struct SpriteData gCurrentSprite = {};
-IWRAM_DATA struct SpriteDebris gSpriteDebris[MAX_AMOUNT_OF_SPRITE_DEBRIS] = {};
+DTCM_IWRAM_DATA struct SpriteData gCurrentSprite = {};
+DTCM_IWRAM_DATA struct SpriteDebris gSpriteDebris[MAX_AMOUNT_OF_SPRITE_DEBRIS] = {};
 IWRAM_DATA u8 gPreviousVerticalCollisionCheck = 0;
 IWRAM_DATA u8 gPreviousCollisionCheck = 0;
 IWRAM_DATA u8 gIgnoreSamusAndSpriteCollision = 0;
-IWRAM_DATA u8 gSpriteDrawOrder[MAX_AMOUNT_OF_SPRITES] = {};
+DTCM_IWRAM_DATA u8 gSpriteDrawOrder[MAX_AMOUNT_OF_SPRITES] = {};
 IWRAM_DATA struct BossWork gBossWork = {};
-IWRAM_DATA u8 gSpriteRng = 0;
-IWRAM_DATA struct ParticleEffect gParticleEffects[MAX_AMOUNT_OF_PARTICLES] = {};
+DTCM_IWRAM_DATA u8 gSpriteRng = 0;
+DTCM_IWRAM_DATA struct ParticleEffect gParticleEffects[MAX_AMOUNT_OF_PARTICLES] = {};
 IWRAM_DATA HudHighlightStatus gMissileHighlightStatus = 0;
 IWRAM_DATA HudHighlightStatus gPowerBombHighlightStatus = 0;
 IWRAM_DATA HudHighlightStatus gSuperMissileHighlightStatus = 0;
@@ -184,7 +190,7 @@ IWRAM_DATA u8 gMissileRefillAnimation = 0;
 IWRAM_DATA u8 gSuperMissileRefillAnimation = 0;
 IWRAM_DATA u8 gPowerBombRefillAnimation = 0;
 IWRAM_DATA u16 gParticleSamusReflectionOamFrames[OAM_DATA_SIZE(24)] = {};
-IWRAM_DATA struct ProjectileData gProjectileData[MAX_AMOUNT_OF_PROJECTILES] = {};
+DTCM_IWRAM_DATA struct ProjectileData gProjectileData[MAX_AMOUNT_OF_PROJECTILES] = {};
 IWRAM_DATA u16 gArmCannonY = 0;
 IWRAM_DATA u16 gArmCannonX = 0;
 IWRAM_DATA PauseScreenFlag gPauseScreenFlag = 0;
@@ -211,24 +217,24 @@ IWRAM_DATA u8 gUnk_3000C20 = 0;
 IWRAM_DATA u8 gSramOperationStage = 0;
 IWRAM_DATA struct SaveFileInfo gSaveFilesInfo[3] = {};
 IWRAM_DATA struct SectionInfo gSectionInfo = {};
-IWRAM_DATA GameMode gMainGameMode = 0;
-IWRAM_DATA s16 gSubGameMode1 = 0;
-IWRAM_DATA s8 gSubGameMode2 = 0;
-IWRAM_DATA s8 gSubGameMode3 = 0;
-IWRAM_DATA bools8 gVblankActive = 0;
-IWRAM_DATA u8 gFrameCounter8Bit = 0;
-IWRAM_DATA vu16 gVBlankRequestFlag = 0;
+DTCM_IWRAM_DATA GameMode gMainGameMode = 0;
+DTCM_IWRAM_DATA s16 gSubGameMode1 = 0;
+DTCM_IWRAM_DATA s8 gSubGameMode2 = 0;
+DTCM_IWRAM_DATA s8 gSubGameMode3 = 0;
+DTCM_IWRAM_DATA bools8 gVblankActive = 0;
+DTCM_IWRAM_DATA u8 gFrameCounter8Bit = 0;
+DTCM_IWRAM_DATA vu16 gVBlankRequestFlag = 0;
 
 #ifdef RAM_PADDING
 IWRAM_DATA u8 gUnk_3000C7A = 0;
 #endif
 
 IWRAM_DATA u32 gInterruptCode[0x80] = {};
-IWRAM_DATA union OamData gOamData[OAM_BUFFER_DATA_SIZE + OAM_BUFFER_AFFINE_SIZE] = {};
-IWRAM_DATA u16 gButtonInput = 0;
-IWRAM_DATA u16 gPreviousButtonInput = 0;
-IWRAM_DATA u16 gChangedInput = 0;
-IWRAM_DATA u8 gNextOamSlot = 0;
+DTCM_IWRAM_DATA union OamData gOamData[OAM_BUFFER_DATA_SIZE + OAM_BUFFER_AFFINE_SIZE] = {};
+DTCM_IWRAM_DATA u16 gButtonInput = 0;
+DTCM_IWRAM_DATA u16 gPreviousButtonInput = 0;
+DTCM_IWRAM_DATA u16 gChangedInput = 0;
+DTCM_IWRAM_DATA u8 gNextOamSlot = 0;
 
 #ifdef RAM_PADDING
 IWRAM_DATA u8 gUnk_3001383[17] = {};
@@ -248,29 +254,29 @@ IWRAM_DATA s16 gWrittenToBg2Pd = 0;
 IWRAM_DATA u16 gWrittenToBldy_NonGameplay = 0;
 IWRAM_DATA u16 gWrittenToBldalpha_L = 0;
 IWRAM_DATA u16 gWrittenToBldalpha_H = 0;
-IWRAM_DATA u16 gBg0XPosition = 0;
-IWRAM_DATA u16 gBg0YPosition = 0;
-IWRAM_DATA u16 gBg1XPosition = 0;
-IWRAM_DATA u16 gBg1YPosition = 0;
-IWRAM_DATA u16 gBg2XPosition = 0;
-IWRAM_DATA u16 gBg2YPosition = 0;
-IWRAM_DATA u16 gBg3XPosition = 0;
-IWRAM_DATA u16 gBg3YPosition = 0;
+DTCM_IWRAM_DATA u16 gBg0XPosition = 0;
+DTCM_IWRAM_DATA u16 gBg0YPosition = 0;
+DTCM_IWRAM_DATA u16 gBg1XPosition = 0;
+DTCM_IWRAM_DATA u16 gBg1YPosition = 0;
+DTCM_IWRAM_DATA u16 gBg2XPosition = 0;
+DTCM_IWRAM_DATA u16 gBg2YPosition = 0;
+DTCM_IWRAM_DATA u16 gBg3XPosition = 0;
+DTCM_IWRAM_DATA u16 gBg3YPosition = 0;
 
 #ifdef RAM_PADDING
 IWRAM_DATA u8 gUnk_30013C3[14] = {};
 #endif
 
 IWRAM_DATA DemoState gDemoState = 0;
-IWRAM_DATA struct SamusData gSamusData = {};
-IWRAM_DATA struct SamusData gSamusDataCopy = {};
-IWRAM_DATA struct WeaponInfo gSamusWeaponInfo = {};
-IWRAM_DATA struct SamusEcho gSamusEcho = {};
-IWRAM_DATA struct ScrewSpeedAnimation gScrewSpeedAnimation = {};
-IWRAM_DATA struct Equipment gEquipment = {};
-IWRAM_DATA struct HazardDamage gSamusHazardDamage = {};
-IWRAM_DATA struct EnvironmentalEffect gSamusEnvironmentalEffects[5] = {};
-IWRAM_DATA struct SamusPhysics gSamusPhysics = {};
+DTCM_IWRAM_DATA struct SamusData gSamusData = {};
+DTCM_IWRAM_DATA struct SamusData gSamusDataCopy = {};
+DTCM_IWRAM_DATA struct WeaponInfo gSamusWeaponInfo = {};
+DTCM_IWRAM_DATA struct SamusEcho gSamusEcho = {};
+DTCM_IWRAM_DATA struct ScrewSpeedAnimation gScrewSpeedAnimation = {};
+DTCM_IWRAM_DATA struct Equipment gEquipment = {};
+DTCM_IWRAM_DATA struct HazardDamage gSamusHazardDamage = {};
+DTCM_IWRAM_DATA struct EnvironmentalEffect gSamusEnvironmentalEffects[5] = {};
+DTCM_IWRAM_DATA struct SamusPhysics gSamusPhysics = {};
 IWRAM_DATA u16 gPreviousXPosition = 0;
 IWRAM_DATA u16 gPreviousYPosition = 0;
 IWRAM_DATA EndingFlags gEndingFlags = 0;
@@ -285,9 +291,9 @@ IWRAM_DATA u8 gUnk_3001670[28] = {};
 IWRAM_DATA struct ButtonAssignments gButtonAssignments = {};
 IWRAM_DATA struct TimeAttackRecord gTimeAttackRecord = {};
 IWRAM_DATA union NonGameplayRam gNonGameplayRam = {};
-IWRAM_DATA Func_T gVBlankCallback = 0;
-IWRAM_DATA Func_T gHBlankCallback = 0;
-IWRAM_DATA Func_T gVCountCallback = 0;
+DTCM_IWRAM_DATA Func_T gVBlankCallback = 0;
+DTCM_IWRAM_DATA Func_T gHBlankCallback = 0;
+DTCM_IWRAM_DATA Func_T gVCountCallback = 0;
 IWRAM_DATA Func_T gSerialCommunicationCallback = 0;
 IWRAM_DATA Func_T gTimer3Callback = 0;
 IWRAM_DATA struct MusicInfo gMusicInfo = {};
@@ -354,7 +360,7 @@ IWRAM_DATA u8 gUnk_3005442[6] = {};
 IWRAM_DATA u16 gWrittenToWin1H = 0;
 IWRAM_DATA u16 gWrittenToWin1V = 0;
 IWRAM_DATA u16 gWrittenToBldcnt = 0;
-IWRAM_DATA struct TilemapAndClipPointers gTilemapAndClipPointers = {};
+DTCM_IWRAM_DATA struct TilemapAndClipPointers gTilemapAndClipPointers = {};
 IWRAM_DATA struct HatchData gHatchData[MAX_AMOUNT_OF_HATCHES] = {};
 IWRAM_DATA u8 gNumberOfValidHatchesInRoom = 0;
 IWRAM_DATA struct Coordinates gDoorPositionStart = {};
@@ -378,7 +384,7 @@ IWRAM_DATA s16 gScreenXOffset = 0;
 IWRAM_DATA u16 gRainSoundEffect = 0;
 IWRAM_DATA struct WaterMovement gWaterMovement = {};
 IWRAM_DATA struct ColorFading gColorFading = {};
-IWRAM_DATA struct BrokenBlock gBrokenBlocks[MAX_AMOUNT_OF_BROKEN_BLOCKS] = {};
+DTCM_IWRAM_DATA struct BrokenBlock gBrokenBlocks[MAX_AMOUNT_OF_BROKEN_BLOCKS] = {};
 IWRAM_DATA struct LastTank gLastTankCollected = {};
 IWRAM_DATA struct BombChain gBombChains[MAX_AMOUNT_OF_BOMB_CHAINS] = {};
 IWRAM_DATA u8 gActiveBombChainTypes = 0;
