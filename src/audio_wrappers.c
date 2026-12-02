@@ -33,6 +33,17 @@ void InitializeAudio(void)
     WRITE_8(REG_SOUND3CNT_L, 0x0);
     WRITE_8(REG_SOUNDCNT_L, 0x77); // Sound 1-4 master volume left/right 100%
 
+#ifdef NDS
+    extern void nds_audio_init(void);
+    extern void nds_sound_code_a(struct SoundChannel*, u32*, u32);
+    extern u32* nds_sound_code_b(u32*, u32*, u32*, u32);
+    extern u32* nds_sound_code_c(u32*, u32*, u32);
+
+    nds_audio_init();
+    gSoundCodeAPointer = nds_sound_code_a;
+    gSoundCodeBPointer = nds_sound_code_b;
+    gSoundCodeCPointer = nds_sound_code_c;
+#else
     gSoundCodeAPointer = (SoundCodeAFunc_T)(gSoundCodeA + 1);
     DMA3_COPY_16(CallSoundCodeA, gSoundCodeA, sizeof(gSoundCodeA) / 2);
 
@@ -41,6 +52,7 @@ void InitializeAudio(void)
 
     gSoundCodeCPointer = (SoundCodeCFunc_T)(gSoundCodeC + 1);
     DMA3_COPY_16(CallSoundCodeC, gSoundCodeC, sizeof(gSoundCodeC) / 2);
+#endif
 
     DMA3_FILL_16(0, &gMusicInfo, 28);
 
@@ -182,6 +194,7 @@ void SetupSoundTransfer(void)
     gMusicInfo.unk_10 = gMusicInfo.unk_E - 1; // 95
     gMusicInfo.unk_11 = unk_1 * 2; // (samplesPerFrame / 16) * 2
 
+#ifndef NDS
     // First half of raw sound data goes into FIFO A, second half into FIF0 B
     WRITE_32(REG_DMA1_SRC, (u32)&gMusicInfo.soundRawData[0]);
     WRITE_32(REG_DMA2_SRC, (u32)&gMusicInfo.soundRawData[sizeof(gMusicInfo.soundRawData) / 2]);
@@ -200,6 +213,7 @@ void SetupSoundTransfer(void)
     while (READ_8(REG_VCOUNT) != (SCREEN_SIZE_Y - 1)) {}
 
     WRITE_16(REG_TM0CNT_H, 0x80); // start timer 0
+#endif
 }
 
 /**

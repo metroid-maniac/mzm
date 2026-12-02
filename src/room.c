@@ -248,7 +248,11 @@ void RoomLoadTileset(void)
     gTilesetTransparentColor.transparentColor = *entry.pPalette;
     gTilesetTransparentColor.field_2 = 0;
 
+#ifdef NDS
+    backgroundGfxSize = nds_read_rom_u8(entry.pBackgroundGraphics, 2) << 8 | nds_read_rom_u8(entry.pBackgroundGraphics, 1);
+#else
     backgroundGfxSize = ((u8*)entry.pBackgroundGraphics)[2] << 8 | ((u8*)entry.pBackgroundGraphics)[1];
+#endif
     CallLZ77UncompVram(entry.pBackgroundGraphics, VRAM_BASE + 0xfde0 - backgroundGfxSize);
     BitFill(3, 0, VRAM_BASE + 0xFFE0, 0x20, 32);
 
@@ -348,7 +352,11 @@ void RoomLoadBackgrounds(void)
     entry = sAreaRoomEntryPointers[gCurrentArea][gCurrentRoom];
 
     // Load BG3, always LZ77
+#ifdef NDS
+    gCurrentRoomEntry.bg3Size = nds_read_rom_u8(entry.pBg3Data, 0);
+#else
     gCurrentRoomEntry.bg3Size = *entry.pBg3Data;
+#endif
     src = entry.pBg3Data + 4;
     CallLZ77UncompWram(src, gDecompBg3Map);
 

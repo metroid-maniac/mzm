@@ -819,7 +819,11 @@ u8 unk_6f0a8(u8 textId, u8 gfxSlot, u8 param_3)
             for (; i != 0; i--)
             {
                 switch (TextProcessCurrentMessage(&gCurrentMessage, sMessageTextPointers[gLanguage][gCurrentMessage.messageId],
+#ifdef NDS
+                    VRAM_OBJ + 0x4000 + gCurrentMessage.gfxSlot * 0x800 + gCurrentMessage.line * 0x800))
+#else
                     VRAM_BASE + 0x14000 + gCurrentMessage.gfxSlot * 0x800 + gCurrentMessage.line * 0x800))
+#endif
                 {
                     case TEXT_STATE_ENDED:
                         gCurrentMessage.stage++;
@@ -912,7 +916,11 @@ u8 TextProcessMessageBanner(void)
             {
                 switch (TextProcessCurrentMessage(&gCurrentMessage,
                     sMessageTextPointers[gLanguage][gCurrentMessage.messageId],
+#ifdef NDS
+                    VRAM_OBJ + 0x4000 + gCurrentMessage.gfxSlot * 0x800 + gCurrentMessage.line * 0x800))
+#else
                     VRAM_BASE + 0x14000 + gCurrentMessage.gfxSlot * 0x800 + gCurrentMessage.line * 0x800))
+#endif
                 {
                     case TEXT_STATE_ENDED:
                         gCurrentMessage.stage++;
@@ -1010,7 +1018,11 @@ u8 TextProcessStory(void)
             if (gCurrentMessage.gfxSlot != 0)
             {
                 if (gCurrentMessage.line < 10 && !gCurrentMessage.messageEnded)
+#ifdef NDS
+                    dst = VRAM_OBJ + 0x3000 + gCurrentMessage.line * 0x800;
+#else
                     dst = VRAM_BASE + 0x13000 + gCurrentMessage.line * 0x800;
+#endif
                 else
                     i = 0;
             }

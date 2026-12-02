@@ -1796,8 +1796,13 @@ void SpriteLoadSpriteset(void)
 
         LZ77UncompVram(sSpritesGraphicsPointers[spriteId], VRAM_BASE + 0x14000 + gfxSlot * 2048);
 
+#ifdef NDS
+        ctrl_1 = nds_read_rom_u8(sSpritesGraphicsPointers[spriteId], 1);
+        ctrl_2 = nds_read_rom_u8(sSpritesGraphicsPointers[spriteId], 2) << 8;
+#else
         ctrl_1 = ((u8*)sSpritesGraphicsPointers[spriteId])[1];
         ctrl_2 = ((u8*)sSpritesGraphicsPointers[spriteId])[2] << 8;
+#endif
         DMA3_COPY_16(sSpritesPalettePointers[spriteId], PALRAM_OBJ + 8 * PAL_ROW_SIZE + gfxSlot * 32, (ctrl_1 | ctrl_2) / 2048 << 4);
     }
 }

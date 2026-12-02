@@ -130,6 +130,7 @@ void UpdateMusic(void)
     gMusicInfo.currentSoundChannel = 0;
     for (i = 0; i < gMusicInfo.maxSoundChannels; i++)
     {
+#ifndef NDS
         if (var_0 != 0)
         {
             vcount = READ_8(REG_VCOUNT);
@@ -139,6 +140,7 @@ void UpdateMusic(void)
             if (vcount >= var_0)
                 break;
         }
+#endif
 
         pChannel = &gMusicInfo.soundChannels[i];
         if (pChannel->unk_0 == 0)
@@ -152,7 +154,11 @@ void UpdateMusic(void)
             if (pChannel->unk_13 & 0x2)
             {
                 if (pChannel->unk_1 == 0x20)
+#ifdef NDS
+                    pChannel->unk_18 = nds_read_rom_u32(pChannel->pSample, 12) << 14;
+#else
                     pChannel->unk_18 = pChannel->pSample[3] << 14;
+#endif
                 else
                     pChannel->unk_18 = 0;
 
@@ -275,11 +281,13 @@ void UpdateMusic(void)
     buffer2 = &gMusicInfo.soundRawData[var_4];
     tmp = gMusicInfo.musicRawData;
     buffer = gSoundCodeCPointer((u32*)buffer2, tmp, var_6 * 4);
+#ifndef NDS
     if (var_3 != 0)
     {
         buffer2 = gMusicInfo.soundRawData;
         gSoundCodeCPointer((u32*)buffer2, (u32*)buffer, var_3 * 4);
     }
+#endif
 }
 
 /**
@@ -1303,7 +1311,12 @@ static void unk_2030(struct PsgSoundData* pSound, struct TrackVariables* pVariab
         var_0 = 0;
 
     pSound->maybe_noteDelay = GetNoteDelay(pVariables, var_0, pVariables->unk_18);
+#ifdef NDS
+    if (pSound->pVariables != NULL)
+        pSound->pVariables->pSoundPsg = NULL;
+#else
     pSound->pVariables->pSoundPsg = NULL;
+#endif
     pSound->pVariables = pVariables;
     pSound->unk_F |= 2;
     pSound->unk_0 = 1;
