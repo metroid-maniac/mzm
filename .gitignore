@@ -28,3 +28,17 @@ tools/agbcc
 .clangd
 
 err.log
+
+# --- NDS / Dual-Mode Port ---
+# Build outputs
+build/
+nitrofiles/
+*.nds
+*.elf
+*.map
+
+# ROMs and emulator files
+*.gba
+*.sav
+*.ml*
+melonDS.ini

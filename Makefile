@@ -1,314 +1,138 @@
-# Disable built-in rules
-.SUFFIXES:
+# Metroid: Zero Mission — Nintendo DS Port Makefile (devkitARM + libnds)
 
-REGION ?= us
-PAD_TO = 0x08800000
+DEVKITPRO ?= /opt/devkitpro
+DEVKITARM ?= $(DEVKITPRO)/devkitARM
+LIBNDS    ?= $(DEVKITPRO)/libnds
 
-ifeq ($(REGION),us)
-	TARGET = mzm_us
-	GAME_TITLE = ZEROMISSIONE
-	GAME_CODE = BMXE
-	CPPFLAGS += -DREGION_US
-	ASFLAGS += --defsym REGION_US=1
-endif
+PREFIX  := $(DEVKITARM)/bin/arm-none-eabi-
+CC      := $(PREFIX)gcc
+AS      := $(PREFIX)as
+OBJCOPY := $(PREFIX)objcopy
+SIZE    := $(PREFIX)size
+NDSTOOL := $(DEVKITPRO)/tools/bin/ndstool
 
-ifeq ($(REGION),us_beta)
-	TARGET = mzm_us_beta
-	GAME_TITLE = ZEROMISSIONE
-	GAME_CODE = BMXE
-	CPPFLAGS += -DREGION_US -DREGION_US_BETA -DDEBUG
-	ASFLAGS += --defsym REGION_US=1 --defsym REGION_US_BETA=1 --defsym DEBUG=1
-	PAD_TO = 0x09000000
-endif
+TARGET     := mzm_nds
+BUILD      := build
+NITRO_DIR  := nitrofiles
+UPSTREAM   := upstream/mzm
 
-ifeq ($(REGION),eu)
-	TARGET = mzm_eu
-	GAME_TITLE = ZEROMISSIONP
-	GAME_CODE = BMXP
-	CPPFLAGS += -DREGION_EU
-	ASFLAGS += --defsym REGION_EU=1
-endif
+ARCH := -marm -mthumb-interwork -march=armv5te -mtune=arm946e-s
 
-ifeq ($(REGION),eu_beta)
-	TARGET = mzm_eu_beta
-	GAME_TITLE = ZEROMISSIONP
-	GAME_CODE = BMXP
-	CPPFLAGS += -DREGION_EU -DREGION_EU_BETA -DDEBUG
-	ASFLAGS += --defsym REGION_EU=1 --defsym REGION_EU_BETA=1 --defsym DEBUG=1
-	PAD_TO = 0x09000000
-endif
+# Common flags
+INCLUDES := -Iport/include -I$(UPSTREAM)/include -I$(LIBNDS)/include
+DEFINES  := -DARM9 -DNDS -DREGION_EU -DNON_MATCHING -DBUGFIX $(EXTRA_DEFINES)
 
-ifeq ($(REGION),jp)
-	TARGET = mzm_jp
-	GAME_TITLE = ZEROMISSIONJ
-	GAME_CODE = BMXJ
-	CPPFLAGS += -DREGION_JP
-	ASFLAGS += --defsym REGION_JP=1
-endif
+CFLAGS_COMMON := $(ARCH) -O2 -ffunction-sections $(INCLUDES) $(DEFINES)
+CFLAGS_PORT   := $(CFLAGS_COMMON) -fdata-sections -Wall -Wextra -Wno-unused-parameter
+# Upstream MZM was written for agbcc (C89/GNU89); relax warnings for clean compilation.
+# Force-include our NDS HAL headers first so their include guards always supersede upstream/mzm/include/*.h.
+# Keep -fdata-sections OFF globally for MZM so adjacent data arrays preserve exact GBA ROM order
+# (e.g. sCommonTilesPal+sDoorTransitionPal, sSamusCloseUpEyesGfx_1/2/3). Enable it only on VROM bulk data.
+MZM_HAL_INCLUDES := \
+	-include port/include/io.h \
+	-include port/include/gba/memory.h \
+	-include port/include/gba/dma.h \
+	-include port/include/syscalls.h
+CFLAGS_MZM    := $(CFLAGS_COMMON) $(MZM_HAL_INCLUDES) -std=gnu89 -w -funsigned-char -fno-strict-aliasing -fno-toplevel-reorder
 
-# ifeq ($(REGION),cn)
-# 	TARGET = mzm_cn
-# 	GAME_TITLE = ZEROMISSIONC
-# 	GAME_CODE = BMXC
-# 	CPPFLAGS += -DREGION_CN
-#	ASFLAGS += --defsym REGION_CN=1
-# endif
+LDFLAGS := $(ARCH) -specs=port/linker/nds_arm9.specs -Wl,-Map,$(BUILD)/$(TARGET).map
+LIBS    := -L$(LIBNDS)/lib -lfat -lnds9 -lm
 
-ifeq ($(DEBUG),1)
-	CPPFLAGS += -DDEBUG
-	ASFLAGS += --defsym DEBUG=1
-	TARGET := $(TARGET)_debug
-else
-# Only retail/beta builds have a baserom
-	BASEROM := $(TARGET)_baserom.gba
-endif
+# Port HAL sources
+PORT_SRCS := $(wildcard port/src/*.c)
 
-TARGET := $(TARGET).gba
+# Upstream MZM C sources (excluding GBA-specific / stubbed modules)
+ALL_MZM_SRCS := $(shell find $(UPSTREAM)/src -name '*.c' | sort)
+EXCLUDED_MZM := \
+	$(UPSTREAM)/src/dma.c \
+	$(UPSTREAM)/src/sram/sram.c \
+	$(UPSTREAM)/src/cable_link.c \
+	$(UPSTREAM)/src/link.c \
+	$(UPSTREAM)/src/multiboot.c \
+	$(UPSTREAM)/src/transfer.c \
+	$(UPSTREAM)/src/data/nes_metroid.c \
+	$(UPSTREAM)/src/data/cable_link_data.c \
+	$(UPSTREAM)/src/data/io_transfer_data.c
 
-# Default target
-.PHONY: all
-all: $(TARGET)
+MZM_SRCS := $(filter-out $(EXCLUDED_MZM),$(ALL_MZM_SRCS))
 
-ELF = $(TARGET:.gba=.elf)
-MAP = $(TARGET:.gba=.map)
-SHA1FILE = $(TARGET:.gba=.sha1)
-DUMPS = $(if $(BASEROM),$(BASEROM:.gba=.dump)) $(TARGET:.gba=.dump)
-LD_SCRIPT = linker.ld.pp
+MZM_ASM_SRCS := \
+	$(UPSTREAM)/asm/audio_internal.s \
+	$(UPSTREAM)/sound/direct_sound_data.s \
+	$(UPSTREAM)/sound/programmable_wave_data.s \
+	$(UPSTREAM)/sound/sound_entries.s \
+	$(UPSTREAM)/sound/track_data.s \
+	$(UPSTREAM)/sound/tracks/track_0.s \
+	$(UPSTREAM)/sound/voice_groups.s
 
-# ROM header
-MAKER_CODE = 01
-GAME_REVISION = 00
+PORT_OBJS    := $(patsubst port/src/%.c,$(BUILD)/port/%.o,$(PORT_SRCS))
+MZM_OBJS     := $(patsubst $(UPSTREAM)/src/%.c,$(BUILD)/mzm/%.o,$(MZM_SRCS))
+MZM_ASM_OBJS := $(patsubst $(UPSTREAM)/%.s,$(BUILD)/mzm/%.o,$(MZM_ASM_SRCS))
+ALL_OBJS     := $(PORT_OBJS) $(MZM_OBJS) $(MZM_ASM_OBJS)
 
-# Binaries
-CPP = cpp
-TOOLCHAIN ?= arm-none-eabi-
-AS = $(TOOLCHAIN)as
-LD = $(TOOLCHAIN)ld
-OBJCOPY = $(TOOLCHAIN)objcopy
-OBJDUMP = $(TOOLCHAIN)objdump
+.PHONY: all clean stats
 
-CC = agbcc
+all: $(TARGET).nds
 
-DIFF = diff -u
-HOSTCC = cc
-MKDIR = mkdir -p
-RM = rm -f
-SHA1SUM = sha1sum
-TAIL = tail
+$(BUILD)/port/%.o: port/src/%.c
+	@mkdir -p $(dir $@)
+	@echo "[CC PORT] $<"
+	@$(CC) $(CFLAGS_PORT) -c $< -o $@
 
-# Tools
-include make_tools.mk
-GBAFIX = $(TOOLS_DIR)/gbafix/gbafix
-PYTHON = python3
-EXTRACTOR = $(PYTHON) $(TOOLS_DIR)/extractor.py
-PREPROC = $(PYTHON) $(TOOLS_DIR)/preproc.py
+# Enable -fdata-sections only on bulk asset files that split symbols into .vrom (NitroFS)
+VROM_DATA_OBJS := \
+	$(filter $(BUILD)/mzm/data/tilesets/%.o,$(MZM_OBJS)) \
+	$(filter $(BUILD)/mzm/data/cutscenes/%.o,$(MZM_OBJS)) \
+	$(filter $(BUILD)/mzm/data/sprites/%.o,$(MZM_OBJS)) \
+	$(filter $(BUILD)/mzm/data/rooms/%.o,$(MZM_OBJS)) \
+	$(BUILD)/mzm/data/fusion_gallery_data.o \
+	$(BUILD)/mzm/data/ending_and_gallery_data.o \
+	$(BUILD)/mzm/data/tourian_escape_data.o \
+	$(BUILD)/mzm/data/intro_data.o \
+	$(BUILD)/mzm/data/chozodia_escape_data.o
 
-# Flags
-ASFLAGS += -mcpu=arm7tdmi
-CFLAGS = -Werror -O2 -mthumb-interwork -fhex-asm -f2003-patch
-CPPFLAGS += -nostdinc -Iinclude/
-PREPROCFLAGS = charmap.txt
+$(VROM_DATA_OBJS): CFLAGS_MZM += -fdata-sections
 
-# Objects
-CSRC = $(wildcard src/**.c) $(wildcard src/**/**.c) $(wildcard src/**/**/**.c) $(wildcard src/**/**/**/**.c)
-.PRECIOUS: $(CSRC:.c=.s)
-ASMSRC = $(CSRC:.c=.s) $(wildcard asm/*.s) $(wildcard sound/*.s) $(wildcard sound/**/*.s) $(wildcard sound/**/**/*.s)
-OBJ = $(ASMSRC:.s=.o) 
+$(BUILD)/mzm/data/text_data.o: $(UPSTREAM)/src/data/text_data.c $(UPSTREAM)/charmap.txt
+	@mkdir -p $(dir $@)
+	@echo "[PREPROC+CC] $<"
+	@python3 $(UPSTREAM)/tools/preproc.py $< $(UPSTREAM)/charmap.txt > $(BUILD)/mzm/data/text_data.preproc.c
+	@$(CC) $(CFLAGS_MZM) -c $(BUILD)/mzm/data/text_data.preproc.c -o $@
 
-# Detect if agbcc was installed into the project
-ifneq (,$(wildcard tools/agbcc))
-	AGBCC_BIN := tools/agbcc/bin/agbcc
-	AGBCC_LIB := tools/agbcc/lib
-	CC = $(AGBCC_BIN)
-else
-	# Dynamically find agbcc path and its lib folder
-	AGBCC_BIN := $(shell which agbcc)
-	AGBCC_DIR := $(dir $(AGBCC_BIN))/
-	AGBCC_LIB := $(abspath $(AGBCC_DIR))
-endif
+$(BUILD)/mzm/%.o: $(UPSTREAM)/src/%.c
+	@mkdir -p $(dir $@)
+	@$(CC) $(CFLAGS_MZM) -c $< -o $@
 
-LIBS := $(AGBCC_LIB)/libgcc.a $(AGBCC_LIB)/libc.a
+$(BUILD)/mzm/%.o: $(UPSTREAM)/%.s
+	@mkdir -p $(dir $@)
+	@echo "[AS] $<"
+	@$(AS) -mcpu=arm946e-s -mthumb-interwork -I $(UPSTREAM) --defsym REGION_EU=1 $< -o $@
 
+$(BUILD)/$(TARGET).elf: $(ALL_OBJS) port/linker/nds_arm9.ld
+	@echo "[LD] $@"
+	@$(CC) $(LDFLAGS) $(ALL_OBJS) $(LIBS) -o $@
+	@$(SIZE) $@
 
-# Enable verbose output
-ifeq ($(V),1)
-	Q =
-	MSG = @:
-else
-	Q = @
-	MSG = @echo " "
-endif
+$(BUILD)/$(TARGET)_arm9.elf: $(BUILD)/$(TARGET).elf
+	@echo "[STRIP VROM ELF] $@"
+	@$(OBJCOPY) -R .vrom $< $@
 
-# Rules that do not require scanning for dependencies
-RULES_NO_SCAN += dump diff extract clean tidy
+$(NITRO_DIR)/mzm_vrom.bin: $(BUILD)/$(TARGET).elf
+	@mkdir -p $(NITRO_DIR)
+	@echo "[OBJCOPY VROM] $@"
+	@$(OBJCOPY) -O binary -j .vrom $< $@
+	@ls -lh $@
 
-# Generate tools before building anything
-SETUP_PREREQS ?= 1
-# Disable generating tools for rules that do not build anything
-ifneq (,$(MAKECMDGOALS))
-  ifeq (,$(filter-out $(RULES_NO_SCAN),$(MAKECMDGOALS)))
-    SETUP_PREREQS := 0
-  endif
-endif
-.SHELLSTATUS ?= 0
-ifeq ($(SETUP_PREREQS),1)
-  $(foreach line, $(shell $(MAKE) -f make_tools.mk | sed "s/ /__SPACE__/g"), $(info $(subst __SPACE__, ,$(line))))
-  ifneq ($(.SHELLSTATUS),0)
-    $(error Errors occurred while building tools. See error messages above for more details)
-  endif
-endif
+$(TARGET).nds: $(BUILD)/$(TARGET)_arm9.elf $(NITRO_DIR)/mzm_vrom.bin
+	@echo "[NDSTOOL] $@"
+	@$(NDSTOOL) -c $@ \
+		-9 $(BUILD)/$(TARGET)_arm9.elf \
+		-g AMHP 01 "METROID ZM" \
+		-b $(LIBNDS)/icon.bmp "Metroid: Zero Mission;NDS Port;devkitARM + libnds" \
+		-d $(NITRO_DIR)
+	@python3 -c 'b=bytearray(open("$@","rb").read()); b[0x12]=0x00; open("$@","wb").write(b)'
+	@$(NDSTOOL) -f $@
+	@ls -lh $@
 
-
-.PHONY: check dump diff
-
-dump: $(DUMPS)
-
-ifeq ($(DEBUG),1)
-check diff:
-	$(error '$@' needs a base ROM, which doesn't exist for DEBUG=1 builds)
-else
-check: all
-	$(MSG) SHA1SUM $(SHA1FILE)
-	$Q$(SHA1SUM) -c $(SHA1FILE)
-
-diff: $(DUMPS)
-	$(MSG) DIFF $^
-	$Q$(DIFF) $^
-endif
-
-.PHONY: extract
-extract:
-	$(MSG) Extracting
-	$Q$(EXTRACTOR) -r $(REGION)
-ifeq ($(DEBUG),1)
-	$Q$(EXTRACTOR) -d
-endif
-	$(MAKE) -C nes_metroid extract REGION=$(REGION)
-
-.PHONY: clean
-clean: clean-tools tidy
-
-.PHONY: tidy
-tidy:
-	$(MSG) RM roms
-# Delete every gba file that doesn't end with baserom
-	$Qfind -type f -name "*.gba" -a ! -name "*baserom.gba" -delete
-	$(MSG) RM elf
-	$Q$(RM) *.elf
-	$(MSG) RM map
-	$Q$(RM) *.map
-
-	$(MSG) RM \*.dump
-	$Q$(RM) $(DUMPS)
-	$(MSG) RM \*.o
-	$Q$(RM) $(OBJ)
-	$(MSG) RM data/*.s
-	$(MSG) RM src/\*\*/\*.s
-	$Q$(RM) $(CSRC:.c=.s)
-	$(MSG) RM $(GBAFIX)
-	$Q$(RM) $(GBAFIX)
-ifeq ($(DATA),1)
-	$(MSG) RM data/
-	$Q$(RM) -r data
-	$(MSG) RM sound/direct_sound_samples
-	$Q$(RM) -r sound/direct_sound_samples
-	$(MSG) RM include/extracted
-	$Q$(RM) -r include/extracted
-endif
-	$(MSG) RM $(LD_SCRIPT)
-	$Q$(RM) $(LD_SCRIPT)
-
-	@$(MAKE) clean -C nes_metroid DATA=$(DATA)
-	$(MSG) RM docs/doxygen/
-	$Q$(RM) -r docs/doxygen
-
-.PHONY: help
-help:
-	@echo 'Targets:'
-	@echo '  all: build the ROM'
-	@echo '  check: checksum the ROM'
-	@echo '  dump: dump the ROMs'
-	@echo '  diff: compare the ROM with the original'
-	@echo '  extract: extract data from baserom'
-	@echo '  clean: remove the ROM and intermediate files'
-	@echo '  	DATA=1: removes the data folder generated by the extractor'
-	@echo '  help: show this message'
-	@echo ''
-	@echo 'Flags:'
-	@echo '  V=1: enable verbose output'
-	@echo '  REGION=<region>: selects the region of the ROM, possible values are "us", "eu", "jp", "cn", "us_beta", and "eu_beta"'
-	@echo '  DEBUG=1: enables the debug code'
-
-$(TARGET): $(ELF)
-	$(MSG) OBJCOPY $@
-	$Q$(OBJCOPY) -O binary --gap-fill 0xff --pad-to $(PAD_TO) $< $@
-	$(MSG) GBAFIX $@
-	$Q$(GBAFIX) $@ -t$(GAME_TITLE) -c$(GAME_CODE) -m$(MAKER_CODE) -r$(GAME_REVISION)
-
-$(ELF) $(MAP): $(OBJ) $(LD_SCRIPT)
-	$(MSG) LD $@
-	$Q$(LD) $(LDFLAGS) -n -T $(LD_SCRIPT) -Map=$(MAP) $(LIBS) -o $@
-
-$(LD_SCRIPT): linker.ld
-	$(MSG) CPP $@
-	$Q$(CPP) $(CPPFLAGS) $< -o $@
-
-%.dump: %.gba
-	$(MSG) OBJDUMP $@
-	$Q$(OBJDUMP) -D -bbinary -marm7tdmi -Mforce-thumb  $< | $(TAIL) -n+3 >$@
-#--stop-address 0x8c71c
-%.o: %.s
-	$(MSG) AS $@
-	$Q$(AS) $(ASFLAGS) $< -o $@
-
-%.s: %.c
-	$(MSG) CC $@
-	$Q$(PREPROC) $< $(PREPROCFLAGS) | $(CPP) $(CPPFLAGS) | $(CC) -o $@ $(CFLAGS) && printf '\t.align 2, 0 @ dont insert nops\n' >> $@
-
-src/data/nes_metroid.s: src/data/nes_metroid.c
-	$(MAKE) -C nes_metroid -r $(REGION)
-	$(PYTHON) $(TOOLS_DIR)/nes_metroid/copyCompiledToDataFolder.py nes_metroid/nes_metroid_$(REGION).gba .
-	$(MSG) CC $@
-	$Q$(PREPROC) $< $(PREPROCFLAGS) | $(CPP) $(CPPFLAGS) | $(CC) -o $@ $(CFLAGS) && printf '\t.align 2, 0 @ dont insert nops\n' >> $@
-
-
-src/dma.s: CFLAGS = -Werror -O1 -mthumb-interwork -fhex-asm -f2003-patch
-src/dma.s: src/dma.c
-
-src/sram/%.s: CFLAGS = -Werror -O1 -mthumb-interwork -fhex-asm -f2003-patch
-src/sram/%.s: src/sram/%.c
-
-.PHONY: us us_debug us_beta eu eu_debug eu_beta jp jp_debug
-# cn cn_debug
-
-us:
-	$(MAKE) REGION=us
-us_debug:
-	$(MAKE) REGION=us DEBUG=1
-us_beta:
-	$(MAKE) REGION=us_beta
-
-eu:
-	$(MAKE) REGION=eu
-eu_debug:
-	$(MAKE) REGION=eu DEBUG=1
-eu_beta:
-	$(MAKE) REGION=eu_beta
-
-jp:
-	$(MAKE) REGION=jp
-jp_debug:
-	$(MAKE) REGION=jp DEBUG=1
-
-# cn:
-# 	$(MAKE) REGION=cn
-# cn_debug:
-# 	$(MAKE) REGION=cn DEBUG=1
-
-.PHONY: docs
-docs:
-	doxygen
-
-.PHONY: serve
-serve:
-	python -m http.server 8080 -d docs/doxygen/html
+clean:
+	rm -rf $(BUILD) $(NITRO_DIR) $(TARGET).nds

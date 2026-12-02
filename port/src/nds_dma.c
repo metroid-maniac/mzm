@@ -1,0 +1,251 @@
+#include "nds_hal.h"
+#include "nds_vrom.h"
+#include "dma.h"
+#include "gba/dma.h"
+#include "gba/memory.h"
+
+#include <string.h>
+
+/* HBlank DMA0 state (used by haze.c for per-scanline BG scroll / color effects) */
+static boolu8 sHdmaActive = FALSE;
+static const u8 *sHdmaSrc = NULL;
+static void *sHdmaDst = NULL;
+static u32 sHdmaCount = 0;
+static u8 sHdmaBitSize = 16;
+
+void nds_hdma_vblank_reset(void)
+{
+    /* Nothing extra needed; each scanline indexes directly by gba_line */
+}
+
+void nds_hdma_hblank_step(u16 gba_line)
+{
+    if (!sHdmaActive || !sHdmaSrc || !sHdmaDst)
+        return;
+
+    if (sHdmaBitSize == 32)
+    {
+        const u32 *src32 = (const u32 *)sHdmaSrc + (gba_line * sHdmaCount);
+        u32 i;
+        for (i = 0; i < sHdmaCount; i++)
+            nds_io_write32((u8 *)sHdmaDst + i * 4, src32[i]);
+    }
+    else
+    {
+        const u16 *src16 = (const u16 *)sHdmaSrc + (gba_line * sHdmaCount);
+        u32 i;
+        for (i = 0; i < sHdmaCount; i++)
+            nds_io_write16((u8 *)sHdmaDst + i * 2, src16[i]);
+    }
+}
+
+void nds_oam_copy(const void *src, u32 byteLen)
+{
+    const u16 *s = (const u16 *)src;
+    vu16 *d = (vu16 *)OAM_BASE;
+    u32 numEntries = byteLen / 8;
+    u32 i;
+
+    if (numEntries > 128)
+        numEntries = 128;
+
+    for (i = 0; i < numEntries; i++)
+    {
+        u16 attr0 = s[i * 4 + 0];
+        u16 attr1 = s[i * 4 + 1];
+        u16 attr2 = s[i * 4 + 2];
+        u16 aff   = s[i * 4 + 3];
+
+        u16 objMode = attr0 & 0x0300u;
+        u16 y = attr0 & 0x00FFu;
+
+        /* Hide sprites that are disabled or parked offscreen below GBA 160px */
+        if (objMode == 0x0200u || (y >= 160u && y < 224u) || y == 0xFFu)
+        {
+            attr0 = (attr0 & ~0x0300u) | 0x0200u;
+        }
+        else
+        {
+            u16 newY = (u16)((y + NDS_SCREEN_OFFSET_Y) & 0x00FFu);
+            u16 x = attr1 & 0x01FFu;
+            u16 newX = (u16)((x + NDS_SCREEN_OFFSET_X) & 0x01FFu);
+            attr0 = (attr0 & 0xFF00u) | newY;
+            attr1 = (attr1 & 0xFE00u) | newX;
+        }
+
+        d[i * 4 + 0] = attr0;
+        d[i * 4 + 1] = attr1;
+        d[i * 4 + 2] = attr2;
+        d[i * 4 + 3] = aff;
+    }
+}
+
+static void copy_chunk(const void *src, void *dst, u32 len, u8 bitSize)
+{
+    u32 dAddr = (u32)dst;
+
+    /* Intercept OAM transfers to apply 240x160 -> 256x192 centering */
+    if (dAddr == (u32)OAM_BASE)
+    {
+        if (nds_is_vrom(src))
+        {
+            u8 tmp[OAM_SIZE];
+            u32 clen = len > OAM_SIZE ? OAM_SIZE : len;
+            nds_vrom_read((u32)src, tmp, clen);
+            nds_oam_copy(tmp, clen);
+        }
+        else
+        {
+            nds_oam_copy(src, len);
+        }
+        return;
+    }
+
+    /* Split transfers crossing GBA BG VRAM (0x06000000..0x0600FFFF) -> OBJ VRAM (0x06010000+) */
+    if (dAddr >= 0x06000000u && dAddr < 0x06010000u && (dAddr + len) > 0x06010000u)
+    {
+        u32 first = 0x06010000u - dAddr;
+        copy_chunk(src, dst, first, bitSize);
+        copy_chunk((const u8 *)src + first, (void *)0x06400000u, len - first, bitSize);
+        return;
+    }
+
+    dst = nds_translate_vram_ptr(dst);
+
+    if (nds_is_vrom(src))
+    {
+        /* Read from NitroFS VROM cache in 512-byte stack chunks and write 16/32-bit safe for VRAM */
+        u8 buf[512];
+        u32 sAddr = (u32)src;
+        u8 *d = (u8 *)dst;
+        while (len > 0)
+        {
+            u32 chunk = len > sizeof(buf) ? sizeof(buf) : len;
+            nds_vrom_read(sAddr, buf, chunk);
+            if (bitSize == 32 && (chunk & 3) == 0 && (((u32)d & 3) == 0))
+            {
+                const u32 *s32 = (const u32 *)buf;
+                vu32 *d32 = (vu32 *)d;
+                u32 n = chunk >> 2;
+                while (n--) *d32++ = *s32++;
+            }
+            else
+            {
+                const u16 *s16 = (const u16 *)buf;
+                vu16 *d16 = (vu16 *)d;
+                u32 n = chunk >> 1;
+                while (n--) *d16++ = *s16++;
+            }
+            sAddr += chunk;
+            d += chunk;
+            len -= chunk;
+        }
+        return;
+    }
+
+    src = nds_translate_vram_cptr(src);
+
+    if (bitSize == 32 && (len & 3) == 0 && (((u32)src & 3) == 0) && (((u32)dst & 3) == 0))
+    {
+        const u32 *s32 = (const u32 *)src;
+        vu32 *d32 = (vu32 *)dst;
+        u32 n = len >> 2;
+        while (n--) *d32++ = *s32++;
+    }
+    else
+    {
+        const u16 *s16 = (const u16 *)src;
+        vu16 *d16 = (vu16 *)dst;
+        u32 n = len >> 1;
+        while (n--) *d16++ = *s16++;
+    }
+}
+
+static void fill_chunk(u32 value, void *dst, u32 len, u8 bitSize)
+{
+    u32 dAddr = (u32)dst;
+
+    /* Split fills crossing GBA BG VRAM -> OBJ VRAM */
+    if (dAddr >= 0x06000000u && dAddr < 0x06010000u && (dAddr + len) > 0x06010000u)
+    {
+        u32 first = 0x06010000u - dAddr;
+        fill_chunk(value, dst, first, bitSize);
+        fill_chunk(value, (void *)0x06400000u, len - first, bitSize);
+        return;
+    }
+
+    dst = nds_translate_vram_ptr(dst);
+
+    if (bitSize == 32 && (len & 3) == 0 && (((u32)dst & 3) == 0))
+    {
+        vu32 *d32 = (vu32 *)dst;
+        u32 n = len >> 2;
+        while (n--) *d32++ = value;
+    }
+    else
+    {
+        vu16 *d16 = (vu16 *)dst;
+        u16 v16 = (u16)value;
+        u32 n = len >> 1;
+        while (n--) *d16++ = v16;
+    }
+}
+
+void DmaTransfer(u8 channel, const void *src, void *dst, u32 len, u8 bitSize)
+{
+    (void)channel;
+    if (len == 0)
+        return;
+    copy_chunk(src, dst, len, bitSize);
+}
+
+void BitFill(u8 channel, u32 value, void *dst, u32 len, u8 bitSize)
+{
+    (void)channel;
+    if (len == 0)
+        return;
+    fill_chunk(value, dst, len, bitSize);
+}
+
+void nds_dma_set(u8 channel, const void *src, void *dst, u32 cnt)
+{
+    u16 cntHi = (u16)(cnt >> 16);
+    u32 count = cnt & 0xFFFFu;
+    u8 bitSize = (cntHi & DMA_32BIT) ? 32 : 16;
+
+    if (channel == 0)
+    {
+        if (!(cntHi & DMA_ENABLE))
+        {
+            sHdmaActive = FALSE;
+            return;
+        }
+        if ((cntHi & DMA_START_MASK) == DMA_START_HBLANK)
+        {
+            sHdmaSrc = (const u8 *)src;
+            sHdmaDst = dst;
+            sHdmaCount = count ? count : 1;
+            sHdmaBitSize = bitSize;
+            sHdmaActive = TRUE;
+            return;
+        }
+    }
+
+    if (!(cntHi & DMA_ENABLE))
+        return;
+
+    if (count == 0)
+        count = (channel == 3) ? 0x10000u : 0x4000u;
+
+    u32 byteLen = count * (bitSize / 8u);
+
+    if (cntHi & DMA_SRC_FIXED)
+    {
+        u32 val = (bitSize == 32) ? *(const u32 *)src : (u32)(*(const u16 *)src);
+        fill_chunk(val, dst, byteLen, bitSize);
+    }
+    else
+    {
+        copy_chunk(src, dst, byteLen, bitSize);
+    }
+}

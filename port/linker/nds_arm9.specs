@@ -1,0 +1,7 @@
+%include <sync-none.specs>
+
+*link:
++ -T ds_arm9.mem%s -T port/linker/nds_arm9.ld --gc-sections --no-warn-rwx-segments
+
+*startfile:
+ds_arm9_crt0%O%s crti%O%s crtbegin%O%s
