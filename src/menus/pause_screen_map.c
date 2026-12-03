@@ -494,6 +494,16 @@ u32 PauseScreenMapDownload(void)
     switch (PAUSE_SCREEN_DATA.downloadStage)
     {
         case 0:
+#ifdef NDS
+            if (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_MAP_DOWNLOAD)
+            {
+                if (!PauseScreenNdsStepScrollToTarget(4))
+                {
+                    PAUSE_SCREEN_DATA.downloadTimer = 0;
+                    break;
+                }
+            }
+#endif
             if (PAUSE_SCREEN_DATA.downloadTimer <= CONVERT_SECONDS(2.f / 15))
                 break;
 
@@ -505,7 +515,11 @@ u32 PauseScreenMapDownload(void)
 
             // Start a bit above the screen
             PAUSE_SCREEN_DATA.miscOam[2].yPosition = -HALF_BLOCK_SIZE;
+#ifdef NDS
+            PAUSE_SCREEN_DATA.miscOam[2].priority = nds_sub_map_is_seamless_pause() ? 2 : 1;
+#else
             PAUSE_SCREEN_DATA.miscOam[2].priority = 1;
+#endif
             PAUSE_SCREEN_DATA.miscOam[2].exists = TRUE;
 
             // Setup line trails
@@ -516,7 +530,11 @@ u32 PauseScreenMapDownload(void)
                 PAUSE_SCREEN_DATA.miscOam[sMapDownloadLineTrailOamOffsets[i]].currentAnimationFrame = 0;
                 PAUSE_SCREEN_DATA.miscOam[sMapDownloadLineTrailOamOffsets[i]].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE;
                 PAUSE_SCREEN_DATA.miscOam[sMapDownloadLineTrailOamOffsets[i]].yPosition = -HALF_BLOCK_SIZE;
+#ifdef NDS
+                PAUSE_SCREEN_DATA.miscOam[sMapDownloadLineTrailOamOffsets[i]].priority = nds_sub_map_is_seamless_pause() ? 2 : 1;
+#else
                 PAUSE_SCREEN_DATA.miscOam[sMapDownloadLineTrailOamOffsets[i]].priority = 1;
+#endif
                 PAUSE_SCREEN_DATA.miscOam[sMapDownloadLineTrailOamOffsets[i]].objMode = 1;
                 PAUSE_SCREEN_DATA.miscOam[sMapDownloadLineTrailOamOffsets[i]].exists = FALSE;
             }

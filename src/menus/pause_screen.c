@@ -1045,8 +1045,22 @@ void PauseScreenLoadAreaNamesAndIcons(void)
 
     if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_ON_MAP_SCREEN)
     {
+#ifdef NDS
+        if (nds_sub_map_is_seamless_pause() &&
+            (gPauseScreenFlag == PAUSE_SCREEN_CHOZO_HINT || gPauseScreenFlag == PAUSE_SCREEN_MAP_DOWNLOAD))
+        {
+            PAUSE_SCREEN_DATA.samusIconOam[0].priority = 3;
+            PAUSE_SCREEN_DATA.bossIconOam[0].priority = 3;
+        }
+        else
+        {
+            PAUSE_SCREEN_DATA.samusIconOam[0].priority = 1;
+            PAUSE_SCREEN_DATA.bossIconOam[0].priority = 1;
+        }
+#else
         PAUSE_SCREEN_DATA.samusIconOam[0].priority = 1;
         PAUSE_SCREEN_DATA.bossIconOam[0].priority = 1;
+#endif
     }
     else
     {
@@ -1072,12 +1086,34 @@ void PauseScreenLoadAreaNamesAndIcons(void)
     
     if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_CHOZO_STATUE_HINT)
     {
+#ifdef NDS
+        if (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_CHOZO_HINT)
+        {
+            Area persArea = (gCurrentArea < MAX_AMOUNT_OF_AREAS - 1) ? gCurrentArea : AREA_TEST;
+            PAUSE_SCREEN_DATA.overlayOam[0].oamId = sPauseScreenAreaIconsData[persArea].nameOamId;
+            PAUSE_SCREEN_DATA.overlayOam[0].yPosition = 12;
+            PAUSE_SCREEN_DATA.overlayOam[0].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE;
+            PAUSE_SCREEN_DATA.overlayOam[0].priority = 1;
+            PAUSE_SCREEN_DATA.overlayOam[0].boundBackground = 4;
+            PAUSE_SCREEN_DATA.overlayOam[0].exists = TRUE;
+        }
+        else
+        {
+            PAUSE_SCREEN_DATA.overlayOam[0].oamId = sChozoHintAreaNamesOamIds[PAUSE_SCREEN_DATA.currentArea];
+            PAUSE_SCREEN_DATA.overlayOam[0].yPosition = sChozoHintAreaNamesPosition[1];
+            PAUSE_SCREEN_DATA.overlayOam[0].xPosition = sChozoHintAreaNamesPosition[0];
+            PAUSE_SCREEN_DATA.overlayOam[0].priority = 0;
+            PAUSE_SCREEN_DATA.overlayOam[0].boundBackground = 4;
+            PAUSE_SCREEN_DATA.overlayOam[0].exists = TRUE;
+        }
+#else
         PAUSE_SCREEN_DATA.overlayOam[0].oamId = sChozoHintAreaNamesOamIds[PAUSE_SCREEN_DATA.currentArea];
         PAUSE_SCREEN_DATA.overlayOam[0].yPosition = sChozoHintAreaNamesPosition[1];
         PAUSE_SCREEN_DATA.overlayOam[0].xPosition = sChozoHintAreaNamesPosition[0];
         PAUSE_SCREEN_DATA.overlayOam[0].priority = 0;
         PAUSE_SCREEN_DATA.overlayOam[0].boundBackground = 4;
         PAUSE_SCREEN_DATA.overlayOam[0].exists = TRUE;
+#endif
     }
     else if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_DOWNLOADING_MAP)
     {
@@ -1089,7 +1125,12 @@ void PauseScreenLoadAreaNamesAndIcons(void)
         UpdateMenuOamDataId(&PAUSE_SCREEN_DATA.overlayOam[0], sPauseScreenAreaIconsData[i].nameOamId);
         PAUSE_SCREEN_DATA.overlayOam[0].yPosition = 12;
         PAUSE_SCREEN_DATA.overlayOam[0].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE;
+#ifdef NDS
+        PAUSE_SCREEN_DATA.overlayOam[0].priority = nds_sub_map_is_seamless_pause() ? 1 : 0;
+        PAUSE_SCREEN_DATA.overlayOam[0].boundBackground = 4;
+#else
         PAUSE_SCREEN_DATA.overlayOam[0].priority = 0;
+#endif
     }
     else
     {
@@ -2106,7 +2147,10 @@ u32 PauseScreenHandler(void)
             {
 #ifdef NDS
                 if (nds_sub_map_is_seamless_pause() &&
-                    (gPauseScreenFlag == PAUSE_SCREEN_PAUSE_OR_CUTSCENE || gPauseScreenFlag == PAUSE_SCREEN_ITEM_ACQUISITION))
+                    (gPauseScreenFlag == PAUSE_SCREEN_PAUSE_OR_CUTSCENE ||
+                     gPauseScreenFlag == PAUSE_SCREEN_ITEM_ACQUISITION ||
+                     gPauseScreenFlag == PAUSE_SCREEN_CHOZO_HINT ||
+                     gPauseScreenFlag == PAUSE_SCREEN_MAP_DOWNLOAD))
                 {
                     gSubGameModeStage = 4;
                 }
@@ -2232,6 +2276,300 @@ void PauseScreenVBlank_Empty(void)
 }
 
 #ifdef NDS
+static s16 sNdsSeamlessTargetHofs;
+static s16 sNdsSeamlessTargetVofs;
+
+u32 PauseScreenNdsStepScrollToTarget(s16 step)
+{
+    s16 dx = (s16)(sNdsSeamlessTargetHofs - (s16)gBg3HOFS_NonGameplay);
+    s16 dy = (s16)(sNdsSeamlessTargetVofs - (s16)gBg3VOFS_NonGameplay);
+
+    if (dx > step)
+        gBg3HOFS_NonGameplay += step;
+    else if (dx < -step)
+        gBg3HOFS_NonGameplay -= step;
+    else
+        gBg3HOFS_NonGameplay = (u16)sNdsSeamlessTargetHofs;
+
+    if (dy > step)
+        gBg3VOFS_NonGameplay += step;
+    else if (dy < -step)
+        gBg3VOFS_NonGameplay -= step;
+    else
+        gBg3VOFS_NonGameplay = (u16)sNdsSeamlessTargetVofs;
+
+    return ((s16)gBg3HOFS_NonGameplay == sNdsSeamlessTargetHofs &&
+            (s16)gBg3VOFS_NonGameplay == sNdsSeamlessTargetVofs) ? TRUE : FALSE;
+}
+
+static u32 NdsChozoHintEnterTransition(void)
+{
+    switch (PAUSE_SCREEN_DATA.stateInfo.stage)
+    {
+        case 0:
+            /* Step 1: Fade out visor overlay (BG1), world map / map overlay (BG2), and normal area name */
+            PAUSE_SCREEN_DATA.bldcnt = BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG2_FIRST_TARGET_PIXEL |
+                BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG3_SECOND_TARGET_PIXEL |
+                BLDCNT_OBJ_SECOND_TARGET_PIXEL | BLDCNT_BACKDROP_SECOND_TARGET_PIXEL;
+            PAUSE_SCREEN_DATA.overlayOam[0].objMode = 1;
+            if (PauseScreenInitFading(C_16_2_8(16, 0), 1, 1))
+                PAUSE_SCREEN_DATA.stateInfo.stage = 1;
+            break;
+
+        case 1:
+            /* Step 2: BG1/BG2 are now invisible; swap charblock 0 & tilemaps to Chozo mural */
+            PAUSE_SCREEN_DATA.dispcnt = DCNT_BG3 | DCNT_OBJ;
+            WRITE_16(REG_DISPCNT, PAUSE_SCREEN_DATA.dispcnt);
+            PAUSE_SCREEN_DATA.overlayOam[0].exists = FALSE;
+            PAUSE_SCREEN_DATA.overlayOam[0].objMode = 0;
+
+            nds_sub_map_invalidate_vram();
+            CallLZ77UncompVram(sChozoHintBackgroundGfx, VRAM_BASE);
+            CallLZ77UncompVram(sMinimapTilesAreaNamesEnglishGfx, VRAM_BASE + 0xA800);
+            CallLZ77UncompVram(sChozoHintBackgroundTileTable, VRAM_BASE + 0xB800);
+            BitFill(3, 0x115F, VRAM_BASE + 0xC000, 0x800, 16);
+            DmaTransfer(3, sPauseScreen_3fcef0, PALRAM_BASE + 0xA0, sizeof(sPauseScreen_3fcef0), 16);
+
+            /* Switch to Chozo Hint BG layout (BG3 prio 1, BG1 tint prio 2, BG2 mural prio 3) */
+            PAUSE_SCREEN_DATA.unk_6C = CREATE_BGCNT(2, 28, sPauseScreen_BgCntPriority[BGCNT_HIGH_MID_PRIORITY], BGCNT_SIZE_512x512) | (1 << 6);
+            PAUSE_SCREEN_DATA.bg3cnt = PAUSE_SCREEN_DATA.unk_6C;
+            PAUSE_SCREEN_DATA.bg2cnt = CREATE_BGCNT(0, 23, sPauseScreen_BgCntPriority[BGCNT_LOW_PRIORITY], BGCNT_SIZE_256x256);
+            PAUSE_SCREEN_DATA.bg1cnt = CREATE_BGCNT(2, 24, sPauseScreen_BgCntPriority[BGCNT_LOW_MID_PRIORITY], BGCNT_SIZE_256x256);
+            PAUSE_SCREEN_DATA.bg0cnt = 0;
+
+            gBg1HOFS_NonGameplay = QUARTER_BLOCK_SIZE;
+            gBg1VOFS_NonGameplay = QUARTER_BLOCK_SIZE;
+            gBg2HOFS_NonGameplay = 0;
+            gBg2VOFS_NonGameplay = 0;
+
+            PAUSE_SCREEN_DATA.samusIconOam[0].priority = 1;
+            PAUSE_SCREEN_DATA.bossIconOam[0].priority = 1;
+
+            /* Fade in Chozo mural + Chozo area name from (0, 0) to (7, 9) */
+            PAUSE_SCREEN_DATA.bldcnt = BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT |
+                BLDCNT_BG0_SECOND_TARGET_PIXEL | BLDCNT_BG1_SECOND_TARGET_PIXEL | BLDCNT_BG2_SECOND_TARGET_PIXEL |
+                BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_OBJ_SECOND_TARGET_PIXEL | BLDCNT_BACKDROP_SECOND_TARGET_PIXEL;
+            gWrittenToBldalpha_H = 0;
+            gWrittenToBldalpha_L = 0;
+            PAUSE_SCREEN_DATA.dispcnt = DCNT_BG1 | DCNT_BG2 | DCNT_BG3 | DCNT_OBJ;
+
+            PAUSE_SCREEN_DATA.overlayOam[0].oamId = sChozoHintAreaNamesOamIds[PAUSE_SCREEN_DATA.currentArea];
+            PAUSE_SCREEN_DATA.overlayOam[0].yPosition = sChozoHintAreaNamesPosition[1];
+            PAUSE_SCREEN_DATA.overlayOam[0].xPosition = sChozoHintAreaNamesPosition[0];
+            PAUSE_SCREEN_DATA.overlayOam[0].priority = 0;
+            PAUSE_SCREEN_DATA.overlayOam[0].boundBackground = 4;
+            PAUSE_SCREEN_DATA.overlayOam[0].objMode = 1;
+            PAUSE_SCREEN_DATA.overlayOam[0].exists = OAM_ID_CHANGED_FLAG;
+
+            PauseScreenInitFading(C_16_2_8(7, 9), 1, 1);
+            PAUSE_SCREEN_DATA.stateInfo.stage = 2;
+            break;
+
+        case 2:
+            /* Mural & area name are now fully visible */
+            PAUSE_SCREEN_DATA.overlayOam[0].objMode = 0;
+            PAUSE_SCREEN_DATA.stateInfo.stage = 3;
+            break;
+
+        case 3:
+            /* Step 3: Smoothly scroll map to its Chozo Hint starting position */
+            if (PauseScreenNdsStepScrollToTarget(4))
+                return TRUE;
+            break;
+    }
+
+    return FALSE;
+}
+
+static void NdsRestoreLiveMapVramAndRegs(void)
+{
+    s32 i;
+
+    PauseScreenLoadStaticSubVram();
+    nds_sub_map_mark_vram_loaded();
+
+    CallLZ77UncompWram(sMapScreenVisorOverlayTilemap, PAUSE_SCREEN_EWRAM.visorOverlayTilemap);
+    DmaTransfer(3, &PAUSE_SCREEN_EWRAM.visorOverlayTilemap[0x2C0], PAUSE_SCREEN_EWRAM.visorOverlayTilemap, 0x80, 16);
+    DmaTransfer(3, PAUSE_SCREEN_EWRAM.visorOverlayTilemap, VRAM_BASE + 0xC800, 0x500, 16);
+    BitFill(3, 0, VRAM_BASE + 0xCD00, 0x300, 16);
+
+    CallLZ77UncompWram(sMapScreenOverlayTilemap, PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap);
+    for (i = 0x24C; i < 0x252; i++)
+    {
+        PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap[i] = 0;
+        PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap[i + 32] = 0;
+    }
+
+    PauseScreenMapCheckExploredAreas();
+    PauseScreenCheckAreasWithTargets();
+    PauseScreenDetermineMapsViewable();
+    LoadPauseScreenBgPalette();
+    PauseScreenUpdateBottomVisorOverlay(2, 2);
+
+    DmaTransfer(3, PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000, 0x500, 16);
+    BitFill(3, 0, VRAM_BASE + 0xD500, 0x300, 16);
+
+    PAUSE_SCREEN_DATA.bg0cnt = 0;
+    PAUSE_SCREEN_DATA.bg1cnt = CREATE_BGCNT(0, 25, sPauseScreen_BgCntPriority[BGCNT_HIGH_MID_PRIORITY], BGCNT_SIZE_256x256);
+    PAUSE_SCREEN_DATA.bg2cnt = CREATE_BGCNT(0, 26, sPauseScreen_BgCntPriority[BGCNT_LOW_MID_PRIORITY], BGCNT_SIZE_256x256);
+    PAUSE_SCREEN_DATA.bg3cnt = CREATE_BGCNT(2, 28, sPauseScreen_BgCntPriority[BGCNT_LOW_PRIORITY], BGCNT_SIZE_512x512);
+
+    gBg1HOFS_NonGameplay = 0;
+    gBg1VOFS_NonGameplay = BLOCK_SIZE * 16;
+    gBg2HOFS_NonGameplay = 0;
+    gBg2VOFS_NonGameplay = 0;
+
+    PAUSE_SCREEN_DATA.samusIconOam[0].priority = 3;
+    PAUSE_SCREEN_DATA.bossIconOam[0].priority = 3;
+    for (i = 0; i < ARRAY_SIZE(PAUSE_SCREEN_DATA.targetsOam); i++)
+        PAUSE_SCREEN_DATA.targetsOam[i].priority = 3;
+}
+
+static u32 NdsChozoHintExitTransition(void)
+{
+    s32 i;
+
+    switch (PAUSE_SCREEN_DATA.stateInfo.stage)
+    {
+        case 0:
+            if (PAUSE_SCREEN_DATA.currentArea != gCurrentArea)
+            {
+                /* Cross-area hint: fade out target area + mural + area name to black */
+                PAUSE_SCREEN_DATA.bldcnt |= (BLDCNT_BG3_FIRST_TARGET_PIXEL | BLDCNT_OBJ_FIRST_TARGET_PIXEL);
+                PauseScreenInitFading(C_16_2_8(0, 0), 1, 0);
+                PAUSE_SCREEN_DATA.stateInfo.stage = 4;
+            }
+            else
+            {
+                /* Same-area hint: compute live map spawn position and smoothly scroll back */
+                s16 curHofs = gBg3HOFS_NonGameplay;
+                s16 curVofs = gBg3VOFS_NonGameplay;
+
+                PAUSE_SCREEN_DATA.typeFlags &= ~(PAUSE_SCREEN_TYPE_CHOZO_STATUE_HINT | PAUSE_SCREEN_TYPE_ON_MAP_SCREEN);
+                PAUSE_SCREEN_DATA.mapX = gMinimapX;
+                PAUSE_SCREEN_DATA.mapY = gMinimapY;
+                ChozoStatueHintDeterminePath(FALSE);
+                PauseScreenMapSetSpawnPosition(0);
+
+                sNdsSeamlessTargetHofs = gBg3HOFS_NonGameplay;
+                sNdsSeamlessTargetVofs = gBg3VOFS_NonGameplay;
+                gBg3HOFS_NonGameplay = curHofs;
+                gBg3VOFS_NonGameplay = curVofs;
+
+                /* Keep target icons visible on top of BG3 (priority 1) while scrolling back */
+                for (i = 0; i < ARRAY_SIZE(PAUSE_SCREEN_DATA.targetsOam); i++)
+                    PAUSE_SCREEN_DATA.targetsOam[i].priority = 1;
+
+                PAUSE_SCREEN_DATA.stateInfo.stage = 1;
+            }
+            break;
+
+        case 1:
+            /* Scroll map smoothly back to live map position */
+            if (PauseScreenNdsStepScrollToTarget(6))
+            {
+                /* Fade out Chozo mural & Chozo area name while BG3 stays visible */
+                PAUSE_SCREEN_DATA.overlayOam[0].objMode = 1;
+                PauseScreenInitFading(C_16_2_8(0, 0), 1, 1);
+                PAUSE_SCREEN_DATA.stateInfo.stage = 2;
+            }
+            break;
+
+        case 2:
+            /* Chozo mural is now invisible; restore Live Map VRAM and fade in visor + world map */
+            PAUSE_SCREEN_DATA.dispcnt = DCNT_BG3 | DCNT_OBJ;
+            WRITE_16(REG_DISPCNT, PAUSE_SCREEN_DATA.dispcnt);
+            PAUSE_SCREEN_DATA.overlayOam[0].exists = FALSE;
+            PAUSE_SCREEN_DATA.overlayOam[0].objMode = 0;
+
+            NdsRestoreLiveMapVramAndRegs();
+
+            {
+                Area persArea = (gCurrentArea < MAX_AMOUNT_OF_AREAS - 1) ? gCurrentArea : AREA_TEST;
+                PAUSE_SCREEN_DATA.overlayOam[0].oamId = sPauseScreenAreaIconsData[persArea].nameOamId;
+                PAUSE_SCREEN_DATA.overlayOam[0].yPosition = 12;
+                PAUSE_SCREEN_DATA.overlayOam[0].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE;
+                PAUSE_SCREEN_DATA.overlayOam[0].priority = 1;
+                PAUSE_SCREEN_DATA.overlayOam[0].boundBackground = 4;
+                PAUSE_SCREEN_DATA.overlayOam[0].objMode = 1;
+                PAUSE_SCREEN_DATA.overlayOam[0].exists = OAM_ID_CHANGED_FLAG;
+            }
+
+            PAUSE_SCREEN_DATA.bldcnt = BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG2_FIRST_TARGET_PIXEL |
+                BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG3_SECOND_TARGET_PIXEL |
+                BLDCNT_OBJ_SECOND_TARGET_PIXEL | BLDCNT_BACKDROP_SECOND_TARGET_PIXEL;
+            gWrittenToBldalpha_H = 16;
+            gWrittenToBldalpha_L = 0;
+            PAUSE_SCREEN_DATA.dispcnt = DCNT_BG1 | DCNT_BG2 | DCNT_BG3 | DCNT_OBJ;
+
+            PauseScreenInitFading(C_16_2_8(6, 10), 1, 1);
+            PAUSE_SCREEN_DATA.stateInfo.stage = 3;
+            break;
+
+        case 3:
+            /* Visor, map overlay, and area name are now back in place */
+            PAUSE_SCREEN_DATA.bldcnt = BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT |
+                BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_OBJ_SECOND_TARGET_PIXEL | BLDCNT_BACKDROP_SECOND_TARGET_PIXEL;
+            PAUSE_SCREEN_DATA.overlayOam[0].objMode = 0;
+            return TRUE;
+
+        case 4:
+            /* Cross-area: screen is black; restore gCurrentArea map & fade map in first */
+            PAUSE_SCREEN_DATA.dispcnt = DCNT_BG3 | DCNT_OBJ;
+            WRITE_16(REG_DISPCNT, PAUSE_SCREEN_DATA.dispcnt);
+            PAUSE_SCREEN_DATA.overlayOam[0].exists = FALSE;
+            PAUSE_SCREEN_DATA.overlayOam[0].objMode = 0;
+
+            PAUSE_SCREEN_DATA.typeFlags &= ~(PAUSE_SCREEN_TYPE_CHOZO_STATUE_HINT | PAUSE_SCREEN_TYPE_ON_MAP_SCREEN);
+            PAUSE_SCREEN_DATA.currentArea = gCurrentArea;
+            PAUSE_SCREEN_DATA.mapX = gMinimapX;
+            PAUSE_SCREEN_DATA.mapY = gMinimapY;
+
+            DmaTransfer(3, gDecompressedMinimapVisitedTiles, VRAM_BASE + 0xE000,
+                sizeof(gDecompressedMinimapVisitedTiles), 16);
+
+            ChozoStatueHintDeterminePath(FALSE);
+            PauseScreenMapSetSpawnPosition(0);
+            PauseScreenUpdateBossIcons();
+            NdsRestoreLiveMapVramAndRegs();
+
+            PAUSE_SCREEN_DATA.bldcnt = BLDCNT_BG3_FIRST_TARGET_PIXEL | BLDCNT_OBJ_FIRST_TARGET_PIXEL |
+                BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BACKDROP_SECOND_TARGET_PIXEL;
+            gWrittenToBldalpha_H = 16;
+            gWrittenToBldalpha_L = 0;
+
+            PauseScreenInitFading(C_16_2_8(0, 16), 2, 0);
+            PAUSE_SCREEN_DATA.stateInfo.stage = 5;
+            break;
+
+        case 5:
+            /* Cross-area: Samus's area map is visible; now fade in visor + world map + area name */
+            {
+                Area persArea = (gCurrentArea < MAX_AMOUNT_OF_AREAS - 1) ? gCurrentArea : AREA_TEST;
+                PAUSE_SCREEN_DATA.overlayOam[0].oamId = sPauseScreenAreaIconsData[persArea].nameOamId;
+                PAUSE_SCREEN_DATA.overlayOam[0].yPosition = 12;
+                PAUSE_SCREEN_DATA.overlayOam[0].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE;
+                PAUSE_SCREEN_DATA.overlayOam[0].priority = 1;
+                PAUSE_SCREEN_DATA.overlayOam[0].boundBackground = 4;
+                PAUSE_SCREEN_DATA.overlayOam[0].objMode = 1;
+                PAUSE_SCREEN_DATA.overlayOam[0].exists = OAM_ID_CHANGED_FLAG;
+            }
+
+            PAUSE_SCREEN_DATA.bldcnt = BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG2_FIRST_TARGET_PIXEL |
+                BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG3_SECOND_TARGET_PIXEL |
+                BLDCNT_OBJ_SECOND_TARGET_PIXEL | BLDCNT_BACKDROP_SECOND_TARGET_PIXEL;
+            gWrittenToBldalpha_H = 16;
+            gWrittenToBldalpha_L = 0;
+            PAUSE_SCREEN_DATA.dispcnt = DCNT_BG1 | DCNT_BG2 | DCNT_BG3 | DCNT_OBJ;
+
+            PauseScreenInitFading(C_16_2_8(6, 10), 1, 1);
+            PAUSE_SCREEN_DATA.stateInfo.stage = 3;
+            break;
+    }
+
+    return FALSE;
+}
+
 void PauseScreenLoadStaticSubVram(void)
 {
     DmaTransfer(3, sMinimapTilesGfx, VRAM_BASE + 0x8000, 0x3000, 16);
@@ -2262,8 +2600,15 @@ void PauseScreenInit(void)
 {
 #ifdef NDS
     u8 ndsItemSeamless = (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_ITEM_ACQUISITION) ? 1u : 0u;
+    u8 ndsChozoSeamless = (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_CHOZO_HINT) ? 1u : 0u;
+    u8 ndsMapDownloadSeamless = (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_MAP_DOWNLOAD) ? 1u : 0u;
     u8 ndsInstant = (nds_sub_map_is_seamless_pause() &&
-        (gPauseScreenFlag == PAUSE_SCREEN_PAUSE_OR_CUTSCENE || gPauseScreenFlag == PAUSE_SCREEN_ITEM_ACQUISITION)) ? 1u : 0u;
+        (gPauseScreenFlag == PAUSE_SCREEN_PAUSE_OR_CUTSCENE ||
+         gPauseScreenFlag == PAUSE_SCREEN_ITEM_ACQUISITION ||
+         gPauseScreenFlag == PAUSE_SCREEN_CHOZO_HINT ||
+         gPauseScreenFlag == PAUSE_SCREEN_MAP_DOWNLOAD)) ? 1u : 0u;
+    s16 ndsPrevBg3Hofs = gBg3HOFS_NonGameplay;
+    s16 ndsPrevBg3Vofs = gBg3VOFS_NonGameplay;
 #endif
     CallbackSetVblank(PauseScreenVBlank_Empty);
     
@@ -2452,25 +2797,42 @@ void PauseScreenInit(void)
 
     if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_CHOZO_STATUE_HINT)
     {
+#ifdef NDS
+        if (!ndsChozoSeamless)
+        {
+            CallLZ77UncompVram(sChozoHintBackgroundTileTable, VRAM_BASE + 0xB800);
+            BitFill(3, 0x115F, VRAM_BASE + 0xC000, 0x800, 16);
+        }
+#else
         CallLZ77UncompVram(sChozoHintBackgroundTileTable, VRAM_BASE + 0xB800);
         BitFill(3, 0x115F, VRAM_BASE + 0xC000, 0x800, 16);
+#endif
     }
     else
     {
         CallLZ77UncompWram(sMapScreenVisorOverlayTilemap, PAUSE_SCREEN_EWRAM.visorOverlayTilemap);
 #ifdef NDS
-        DmaTransfer(3, &PAUSE_SCREEN_EWRAM.visorOverlayTilemap[0x2C0], PAUSE_SCREEN_EWRAM.visorOverlayTilemap, 0x80, 16);
-        DmaTransfer(3, PAUSE_SCREEN_EWRAM.visorOverlayTilemap, VRAM_BASE + 0xC800, 0x500, 16);
-        BitFill(3, 0, VRAM_BASE + 0xCD00, 0x300, 16);
+        if (!ndsMapDownloadSeamless)
+        {
+            DmaTransfer(3, &PAUSE_SCREEN_EWRAM.visorOverlayTilemap[0x2C0], PAUSE_SCREEN_EWRAM.visorOverlayTilemap, 0x80, 16);
+            DmaTransfer(3, PAUSE_SCREEN_EWRAM.visorOverlayTilemap, VRAM_BASE + 0xC800, 0x500, 16);
+            BitFill(3, 0, VRAM_BASE + 0xCD00, 0x300, 16);
+            PauseScreenUpdateBottomVisorOverlay(2, 2);
+        }
 #else
         DmaTransfer(3, PAUSE_SCREEN_EWRAM.visorOverlayTilemap, VRAM_BASE + 0xC800,
             sizeof(PAUSE_SCREEN_EWRAM.visorOverlayTilemap), 16);
-#endif
         PauseScreenUpdateBottomVisorOverlay(2, 2);
+#endif
 
         if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_DOWNLOADING_MAP)
         {
+#ifdef NDS
+            if (!ndsMapDownloadSeamless)
+                PauseScreenUpdateTopVisorOverlay(UCHAR_MAX);
+#else
             PauseScreenUpdateTopVisorOverlay(UCHAR_MAX);
+#endif
         }
         else
         {
@@ -2563,6 +2925,15 @@ void PauseScreenInit(void)
     StatusScreenDraw();
     ChozoStatueHintDeterminePath(FALSE);
     PauseScreenMapSetSpawnPosition(0);
+#ifdef NDS
+    if (ndsChozoSeamless || ndsMapDownloadSeamless)
+    {
+        sNdsSeamlessTargetHofs = gBg3HOFS_NonGameplay;
+        sNdsSeamlessTargetVofs = gBg3VOFS_NonGameplay;
+        gBg3HOFS_NonGameplay = ndsPrevBg3Hofs;
+        gBg3VOFS_NonGameplay = ndsPrevBg3Vofs;
+    }
+#endif
     TextDrawYesNoEasySleep();
 
     if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_ON_MAP_SCREEN)
@@ -2599,8 +2970,16 @@ void PauseScreenInit(void)
 
     if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_ON_MAP_SCREEN)
     {
+#ifdef NDS
+        if (!ndsChozoSeamless && !ndsMapDownloadSeamless)
+        {
+            gBg1HOFS_NonGameplay = QUARTER_BLOCK_SIZE;
+            gBg1VOFS_NonGameplay = QUARTER_BLOCK_SIZE;
+        }
+#else
         gBg1HOFS_NonGameplay = QUARTER_BLOCK_SIZE;
         gBg1VOFS_NonGameplay = QUARTER_BLOCK_SIZE;
+#endif
     }
 
 #ifdef DEBUG
@@ -2612,6 +2991,27 @@ void PauseScreenInit(void)
 
     if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_CHOZO_STATUE_HINT)
     {
+#ifdef NDS
+        if (ndsChozoSeamless)
+        {
+            PAUSE_SCREEN_DATA.bldcnt = BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT |
+                BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_OBJ_SECOND_TARGET_PIXEL | BLDCNT_BACKDROP_SECOND_TARGET_PIXEL;
+
+            PAUSE_SCREEN_DATA.targetBldAlpha = C_16_2_8(7, 9);
+            gWrittenToBldalpha_H = 6;
+            gWrittenToBldalpha_L = 10;
+        }
+        else
+        {
+            PAUSE_SCREEN_DATA.bldcnt = BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT |
+                BLDCNT_BG0_SECOND_TARGET_PIXEL | BLDCNT_BG1_SECOND_TARGET_PIXEL | BLDCNT_BG2_SECOND_TARGET_PIXEL |
+                BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_OBJ_SECOND_TARGET_PIXEL | BLDCNT_BACKDROP_SECOND_TARGET_PIXEL;
+
+            PAUSE_SCREEN_DATA.targetBldAlpha = C_16_2_8(7, 9);
+            gWrittenToBldalpha_H = 7;
+            gWrittenToBldalpha_L = 9;
+        }
+#else
         PAUSE_SCREEN_DATA.bldcnt = BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT |
             BLDCNT_BG0_SECOND_TARGET_PIXEL | BLDCNT_BG1_SECOND_TARGET_PIXEL | BLDCNT_BG2_SECOND_TARGET_PIXEL |
             BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_OBJ_SECOND_TARGET_PIXEL | BLDCNT_BACKDROP_SECOND_TARGET_PIXEL;
@@ -2619,6 +3019,7 @@ void PauseScreenInit(void)
         PAUSE_SCREEN_DATA.targetBldAlpha = C_16_2_8(7, 9);
         gWrittenToBldalpha_H = 7;
         gWrittenToBldalpha_L = 9;
+#endif
     }
     else if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_GETTING_NEW_ITEM)
     {
@@ -2690,19 +3091,70 @@ void PauseScreenInit(void)
         PAUSE_SCREEN_DATA.unk_78 = 0;
         PAUSE_SCREEN_DATA.unk_7A = 0;
         PAUSE_SCREEN_DATA.unk_6E = 0;
+#ifdef NDS
+        if (ndsChozoSeamless)
+        {
+            PAUSE_SCREEN_DATA.unk_6C = CREATE_BGCNT(2, 28, sPauseScreen_BgCntPriority[BGCNT_LOW_PRIORITY], BGCNT_SIZE_512x512);
+            PAUSE_SCREEN_DATA.bg3cnt = PAUSE_SCREEN_DATA.unk_6C;
+            PAUSE_SCREEN_DATA.bg2cnt = CREATE_BGCNT(0, 26, sPauseScreen_BgCntPriority[BGCNT_LOW_MID_PRIORITY], BGCNT_SIZE_256x256);
+            PAUSE_SCREEN_DATA.bg1cnt = CREATE_BGCNT(0, 25, sPauseScreen_BgCntPriority[BGCNT_HIGH_MID_PRIORITY], BGCNT_SIZE_256x256);
+            PAUSE_SCREEN_DATA.bg0cnt = 0;
+        }
+        else
+        {
+            PAUSE_SCREEN_DATA.unk_6C = CREATE_BGCNT(2, 28, sPauseScreen_BgCntPriority[BGCNT_HIGH_MID_PRIORITY], BGCNT_SIZE_512x512) | (1 << 6);
+            PAUSE_SCREEN_DATA.bg3cnt = PAUSE_SCREEN_DATA.unk_6C;
+            PAUSE_SCREEN_DATA.bg2cnt = CREATE_BGCNT(0, 23, sPauseScreen_BgCntPriority[BGCNT_LOW_PRIORITY], BGCNT_SIZE_256x256);
+            PAUSE_SCREEN_DATA.bg1cnt = CREATE_BGCNT(2, 24, sPauseScreen_BgCntPriority[BGCNT_LOW_MID_PRIORITY], BGCNT_SIZE_256x256);
+            PAUSE_SCREEN_DATA.bg0cnt = 0;
+        }
+#else
         PAUSE_SCREEN_DATA.unk_6C = CREATE_BGCNT(2, 28, sPauseScreen_BgCntPriority[BGCNT_HIGH_MID_PRIORITY], BGCNT_SIZE_512x512) | (1 << 6);
         PAUSE_SCREEN_DATA.bg3cnt = PAUSE_SCREEN_DATA.unk_6C;
         PAUSE_SCREEN_DATA.bg2cnt = CREATE_BGCNT(0, 23, sPauseScreen_BgCntPriority[BGCNT_LOW_PRIORITY], BGCNT_SIZE_256x256);
         PAUSE_SCREEN_DATA.bg1cnt = CREATE_BGCNT(2, 24, sPauseScreen_BgCntPriority[BGCNT_LOW_MID_PRIORITY], BGCNT_SIZE_256x256);
         PAUSE_SCREEN_DATA.bg0cnt = 0;
+#endif
     }
     else if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_DOWNLOADING_MAP)
     {
 #ifdef NDS
-        PAUSE_SCREEN_DATA.dispcnt = DCNT_BG0 | DCNT_BG3 | DCNT_OBJ;
+        if (ndsMapDownloadSeamless)
+        {
+            PAUSE_SCREEN_DATA.dispcnt = DCNT_BG1 | DCNT_BG2 | DCNT_BG3 | DCNT_OBJ;
+            PAUSE_SCREEN_DATA.unk_6A = 0;
+            PAUSE_SCREEN_DATA.unk_70 = CREATE_BGCNT(0, 25, sPauseScreen_BgCntPriority[BGCNT_HIGH_MID_PRIORITY], BGCNT_SIZE_256x256);
+            PAUSE_SCREEN_DATA.unk_72 = CREATE_BGCNT(0, 26, sPauseScreen_BgCntPriority[BGCNT_LOW_MID_PRIORITY], BGCNT_SIZE_256x256);
+            PAUSE_SCREEN_DATA.unk_74 = 0;
+            PAUSE_SCREEN_DATA.unk_76 = 0;
+            PAUSE_SCREEN_DATA.unk_78 = 0;
+            PAUSE_SCREEN_DATA.unk_7A = 0;
+            PAUSE_SCREEN_DATA.unk_6E = 0;
+            PAUSE_SCREEN_DATA.unk_6C = CREATE_BGCNT(2, 28, sPauseScreen_BgCntPriority[BGCNT_LOW_PRIORITY], BGCNT_SIZE_512x512);
+            PAUSE_SCREEN_DATA.bg3cnt = PAUSE_SCREEN_DATA.unk_6C;
+            PAUSE_SCREEN_DATA.bg2cnt = PAUSE_SCREEN_DATA.unk_72;
+            PAUSE_SCREEN_DATA.bg1cnt = PAUSE_SCREEN_DATA.unk_70;
+            PAUSE_SCREEN_DATA.bg0cnt = 0;
+        }
+        else
+        {
+            PAUSE_SCREEN_DATA.dispcnt = DCNT_BG0 | DCNT_BG3 | DCNT_OBJ;
+            PAUSE_SCREEN_DATA.unk_6A = 0;
+            PAUSE_SCREEN_DATA.unk_70 = CREATE_BGCNT(0, 25, sPauseScreen_BgCntPriority[BGCNT_HIGH_PRIORITY], BGCNT_SIZE_256x256);
+            PAUSE_SCREEN_DATA.unk_72 = 0;
+            PAUSE_SCREEN_DATA.unk_74 = 0;
+            PAUSE_SCREEN_DATA.unk_76 = 0;
+            PAUSE_SCREEN_DATA.unk_78 = 0;
+            PAUSE_SCREEN_DATA.unk_7A = 0;
+            PAUSE_SCREEN_DATA.unk_6E = 0;
+            PAUSE_SCREEN_DATA.unk_6C = CREATE_BGCNT(2, 28, sPauseScreen_BgCntPriority[BGCNT_HIGH_MID_PRIORITY], BGCNT_SIZE_512x512) | (1 << 6);
+            PAUSE_SCREEN_DATA.bg3cnt = PAUSE_SCREEN_DATA.unk_6C;
+            PAUSE_SCREEN_DATA.bg2cnt = CREATE_BGCNT(0, 23, sPauseScreen_BgCntPriority[BGCNT_LOW_PRIORITY], BGCNT_SIZE_256x256);
+            PAUSE_SCREEN_DATA.bg1cnt = CREATE_BGCNT(2, 24, sPauseScreen_BgCntPriority[BGCNT_LOW_MID_PRIORITY], BGCNT_SIZE_256x256);
+            PAUSE_SCREEN_DATA.bg0cnt = PAUSE_SCREEN_DATA.unk_70;
+        }
 #else
         PAUSE_SCREEN_DATA.dispcnt = DCNT_BG0 | DCNT_BG1 | DCNT_BG2 | DCNT_BG3 | DCNT_OBJ;
-#endif
         PAUSE_SCREEN_DATA.unk_6A = 0;
         PAUSE_SCREEN_DATA.unk_70 = CREATE_BGCNT(0, 25, sPauseScreen_BgCntPriority[BGCNT_HIGH_PRIORITY], BGCNT_SIZE_256x256);
         PAUSE_SCREEN_DATA.unk_72 = 0;
@@ -2716,6 +3168,7 @@ void PauseScreenInit(void)
         PAUSE_SCREEN_DATA.bg2cnt = CREATE_BGCNT(0, 23, sPauseScreen_BgCntPriority[BGCNT_LOW_PRIORITY], BGCNT_SIZE_256x256);
         PAUSE_SCREEN_DATA.bg1cnt = CREATE_BGCNT(2, 24, sPauseScreen_BgCntPriority[BGCNT_LOW_MID_PRIORITY], BGCNT_SIZE_256x256);
         PAUSE_SCREEN_DATA.bg0cnt = PAUSE_SCREEN_DATA.unk_70;
+#endif
     }
     else
     {
@@ -3174,11 +3627,33 @@ u32 PauseScreenCallStateHandler(void)
 
         case 13:
         case PAUSE_SCREEN_STATE_CHOZO_STATUE_HINT_INIT:
+#ifdef NDS
+            if (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_CHOZO_HINT)
+            {
+                if (PAUSE_SCREEN_DATA.isFading)
+                {
+                    PauseScreenApplyFading();
+                }
+                else if (NdsChozoHintEnterTransition())
+                {
+                    PAUSE_SCREEN_DATA.stateInfo.state = PAUSE_SCREEN_STATE_CHOZO_STATUE_HINT;
+                    PAUSE_SCREEN_DATA.stateInfo.stage = 0;
+                    PAUSE_SCREEN_DATA.stateInfo.timer = 0;
+                }
+            }
+            else
+            {
+                PAUSE_SCREEN_DATA.stateInfo.state = PAUSE_SCREEN_STATE_CHOZO_STATUE_HINT;
+                PAUSE_SCREEN_DATA.stateInfo.timer = 0;
+                PAUSE_SCREEN_DATA.stateInfo.stage = 0;
+            }
+#else
             PAUSE_SCREEN_DATA.stateInfo.state = PAUSE_SCREEN_STATE_CHOZO_STATUE_HINT;
             PAUSE_SCREEN_DATA.stateInfo.timer = 0;
             PAUSE_SCREEN_DATA.stateInfo.stage = 0;
             PAUSE_SCREEN_DATA.stateInfo.stage = 0;
             PAUSE_SCREEN_DATA.stateInfo.timer = 0;
+#endif
             break;
 
         case 18:
@@ -3188,11 +3663,34 @@ u32 PauseScreenCallStateHandler(void)
             break;
 
         case 14:
+#ifdef NDS
+            if (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_CHOZO_HINT)
+            {
+                FadeMusic(CONVERT_SECONDS(2.f) + TWO_THIRD_SECOND);
+                PAUSE_SCREEN_DATA.stateInfo.state = PAUSE_SCREEN_STATE_CHOZO_STATUE_HINT_LEAVING;
+                PAUSE_SCREEN_DATA.stateInfo.stage = 0;
+                PAUSE_SCREEN_DATA.stateInfo.timer = 0;
+            }
+            else
+#endif
             if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_ON_MAP_SCREEN)
                 PAUSE_SCREEN_DATA.stateInfo.state = 2;
             else
                 PAUSE_SCREEN_DATA.stateInfo.state = PAUSE_SCREEN_STATE_MAP_SCREEN;
             break;
+
+#ifdef NDS
+        case PAUSE_SCREEN_STATE_CHOZO_STATUE_HINT_LEAVING:
+            if (PAUSE_SCREEN_DATA.isFading)
+            {
+                PauseScreenApplyFading();
+            }
+            else if (NdsChozoHintExitTransition())
+            {
+                leaving = TRUE;
+            }
+            break;
+#endif
 
         case PAUSE_SCREEN_STATE_EASY_SLEEP_INIT:
             if (PAUSE_SCREEN_DATA.isFading)

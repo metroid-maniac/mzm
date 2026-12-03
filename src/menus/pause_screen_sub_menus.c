@@ -706,7 +706,16 @@ void ChozoStatueHintDeterminePath(u8 param_1)
     DmaTransfer(3, &sMenuOamDataChozoHint_Empty, &oam, sizeof(oam), 16);
 
     if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_ON_MAP_SCREEN)
+    {
+#ifdef NDS
+        if (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_MAP_DOWNLOAD)
+            oam.priority = 3;
+        else
+            oam.priority = 0;
+#else
         oam.priority = 0;
+#endif
+    }
     else    
         oam.priority = 3;
 

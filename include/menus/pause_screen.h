@@ -51,4 +51,8 @@ void CheckForMaintainedInput(MaintainedInputSpeed speed);
 void CheckForMaintainedInput(void);
 #endif // REGION_EU
 
+#ifdef NDS
+u32 PauseScreenNdsStepScrollToTarget(s16 step);
+#endif
+
 #endif /* PAUSE_SCREEN_MENU_H */
