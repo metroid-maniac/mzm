@@ -29,7 +29,7 @@ const u32 sGameOverTextPromptItalianGfx[] = {
 const u32 sGameOverTextPromptSpanishGfx[] = {
     #include "extracted/data/menus/game_over/text_prompt_spanish.gfx.lz.inc"
 };
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 const u32 sGameOverBackgroundTileTable[] = {
 #else
 const u32 sGameOverBackgroundTileTable[370] = {

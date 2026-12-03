@@ -226,7 +226,7 @@ struct SoundEntry {
 };
 
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 #ifndef NDS_HIRES_AUDIO
 #define NDS_HIRES_AUDIO 1
 #endif
@@ -271,7 +271,7 @@ struct MusicInfo {
     u16 musicTrackOnTransition;
     u32 musicRawData[768];
     u8 soundRawData[PCM_DMA_BUF_SIZE * 2];
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
     struct SoundChannel soundChannels[NDS_MAX_SOUND_CHANNELS];
 #else
     struct SoundChannel soundChannels[11];
@@ -302,7 +302,7 @@ extern struct TrackData gTrackData7;
 extern struct TrackData gTrackData2;
 extern struct TrackData gTrackData5;
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 extern struct SoundChannelBackup gSoundChannelBackup[NDS_MAX_SOUND_CHANNELS];
 extern struct SoundChannelBackup gSoundChannelTrack2Backup[NDS_MAX_SOUND_CHANNELS];
 #else
@@ -321,7 +321,7 @@ extern struct TrackVariables gTrack6Variables[3];
 extern struct TrackVariables gTrack7Variables[1];
 extern struct TrackVariables gTrack8Variables[6];
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 typedef void (*SoundCodeAFunc_T)(struct SoundChannel*, u32*, u32);
 typedef u8* (*SoundCodeBFunc_T)(u32*, u32*, u32*, u32);
 typedef u8* (*SoundCodeCFunc_T)(u32*, u32*, u32);

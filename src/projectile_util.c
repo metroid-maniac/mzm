@@ -534,7 +534,7 @@ void ProjectileUpdateAnimation(struct ProjectileData* pProj)
     }
 }
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 static boolu32 ProjectileIsInViewport(const struct ProjectileData* pProj)
 {
     u16 drawDistance = pProj->drawDistanceOffset;
@@ -566,9 +566,12 @@ void ProjectileDrawAll_HighPriority(void)
 
     for (pProj = gProjectileData; pProj < gProjectileData + MAX_AMOUNT_OF_PROJECTILES; pProj++)
     {
-#ifdef NDS
-        if ((pProj->status & (PROJ_STATUS_EXISTS | PROJ_STATUS_NOT_DRAWN | PROJ_STATUS_LOW_OAM_PRIORITY)) ==
-            PROJ_STATUS_EXISTS && ProjectileIsInViewport(pProj))
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS()
+            ? ((pProj->status & (PROJ_STATUS_EXISTS | PROJ_STATUS_NOT_DRAWN | PROJ_STATUS_LOW_OAM_PRIORITY)) ==
+                PROJ_STATUS_EXISTS && ProjectileIsInViewport(pProj))
+            : ((pProj->status & (PROJ_STATUS_EXISTS | PROJ_STATUS_ON_SCREEN | PROJ_STATUS_NOT_DRAWN | PROJ_STATUS_LOW_OAM_PRIORITY)) ==
+                (PROJ_STATUS_EXISTS | PROJ_STATUS_ON_SCREEN)))
 #else
         if ((pProj->status & (PROJ_STATUS_EXISTS | PROJ_STATUS_ON_SCREEN | PROJ_STATUS_NOT_DRAWN | PROJ_STATUS_LOW_OAM_PRIORITY)) ==
             (PROJ_STATUS_EXISTS | PROJ_STATUS_ON_SCREEN))
@@ -592,9 +595,12 @@ void ProjectileDrawAll_LowPriority(void)
 
     for (pProj = gProjectileData; pProj < gProjectileData + MAX_AMOUNT_OF_PROJECTILES; pProj++)
     {
-#ifdef NDS
-        if ((pProj->status & (PROJ_STATUS_EXISTS | PROJ_STATUS_NOT_DRAWN | PROJ_STATUS_LOW_OAM_PRIORITY)) ==
-            (PROJ_STATUS_EXISTS | PROJ_STATUS_LOW_OAM_PRIORITY) && ProjectileIsInViewport(pProj))
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS()
+            ? ((pProj->status & (PROJ_STATUS_EXISTS | PROJ_STATUS_NOT_DRAWN | PROJ_STATUS_LOW_OAM_PRIORITY)) ==
+                (PROJ_STATUS_EXISTS | PROJ_STATUS_LOW_OAM_PRIORITY) && ProjectileIsInViewport(pProj))
+            : ((pProj->status & (PROJ_STATUS_EXISTS | PROJ_STATUS_ON_SCREEN | PROJ_STATUS_NOT_DRAWN | PROJ_STATUS_LOW_OAM_PRIORITY)) ==
+                (PROJ_STATUS_EXISTS | PROJ_STATUS_ON_SCREEN | PROJ_STATUS_LOW_OAM_PRIORITY)))
 #else
         if ((pProj->status & (PROJ_STATUS_EXISTS | PROJ_STATUS_ON_SCREEN | PROJ_STATUS_NOT_DRAWN | PROJ_STATUS_LOW_OAM_PRIORITY)) ==
             (PROJ_STATUS_EXISTS | PROJ_STATUS_ON_SCREEN | PROJ_STATUS_LOW_OAM_PRIORITY))
@@ -720,7 +726,7 @@ void ProjectileCheckDespawn(struct ProjectileData* pProj)
     if (!(pProj->status & PROJ_STATUS_EXISTS))
         return;
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
     // Keep PROJ_STATUS_ON_SCREEN and off-screen despawn locked to the centered GBA 240x160 frame
     // so distant block/sprite hit range remains GBA-identical.
     bgY = gBg1YPosition + VIEWPORT_OFFSET_Y_SUB_PIXEL;

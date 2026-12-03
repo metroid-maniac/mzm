@@ -29,6 +29,9 @@ void ClearGfxRam(void)
  */
 void LoadInterruptCode(void)
 {
+    if (IS_NDS())
+        return;
+
     // Transfer code
     DmaTransfer(3, IntrMain, &gInterruptCode, sizeof(gInterruptCode), 16);
 
@@ -53,8 +56,8 @@ void ResetFreeOam(void)
     for (i = gNextOamSlot; i < OAM_BUFFER_DATA_SIZE; oam++, i++)
     {
         // Part 1
-#ifdef NDS
-        *oam++ = UCHAR_MAX | (2 << 8); // OAM_AFFINE_MODE_DISABLE so parked sprites never appear at 256px width
+#if defined(NDS) || defined(DUAL_MODE)
+        *oam++ = IS_NDS() ? (UCHAR_MAX | (2 << 8)) : UCHAR_MAX;
 #else
         *oam++ = UCHAR_MAX;
 #endif

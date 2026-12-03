@@ -9,7 +9,7 @@
 
 extern const u16 sLanguageSelectBgPal[16 * 16];
 extern const u32 sLanguageSelectGfx[145];
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 extern const u32 sLanguageSelectTileTable[];
 #else
 extern const u32 sLanguageSelectTileTable[95];

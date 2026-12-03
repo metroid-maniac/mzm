@@ -164,7 +164,7 @@ void HazeSetupCode(HazeValue hazeValue)
             break;
 
         case HAZE_VALUE_BG3:
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             gHazeProcessCodePointer = Haze_Bg3;
 #else
             DmaTransfer(3, Haze_Bg3, gNonGameplayRam.inGame.hazeCode, sizeof(gNonGameplayRam.inGame.hazeCode), 16);
@@ -179,7 +179,7 @@ void HazeSetupCode(HazeValue hazeValue)
             break;
 
         case HAZE_VALUE_BG3_STRONG_WEAK:
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             gHazeProcessCodePointer = Haze_Bg3StrongWeak;
 #else
             DmaTransfer(3, Haze_Bg3StrongWeak, gNonGameplayRam.inGame.hazeCode, sizeof(gNonGameplayRam.inGame.hazeCode), 16);
@@ -194,7 +194,7 @@ void HazeSetupCode(HazeValue hazeValue)
             break;
  
         case HAZE_VALUE_BG3_NONE_WEAK:
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             gHazeProcessCodePointer = Haze_Bg3NoneWeak;
 #else
             DmaTransfer(3, Haze_Bg3NoneWeak, gNonGameplayRam.inGame.hazeCode, sizeof(gNonGameplayRam.inGame.hazeCode), 16);
@@ -209,7 +209,7 @@ void HazeSetupCode(HazeValue hazeValue)
             break;
 
         case HAZE_VALUE_BG3_BG2_STRONG_WEAK_MEDIUM:
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             gHazeProcessCodePointer = Haze_Bg3Bg2StrongWeakMedium;
 #else
             DmaTransfer(3, Haze_Bg3Bg2StrongWeakMedium, gNonGameplayRam.inGame.hazeCode, sizeof(gNonGameplayRam.inGame.hazeCode), 16);
@@ -224,7 +224,7 @@ void HazeSetupCode(HazeValue hazeValue)
             break;
 
         case HAZE_VALUE_BG3_BG2_BG1:
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             gHazeProcessCodePointer = Haze_Bg3Bg2Bg1;
 #else
             DmaTransfer(3, Haze_Bg3Bg2Bg1, gNonGameplayRam.inGame.hazeCode, sizeof(gNonGameplayRam.inGame.hazeCode), 16);
@@ -261,7 +261,7 @@ void HazeSetupCode(HazeValue hazeValue)
 
             gBackdropColor = COLOR_WHITE;
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             gHazeProcessCodePointer = Haze_PowerBombExpanding;
 #else
             DmaTransfer(3, Haze_PowerBombExpanding, gNonGameplayRam.inGame.hazeCode, sizeof(gNonGameplayRam.inGame.hazeCode), 16);
@@ -279,7 +279,7 @@ void HazeSetupCode(HazeValue hazeValue)
             break;
 
         case HAZE_VALUE_POWER_BOMB_RETRACTING:
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             gHazeProcessCodePointer = Haze_PowerBombRetracting;
 #else
             DmaTransfer(3, Haze_PowerBombRetracting, gNonGameplayRam.inGame.hazeCode, sizeof(gNonGameplayRam.inGame.hazeCode), 16);

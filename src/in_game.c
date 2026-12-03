@@ -89,8 +89,8 @@ u32 InGameHandler(void)
             {
                 if ((gChangedInput & gButtonAssignments.pause || gPauseScreenFlag != PAUSE_SCREEN_NONE) && ProcessPauseButtonPress())
                 {
-#ifdef NDS
-                    if (!gDemoState)
+#if defined(NDS) || defined(DUAL_MODE)
+                    if (IS_NDS() && !gDemoState)
                     {
                         nds_sub_map_enter_pause();
                         return FALSE;
@@ -530,8 +530,9 @@ void InitAndLoadGenerics(void)
         SpriteUpdate();
         gSubGameMode3 = 1;
         gPreventMovementTimer = 0;
-#ifdef NDS
-        nds_sub_map_invalidate();
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS())
+            nds_sub_map_invalidate();
 #endif
     }
 

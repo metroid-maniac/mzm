@@ -1425,7 +1425,7 @@ static u32 FileSelectCopyFileHandler(void)
                     gSaveFilesInfo[FILE_SELECT_DATA.currentFile].completedGame ? OAM_ID_CHANGED_FLAG : FALSE;
             
                 FileScreenSetEnabledMenuFlags();
-    #ifdef NDS
+    #if defined(NDS) || defined(DUAL_MODE)
             DmaTransfer(3, (void*)sEwramPointer + 0x800, VRAM_BASE + 0xD800, 0x500, 16);
             BitFill(3, 0, VRAM_BASE + 0xD800 + 0x500, 0x300, 16);
 #else
@@ -2302,7 +2302,7 @@ static u32 FileSelectEraseFileHandler(void)
                     FILE_SELECT_DATA.fileScreenOam[sFileSelectFileOamOffsets[FILE_SELECT_DATA.eraseFile][1]].exists = FALSE;
             
                 FileScreenSetEnabledMenuFlags();
-    #ifdef NDS
+    #if defined(NDS) || defined(DUAL_MODE)
             DmaTransfer(3, (void*)sEwramPointer + 0x800, VRAM_BASE + 0xD800, 0x500, 16);
             BitFill(3, 0, VRAM_BASE + 0xD800 + 0x500, 0x300, 16);
 #else
@@ -2470,7 +2470,7 @@ static u32 FileSelectCorruptedFileHandler(void)
             else
                 FILE_SELECT_DATA.corruptMessageFileC = 0;
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             DmaTransfer(3, (void*)sEwramPointer + 0x800, VRAM_BASE + 0xD800, 0x500, 16);
             BitFill(3, 0, VRAM_BASE + 0xD800 + 0x500, 0x300, 16);
 #else
@@ -2517,7 +2517,7 @@ static u32 FileSelectCorruptedFileHandler(void)
  */
 static void unk_79ecc(void)
 {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
     DmaTransfer(3, (void*)sEwramPointer + 0x5100, VRAM_BASE + 0xF000, 0x500, 16);
     BitFill(3, 0, VRAM_BASE + 0xF000 + 0x500, 0x300, 16);
 #else
@@ -4290,7 +4290,7 @@ static u8 OptionsMetroidFusionLinkHandler(void)
             if (FILE_SELECT_DATA.subMenuTimer > CONVERT_SECONDS(.5f))
             {
                 OptionsSetupTiletable();
-            #ifdef NDS
+            #if defined(NDS) || defined(DUAL_MODE)
     DmaTransfer(3, (void*)sEwramPointer + 0x5100, VRAM_BASE + 0xF000, 0x500, 16);
     BitFill(3, 0, VRAM_BASE + 0xF000 + 0x500, 0x300, 16);
 #else
@@ -4776,7 +4776,7 @@ static void FileSelectInit(void)
     OptionsSetupTiletable();
     FileSelectCopyTimeAttackTime();
     FileSelectDisplaySaveFileInfo();
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
     DmaTransfer(3, (void*)sEwramPointer + 0x800, VRAM_BASE + 0xD800, 0x500, 16);
     BitFill(3, 0, VRAM_BASE + 0xD800 + 0x500, 0x300, 16);
 #else

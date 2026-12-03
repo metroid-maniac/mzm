@@ -2821,7 +2821,7 @@ const u32 sMapScreenChozoStatueAreaNamesEnglishGfx[152] = {
     #include "extracted/data/menus/pause_screen/map_screen_chozo_statue_area_names_english.gfx.lz.inc"
 };
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 const u32 sChozoHintBackgroundGfx[] = {
 #else
 const u32 sChozoHintBackgroundGfx[3618] = {
@@ -2863,7 +2863,7 @@ const u32 sMapScreenVisorOverlayTilemap[122] = {
 const u32 sMapScreenOverlayTilemap[125] = {
     #include "extracted/data/menus/pause_screen/map_screen_overlay.tt.inc"
 };
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 const u32 sWorldMapOverlayTilemap[] = {
 #else
 const u32 sWorldMapOverlayTilemap[206] = {
@@ -2882,7 +2882,7 @@ const u32 sStatusScreenBackgroundTilemap[169] = {
 const u32 sMapScreenTextBg0TileTable[92] = {
     #include "extracted/data/menus/pause_screen/map_screen_text_bg0.tt.inc"
 };
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 const u32 sChozoHintBackgroundTileTable[] = {
 #else
 const u32 sChozoHintBackgroundTileTable[577] = {

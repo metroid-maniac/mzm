@@ -80,8 +80,23 @@ typedef s32 bools32;
 #define SCREEN_X_MIDDLE (SCREEN_SIZE_X / 2)
 #define SCREEN_Y_MIDDLE (SCREEN_SIZE_Y / 2)
 
+// Runtime/compile-time platform detection
+#if defined(DUAL_MODE)
+extern volatile u8 gIsNds;
+extern u16 gDualViewportSizeX;
+extern u16 gDualViewportSizeY;
+#define IS_NDS() (gIsNds)
+#elif defined(NDS)
+#define IS_NDS() (1)
+#else
+#define IS_NDS() (0)
+#endif
+
 // Gameplay viewport dimensions (256x192 native on NDS, 240x160 on GBA)
-#ifdef NDS
+#if defined(DUAL_MODE)
+#define VIEWPORT_SIZE_X gDualViewportSizeX
+#define VIEWPORT_SIZE_Y gDualViewportSizeY
+#elif defined(NDS)
 #define VIEWPORT_SIZE_X 256
 #define VIEWPORT_SIZE_Y 192
 #else

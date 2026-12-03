@@ -66,8 +66,8 @@ static void SavePlatformChozodiaInit(void)
     gCurrentSprite.samusCollision = SSC_NONE;
 
     gCurrentSprite.drawDistanceTop = SUB_PIXEL_TO_PIXEL(BLOCK_SIZE + HALF_BLOCK_SIZE);
-#ifdef NDS
-    gCurrentSprite.drawDistanceBottom = SUB_PIXEL_TO_PIXEL(BLOCK_SIZE * 2);
+#if defined(NDS) || defined(DUAL_MODE)
+    gCurrentSprite.drawDistanceBottom = IS_NDS() ? SUB_PIXEL_TO_PIXEL(BLOCK_SIZE * 2) : SUB_PIXEL_TO_PIXEL(BLOCK_SIZE);
 #else
     gCurrentSprite.drawDistanceBottom = SUB_PIXEL_TO_PIXEL(BLOCK_SIZE);
 #endif

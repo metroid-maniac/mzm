@@ -395,7 +395,7 @@ const u32 sEraseSramMenuQuestionSpanishGfx[208] = {
 const u32 sEraseSramMenuBoxTileTable[137] = {
     #include "extracted/data/menus/erase_sram/box.tt.inc"
 };
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 const u32 sEraseSramMenuBackgroundTileTable[] = {
 #else
 const u32 sEraseSramMenuBackgroundTileTable[368] = {

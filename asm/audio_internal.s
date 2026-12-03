@@ -805,6 +805,7 @@ lbl_080050cc:
     .align 2, 0
 
 .ifndef NDS
+.ifndef DUAL_MODE
 @ Signature: void UploadSampleToWaveRam(const u32* pSample)
     thumb_func_start UploadSampleToWaveRam
 UploadSampleToWaveRam: @ 0x080050d0
@@ -832,10 +833,16 @@ UploadSampleToWaveRam: @ 0x080050d0
     .align 2, 0
 lbl_080050fc: .4byte REG_SOUND3CNT_L
 lbl_08005100: .4byte REG_WAVE_RAM0_L
+.endif
 
 @ Signature: void unk_5104(struct PSGSoundData* pSound)
+.ifdef DUAL_MODE
+    thumb_func_start gba_unk_5104
+gba_unk_5104:
+.else
     thumb_func_start unk_5104
 unk_5104: @ 0x08005104
+.endif
     push {r4, r5}
     ldr r4, [r0, o_PSGSoundData_unk_10]
     ldrh r5, [r0, o_PSGSoundData_unk_14]

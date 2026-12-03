@@ -22,7 +22,7 @@
  */
 void ClipdataSetupCode(void)
 {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
     gClipdataCodePointer = ClipdataConvertToCollision;
 #else
     // Copy code to RAM

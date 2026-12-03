@@ -146,8 +146,9 @@ void TextDrawCharacter(u16 charId, u32* dst, u16 indent, u8 color)
     u32 value;
     s32 i;
 
-#ifdef NDS
-    dst = (u32*)nds_translate_vram_ptr(dst);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+        dst = (u32*)nds_translate_vram_ptr(dst);
 #endif
 
     BitFill(3, 0, gCurrentCharacterGfx, sizeof(gCurrentCharacterGfx), 16);
@@ -422,8 +423,9 @@ void TextDrawMessageCharacter(u16 charId, u32* dst, u16 indent, u8 color)
     u32 value;
     s32 i;
 
-#ifdef NDS
-    dst = (u32*)nds_translate_vram_ptr(dst);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+        dst = (u32*)nds_translate_vram_ptr(dst);
 #endif
 
     BitFill(3, 0, gCurrentCharacterGfx, sizeof(gCurrentCharacterGfx), 16);

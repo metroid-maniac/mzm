@@ -119,13 +119,26 @@ void UpdateMusic(void)
         return;
 
     buffer2 = &gMusicInfo.soundRawData[var_4];
-#ifdef NDS
-    tmp = gNdsMusicMixBuf;
-    buffer = gSoundCodeBPointer((u32*)buffer2, (u32*)buffer2, gNdsMusicMixBuf, (u32)var_6 * 8u);
-    if (var_3 != 0)
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
     {
-        buffer2 = gMusicInfo.soundRawData;
-        gSoundCodeBPointer((u32*)buffer2, (u32*)buffer2, (u32*)buffer, (u32)var_3 * 8u);
+        tmp = gNdsMusicMixBuf;
+        buffer = gSoundCodeBPointer((u32*)buffer2, (u32*)buffer2, gNdsMusicMixBuf, (u32)var_6 * 8u);
+        if (var_3 != 0)
+        {
+            buffer2 = gMusicInfo.soundRawData;
+            gSoundCodeBPointer((u32*)buffer2, (u32*)buffer2, (u32*)buffer, (u32)var_3 * 8u);
+        }
+    }
+    else
+    {
+        tmp = gMusicInfo.musicRawData;
+        buffer = gSoundCodeBPointer((u32*)buffer2, (u32*)buffer2, gMusicInfo.musicRawData, var_6 * 8);
+        if (var_3 != 0)
+        {
+            buffer2 = gMusicInfo.soundRawData;
+            gSoundCodeBPointer((u32*)buffer2, (u32*)buffer2, (u32*)buffer, var_3 * 8);
+        }
     }
 #else
     tmp = gMusicInfo.musicRawData;
@@ -141,7 +154,7 @@ void UpdateMusic(void)
     for (i = 0; i < gMusicInfo.maxSoundChannels; i++)
     {
 #ifndef NDS
-        if (var_0 != 0)
+        if (!IS_NDS() && var_0 != 0)
         {
             vcount = READ_8(REG_VCOUNT);
             if (vcount < SCREEN_SIZE_Y)
@@ -284,13 +297,13 @@ void UpdateMusic(void)
         pChannel->unk_11 = var_2 * pChannel->unk_4 >> 8;
         pChannel->unk_12 = var_2 * pChannel->unk_5 >> 8;
 
-#ifdef NDS
-        tmp = gNdsMusicMixBuf;
+#if defined(NDS) || defined(DUAL_MODE)
+        tmp = IS_NDS() ? gNdsMusicMixBuf : gMusicInfo.musicRawData;
         gSoundCodeAPointer(pChannel, tmp, ((u32)var_6 + (u32)var_3) * 4u);
     }
 
     buffer2 = &gMusicInfo.soundRawData[var_4];
-    tmp = gNdsMusicMixBuf;
+    tmp = IS_NDS() ? gNdsMusicMixBuf : gMusicInfo.musicRawData;
     buffer = gSoundCodeCPointer((u32*)buffer2, tmp, (u32)var_6 * 4u);
     if (var_3 != 0)
     {
@@ -386,12 +399,15 @@ void UpdatePsgSounds(void)
                 pSound->unk_1A = (pSound->unk_2 + pSound->unk_3) >> 4;
                 pSound->unk_1B = (pSound->unk_1A * pSound->envelope.sustain + 0xF) >> 4;
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
                 {
                     static u8 sPsgSoundCntLHi = 0;
                     u8 newVal;
 
-                    control = sPsgSoundCntLHi & ~(0x11 << i);
+                    if (IS_NDS())
+                        control = sPsgSoundCntLHi & ~(0x11 << i);
+                    else
+                        control = READ_8(REG_SOUNDCNT_L + 1) & ~(0x11 << i);
 
                     if (pSound->unk_2 >= pSound->unk_3)
                     {
@@ -1369,7 +1385,7 @@ static void unk_2030(struct PsgSoundData* pSound, struct TrackVariables* pVariab
         var_0 = 0;
 
     pSound->maybe_noteDelay = GetNoteDelay(pVariables, var_0, pVariables->unk_18);
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
     if (pSound->pVariables != NULL)
         pSound->pVariables->pSoundPsg = NULL;
 #else

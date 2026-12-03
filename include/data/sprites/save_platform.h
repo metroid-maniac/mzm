@@ -4,7 +4,7 @@
 #include "types.h"
 #include "oam.h"
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 extern const u32 sSavePlatformGfx[];
 #else
 extern const u32 sSavePlatformGfx[603];

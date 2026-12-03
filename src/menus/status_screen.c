@@ -177,9 +177,9 @@ void UpdateMinimapAnimatedPalette(void)
                 PAUSE_SCREEN_DATA.unk_1A = 0;
 
             value = sPauseScreen_40dcb0[PAUSE_SCREEN_DATA.unk_1A];
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             {
-                u16* bgPal = (u16*)nds_translate_vram_ptr(sBgPalramPointer);
+                u16* bgPal = IS_NDS() ? (u16*)nds_translate_vram_ptr(sBgPalramPointer) : (u16*)sBgPalramPointer;
                 bgPal[18] = value;
                 bgPal[19] = value;
                 value = sPauseScreen_40dc90[PAUSE_SCREEN_DATA.unk_1A];
@@ -230,8 +230,8 @@ void UpdateMinimapAnimatedPalette(void)
         if (value < 0)
             value = -value;
 
-#ifdef NDS
-        ((u16*)nds_translate_vram_ptr(sBgPalramPointer))[sMinimapAnimatedPaletteOffsets[PAUSE_SCREEN_DATA.currentArea]] = sMinimapAnimatedPalette[value];
+#if defined(NDS) || defined(DUAL_MODE)
+        (IS_NDS() ? (u16*)nds_translate_vram_ptr(sBgPalramPointer) : (u16*)sBgPalramPointer)[sMinimapAnimatedPaletteOffsets[PAUSE_SCREEN_DATA.currentArea]] = sMinimapAnimatedPalette[value];
 #else
         sBgPalramPointer[sMinimapAnimatedPaletteOffsets[PAUSE_SCREEN_DATA.currentArea]] = sMinimapAnimatedPalette[value];
 #endif
@@ -1844,8 +1844,8 @@ u32 StatusScreenDrawItems(u8 row)
 
         for (j = 0; j < (tmp = sStatusScreenGroupsDimensions)[i][2]; j++, position++)
         {
-#ifdef NDS
-            dst = (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xC000);
+#if defined(NDS) || defined(DUAL_MODE)
+            dst = IS_NDS() ? (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xC000) : (u16*)(VRAM_BASE + 0xC000);
 #else
             dst = VRAM_BASE + 0xC000;
 #endif
@@ -2643,7 +2643,7 @@ void StatusScreenUpdateRow(AbilityGroup group, u8 row, u8 isActivated, u8 drawUp
     // Weird pointer/array access? this is just PAUSE_SCREEN_EWRAM.statusScreenTilemap[position + 1];
     pEwram = (u16*)&PAUSE_SCREEN_EWRAM;
     pTilemap = &pEwram[position + 1];
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
     pTilemap = &PAUSE_SCREEN_EWRAM.statusScreenTilemap[position + 1];
 #else
     pTilemap = (u16*)((void*)sEwramPointer + 0x7000) + position + 1;
@@ -2656,8 +2656,8 @@ void StatusScreenUpdateRow(AbilityGroup group, u8 row, u8 isActivated, u8 drawUp
 
     if (drawUpdate)
     {
-#ifdef NDS
-        pTilemap = (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xC002) + position;
+#if defined(NDS) || defined(DUAL_MODE)
+        pTilemap = (IS_NDS() ? (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xC002) : (u16*)(VRAM_BASE + 0xC002)) + position;
 #else
         pTilemap = (u16*)(VRAM_BASE + 0xC002) + position;
 #endif
@@ -2700,8 +2700,8 @@ void StatusScreenEnableUnknownItem(AbilityGroup group, u8 row)
     i = (sStatusScreenGroupsPositions[group].top + row) * HALF_BLOCK_SIZE + sStatusScreenGroupsPositions[group].left;
     size = sStatusScreenGroupsPositions[group].right - sStatusScreenGroupsPositions[group].left;
     
-#ifdef NDS
-    dst = (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xC002) + i;
+#if defined(NDS) || defined(DUAL_MODE)
+    dst = (IS_NDS() ? (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xC002) : (u16*)(VRAM_BASE + 0xC002)) + i;
 #else
     dst = (u16*)(VRAM_BASE + 0xC002) + i;
 #endif

@@ -1,7 +1,7 @@
 #include "data/sprites/save_platform_chozodia.h"
 #include "macros.h"
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 const u32 sSavePlatformChozodiaGfx[] = {
 #else
 const u32 sSavePlatformChozodiaGfx[552] = {

@@ -1117,7 +1117,7 @@ void SpriteUpdateAnimation(struct SpriteData* pSprite)
     }
 }
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 static boolu32 SpriteIsInViewport(const struct SpriteData* pSprite)
 {
     u16 bgYRange;
@@ -1168,9 +1168,17 @@ void SpriteDrawAll_HighPriority(void)
     else
         notPlaying = TRUE;
 
-#ifdef NDS
-    checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
-    drawStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_HIGH_PRIORITY;
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
+        drawStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_HIGH_PRIORITY;
+    }
+    else
+    {
+        checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
+        drawStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN | SPRITE_STATUS_HIGH_PRIORITY;
+    }
 #else
     checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
     drawStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN | SPRITE_STATUS_HIGH_PRIORITY;
@@ -1185,8 +1193,8 @@ void SpriteDrawAll_HighPriority(void)
             continue;
         }
 
-#ifdef NDS
-        if (!SpriteIsInViewport(&gSpriteData[i]))
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS() && !SpriteIsInViewport(&gSpriteData[i]))
         {
             gSpriteDrawOrder[i] = 0;
             continue;
@@ -1237,9 +1245,17 @@ void SpriteDrawAll_MediumPriority(void)
     u32 drawStatus;
     u32 checkStatus;
 
-#ifdef NDS
-    checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
-    drawStatus = SPRITE_STATUS_EXISTS;
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
+        drawStatus = SPRITE_STATUS_EXISTS;
+    }
+    else
+    {
+        checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
+        drawStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN;
+    }
 #else
     checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
     drawStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN;
@@ -1256,8 +1272,8 @@ void SpriteDrawAll_MediumPriority(void)
             continue;
         }
 
-#ifdef NDS
-        if (!SpriteIsInViewport(&gSpriteData[i]))
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS() && !SpriteIsInViewport(&gSpriteData[i]))
         {
             gSpriteDrawOrder[i] = 0;
             continue;
@@ -1294,9 +1310,17 @@ void SpriteDrawAll_LowPriority(void)
     u32 drawStatus;
     u32 checkStatus;
 
-#ifdef NDS
-    checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
-    drawStatus = SPRITE_STATUS_EXISTS;
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
+        drawStatus = SPRITE_STATUS_EXISTS;
+    }
+    else
+    {
+        checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
+        drawStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN;
+    }
 #else
     checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
     drawStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN;
@@ -1311,8 +1335,8 @@ void SpriteDrawAll_LowPriority(void)
             continue;
         }
 
-#ifdef NDS
-        if (!SpriteIsInViewport(&gSpriteData[i]))
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS() && !SpriteIsInViewport(&gSpriteData[i]))
         {
             gSpriteDrawOrder[i] = 0;
             continue;
@@ -1726,7 +1750,7 @@ void SpriteCheckOnScreen(struct SpriteData* pSprite)
     if (pSprite->properties & SP_ABSOLUTE_POSITION)
         return;
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
     // Keep SPRITE_STATUS_ONSCREEN and SP_KILL_OFF_SCREEN locked to the centered GBA 240x160 frame
     // so AI awareness, SFX triggers, and collision remain GBA-identical.
     bgBaseY = gBg1YPosition + VIEWPORT_OFFSET_Y_SUB_PIXEL;

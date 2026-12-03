@@ -11,7 +11,12 @@
 #include "structs/menu.h"
 #include "structs/connection.h"
 
-#ifdef NDS
+#if defined(DUAL_MODE)
+extern struct PauseScreenData gNdsPauseScreenData;
+extern struct PauseScreenEwramData gNdsPauseScreenEwram;
+#define PAUSE_SCREEN_DATA (*(IS_NDS() ? &gNdsPauseScreenData : &sNonGameplayRamPointer->pauseScreen))
+#define PAUSE_SCREEN_EWRAM (*(IS_NDS() ? &gNdsPauseScreenEwram : &sEwramPointer->pauseScreen))
+#elif defined(NDS)
 extern struct PauseScreenData gNdsPauseScreenData;
 extern struct PauseScreenEwramData gNdsPauseScreenEwram;
 #define PAUSE_SCREEN_DATA gNdsPauseScreenData

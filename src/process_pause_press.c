@@ -28,8 +28,8 @@ boolu32 ProcessPauseButtonPress(void)
         if (doingSomething == TRUE)
         {
             UpdateMusicWhenPausing();
-#ifdef NDS
-            if (gDemoState)
+#if defined(NDS) || defined(DUAL_MODE)
+            if (!IS_NDS() || gDemoState)
                 ColorFadingStart(COLOR_FADING_CANCEL);
 #else
             ColorFadingStart(COLOR_FADING_CANCEL);
@@ -56,9 +56,12 @@ boolu32 ProcessPauseButtonPress(void)
             else
             {
                 UpdateMusicWhenPausing();
-#ifndef NDS
-                fade = COLOR_FADING_CANCEL;
-                ColorFadingStart(fade);
+#if !defined(NDS)
+                if (!IS_NDS())
+                {
+                    fade = COLOR_FADING_CANCEL;
+                    ColorFadingStart(fade);
+                }
 #endif
             }
 

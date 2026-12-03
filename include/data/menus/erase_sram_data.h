@@ -28,7 +28,7 @@ extern const u32 sEraseSramMenuQuestionItalianGfx[221];
 extern const u32 sEraseSramMenuQuestionSpanishGfx[208];
 
 extern const u32 sEraseSramMenuBoxTileTable[137];
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 extern const u32 sEraseSramMenuBackgroundTileTable[];
 #else
 extern const u32 sEraseSramMenuBackgroundTileTable[368];

@@ -19,8 +19,8 @@ void CallbackCallVblank(void)
     gVBlankRequestFlag = TRUE;
     gInterruptCheckFlag |= 1;
 
-#ifndef NDS
-    if (!gVblankActive)
+#if !defined(NDS)
+    if (!IS_NDS() && !gVblankActive)
         UpdateAudio();
 #endif
 }

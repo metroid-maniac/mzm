@@ -43,11 +43,17 @@
 #include "oam.h"
 #include "temp_globals.h"
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 /* Hot per-frame IWRAM globals placed in ARM9 DTCM (zeroed at boot and on soft reset) */
 #define DTCM_IWRAM_DATA __attribute__((section(".mzm_dtcm")))
 #else
 #define DTCM_IWRAM_DATA IWRAM_DATA
+#endif
+#if defined(DUAL_MODE)
+/* Additional globals promoted to DTCM in dual mode to keep iwram_lo <= 16 KB (no libfat stack pressure) */
+#define DUAL_DTCM_IWRAM_DATA __attribute__((section(".mzm_dtcm")))
+#else
+#define DUAL_DTCM_IWRAM_DATA IWRAM_DATA
 #endif
 
 IWRAM_DATA u8 gDebugMode = 0;
@@ -302,12 +308,12 @@ IWRAM_DATA struct MusicInfo gMusicInfo = {};
 IWRAM_DATA u8 gUnk_3003760[12] = {};
 #endif
 
-IWRAM_DATA struct PsgSoundData gUnk_300376C[1] = {};
+DUAL_DTCM_IWRAM_DATA struct PsgSoundData gUnk_300376C[1] = {};
 
-IWRAM_DATA struct PsgSoundData gPsgSounds[4] = {};
-#ifdef NDS
-IWRAM_DATA struct SoundChannelBackup gSoundChannelBackup[NDS_MAX_SOUND_CHANNELS] = {};
-IWRAM_DATA struct SoundChannelBackup gSoundChannelTrack2Backup[NDS_MAX_SOUND_CHANNELS] = {};
+DUAL_DTCM_IWRAM_DATA struct PsgSoundData gPsgSounds[4] = {};
+#if defined(NDS) || defined(DUAL_MODE)
+DUAL_DTCM_IWRAM_DATA struct SoundChannelBackup gSoundChannelBackup[NDS_MAX_SOUND_CHANNELS] = {};
+DUAL_DTCM_IWRAM_DATA struct SoundChannelBackup gSoundChannelTrack2Backup[NDS_MAX_SOUND_CHANNELS] = {};
 #else
 IWRAM_DATA struct SoundChannelBackup gSoundChannelBackup[7] = {};
 IWRAM_DATA struct SoundChannelBackup gSoundChannelTrack2Backup[7] = {};
@@ -324,15 +330,15 @@ IWRAM_DATA u8 gSoundCodeC[176] = {};
 IWRAM_DATA u8 gUnk_3004344 = 0;
 #endif
 
-IWRAM_DATA struct TrackVariables gTrack0Variables[12] = {};
-IWRAM_DATA struct TrackVariables gTrack1Variables[10] = {};
-IWRAM_DATA struct TrackVariables gTrack2Variables[2] = {};
-IWRAM_DATA struct TrackVariables gTrack3Variables[2] = {};
-IWRAM_DATA struct TrackVariables gTrack4Variables[2] = {};
-IWRAM_DATA struct TrackVariables gTrack5Variables[2] = {};
-IWRAM_DATA struct TrackVariables gTrack6Variables[3] = {};
-IWRAM_DATA struct TrackVariables gTrack7Variables[1] = {};
-IWRAM_DATA struct TrackVariables gTrack8Variables[6] = {};
+DUAL_DTCM_IWRAM_DATA struct TrackVariables gTrack0Variables[12] = {};
+DUAL_DTCM_IWRAM_DATA struct TrackVariables gTrack1Variables[10] = {};
+DUAL_DTCM_IWRAM_DATA struct TrackVariables gTrack2Variables[2] = {};
+DUAL_DTCM_IWRAM_DATA struct TrackVariables gTrack3Variables[2] = {};
+DUAL_DTCM_IWRAM_DATA struct TrackVariables gTrack4Variables[2] = {};
+DUAL_DTCM_IWRAM_DATA struct TrackVariables gTrack5Variables[2] = {};
+DUAL_DTCM_IWRAM_DATA struct TrackVariables gTrack6Variables[3] = {};
+DUAL_DTCM_IWRAM_DATA struct TrackVariables gTrack7Variables[1] = {};
+DUAL_DTCM_IWRAM_DATA struct TrackVariables gTrack8Variables[6] = {};
 
 #ifdef RAM_PADDING
 IWRAM_DATA u8 gUnk_3004FC8 = 0;

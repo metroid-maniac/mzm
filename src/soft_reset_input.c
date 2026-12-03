@@ -32,8 +32,8 @@ void SoftResetCheck(void)
 
     if (gDisableSoftReset)
         return;
-#ifdef NDS
-    if (nds_sram_is_busy())
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS() && nds_sram_is_busy())
         return;
 #endif
 
@@ -63,7 +63,16 @@ void SoftReset(void)
     WRITE_16(REG_BLDCNT, BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT);
 
     DMA3_FILL_32(0, EWRAM_BASE, EWRAM_SIZE);
+#ifdef DUAL_MODE
+    {
+        extern u8 __iwram_lo_start[], __iwram_lo_end[];
+        extern u8 __mzm_dtcm_start[], __mzm_dtcm_end[];
+        DMA3_FILL_32(0, __iwram_lo_start, (u32)(__iwram_lo_end - __iwram_lo_start));
+        DMA3_FILL_32(0, __mzm_dtcm_start, (u32)(__mzm_dtcm_end - __mzm_dtcm_start));
+    }
+#else
     DMA3_FILL_32(0, IWRAM_BASE, IWRAM_SIZE - 0x200);
+#endif
 
     ClearGfxRam();
     LoadInterruptCode();

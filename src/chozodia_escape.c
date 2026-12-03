@@ -66,7 +66,7 @@ static void ChozodiaEscapeHBlank(void)
  */
 static void ChozodiaEscapeSetHBlank(void)
 {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
     CallbackSetHblank(ChozodiaEscapeHBlank);
 #else
     // Transfer code to RAM

@@ -85,8 +85,8 @@ static void SavePlatformInit(void)
     gCurrentSprite.samusCollision = SSC_NONE;
 
     gCurrentSprite.drawDistanceTop = SUB_PIXEL_TO_PIXEL(BLOCK_SIZE);
-#ifdef NDS
-    gCurrentSprite.drawDistanceBottom = SUB_PIXEL_TO_PIXEL(BLOCK_SIZE * 2);
+#if defined(NDS) || defined(DUAL_MODE)
+    gCurrentSprite.drawDistanceBottom = IS_NDS() ? SUB_PIXEL_TO_PIXEL(BLOCK_SIZE * 2) : SUB_PIXEL_TO_PIXEL(BLOCK_SIZE);
 #else
     gCurrentSprite.drawDistanceBottom = SUB_PIXEL_TO_PIXEL(BLOCK_SIZE);
 #endif
@@ -446,8 +446,8 @@ static void SavePlatformPartInit(void)
         case SAVE_PLATFORM_PART_TOP:
             gCurrentSprite.drawOrder = 3;
 
-#ifdef NDS
-            gCurrentSprite.drawDistanceTop = SUB_PIXEL_TO_PIXEL(BLOCK_SIZE * 4);
+#if defined(NDS) || defined(DUAL_MODE)
+            gCurrentSprite.drawDistanceTop = IS_NDS() ? SUB_PIXEL_TO_PIXEL(BLOCK_SIZE * 4) : SUB_PIXEL_TO_PIXEL(BLOCK_SIZE * 2);
 #else
             gCurrentSprite.drawDistanceTop = SUB_PIXEL_TO_PIXEL(BLOCK_SIZE * 2);
 #endif

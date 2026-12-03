@@ -308,9 +308,17 @@ void PauseScreenInitMapDownload(void)
 
     if (PAUSE_SCREEN_DATA.mapDownloadType != 0)
     {
-#ifdef NDS
-        ptr_1 = (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xE000);
-        ptr_2 = (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xD800);
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS())
+        {
+            ptr_1 = (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xE000);
+            ptr_2 = (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xD800);
+        }
+        else
+        {
+            ptr_1 = VRAM_BASE + 0xE000;
+            ptr_2 = VRAM_BASE + 0xD800;
+        }
 #else
         ptr_1 = VRAM_BASE + 0xE000;
         ptr_2 = VRAM_BASE + 0xD800;
@@ -494,8 +502,8 @@ u32 PauseScreenMapDownload(void)
     switch (PAUSE_SCREEN_DATA.downloadStage)
     {
         case 0:
-#ifdef NDS
-            if (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_MAP_DOWNLOAD)
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS() && nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_MAP_DOWNLOAD)
             {
                 if (!PauseScreenNdsStepScrollToTarget(4))
                 {
@@ -515,8 +523,8 @@ u32 PauseScreenMapDownload(void)
 
             // Start a bit above the screen
             PAUSE_SCREEN_DATA.miscOam[2].yPosition = -HALF_BLOCK_SIZE;
-#ifdef NDS
-            PAUSE_SCREEN_DATA.miscOam[2].priority = nds_sub_map_is_seamless_pause() ? 2 : 1;
+#if defined(NDS) || defined(DUAL_MODE)
+            PAUSE_SCREEN_DATA.miscOam[2].priority = (IS_NDS() && nds_sub_map_is_seamless_pause()) ? 2 : 1;
 #else
             PAUSE_SCREEN_DATA.miscOam[2].priority = 1;
 #endif
@@ -530,8 +538,8 @@ u32 PauseScreenMapDownload(void)
                 PAUSE_SCREEN_DATA.miscOam[sMapDownloadLineTrailOamOffsets[i]].currentAnimationFrame = 0;
                 PAUSE_SCREEN_DATA.miscOam[sMapDownloadLineTrailOamOffsets[i]].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE;
                 PAUSE_SCREEN_DATA.miscOam[sMapDownloadLineTrailOamOffsets[i]].yPosition = -HALF_BLOCK_SIZE;
-#ifdef NDS
-                PAUSE_SCREEN_DATA.miscOam[sMapDownloadLineTrailOamOffsets[i]].priority = nds_sub_map_is_seamless_pause() ? 2 : 1;
+#if defined(NDS) || defined(DUAL_MODE)
+                PAUSE_SCREEN_DATA.miscOam[sMapDownloadLineTrailOamOffsets[i]].priority = (IS_NDS() && nds_sub_map_is_seamless_pause()) ? 2 : 1;
 #else
                 PAUSE_SCREEN_DATA.miscOam[sMapDownloadLineTrailOamOffsets[i]].priority = 1;
 #endif
@@ -1065,7 +1073,7 @@ void MapScreenHandler(void)
                 action = 2;
             }
 #ifndef NDS
-            else if (gChangedInput & KEY_L)
+            else if (!IS_NDS() && (gChangedInput & KEY_L))
             {
                 // Easy sleep
                 SoundPlay(SOUND_OPENING_EASY_SLEEP_SCREEN);
@@ -1141,7 +1149,7 @@ void MapScreenToggleWorldMap(u8 forceOff)
     else
     {
         // Apply map screen tilemap
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         DmaTransfer(3, PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000, 0x500, 16);
         BitFill(3, 0, VRAM_BASE + 0xD500, 0x300, 16);
 #else

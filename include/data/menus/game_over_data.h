@@ -18,7 +18,7 @@ extern const u32 sGameOverTextPromptGermanGfx[];
 extern const u32 sGameOverTextPromptFrenchGfx[];
 extern const u32 sGameOverTextPromptItalianGfx[];
 extern const u32 sGameOverTextPromptSpanishGfx[];
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 extern const u32 sGameOverBackgroundTileTable[];
 #else
 extern const u32 sGameOverBackgroundTileTable[370];

@@ -1,7 +1,7 @@
 #include "data/sprites/save_platform.h"
 #include "macros.h"
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 const u32 sSavePlatformGfx[] = {
 #else
 const u32 sSavePlatformGfx[603] = {

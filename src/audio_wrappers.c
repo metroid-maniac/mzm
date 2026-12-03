@@ -33,16 +33,32 @@ void InitializeAudio(void)
     WRITE_8(REG_SOUND3CNT_L, 0x0);
     WRITE_8(REG_SOUNDCNT_L, 0x77); // Sound 1-4 master volume left/right 100%
 
-#ifdef NDS
-    extern void nds_audio_init(void);
-    extern void nds_sound_code_a(struct SoundChannel*, u32*, u32);
-    extern u32* nds_sound_code_b(u32*, u32*, u32*, u32);
-    extern u32* nds_sound_code_c(u32*, u32*, u32);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        extern void nds_audio_init(void);
+        extern void nds_sound_code_a(struct SoundChannel*, u32*, u32);
+        extern u32* nds_sound_code_b(u32*, u32*, u32*, u32);
+        extern u32* nds_sound_code_c(u32*, u32*, u32);
 
-    nds_audio_init();
-    gSoundCodeAPointer = nds_sound_code_a;
-    gSoundCodeBPointer = nds_sound_code_b;
-    gSoundCodeCPointer = nds_sound_code_c;
+        nds_audio_init();
+        gSoundCodeAPointer = nds_sound_code_a;
+        gSoundCodeBPointer = nds_sound_code_b;
+        gSoundCodeCPointer = nds_sound_code_c;
+    }
+    else
+    {
+#ifndef NDS
+        gSoundCodeAPointer = (SoundCodeAFunc_T)(gSoundCodeA + 1);
+        DMA3_COPY_16(CallSoundCodeA, gSoundCodeA, sizeof(gSoundCodeA) / 2);
+
+        gSoundCodeBPointer = (SoundCodeBFunc_T)(gSoundCodeB + 1);
+        DMA3_COPY_16(CallSoundCodeB, gSoundCodeB, sizeof(gSoundCodeB) / 2);
+
+        gSoundCodeCPointer = (SoundCodeCFunc_T)(gSoundCodeC + 1);
+        DMA3_COPY_16(CallSoundCodeC, gSoundCodeC, sizeof(gSoundCodeC) / 2);
+#endif
+    }
 #else
     gSoundCodeAPointer = (SoundCodeAFunc_T)(gSoundCodeA + 1);
     DMA3_COPY_16(CallSoundCodeA, gSoundCodeA, sizeof(gSoundCodeA) / 2);
@@ -116,8 +132,10 @@ void DoSoundAction(u32 action)
 
     if (action & SOUND_ACTION_MAX_CHANNELS_FLAG)
     {
-#ifdef NDS
-        gMusicInfo.maxSoundChannels = NDS_MAX_SOUND_CHANNELS;
+#if defined(NDS) || defined(DUAL_MODE)
+        gMusicInfo.maxSoundChannels = IS_NDS()
+            ? NDS_MAX_SOUND_CHANNELS
+            : ((action & SOUND_ACTION_MAX_CHANNELS_FLAG) >> SOUND_ACTION_MAX_CHANNELS_SHIFT);
         for (i = ARRAY_SIZE(gMusicInfo.soundChannels) - 1; i >= 0; i--)
         {
             gMusicInfo.soundChannels[i].unk_0 = 0;
@@ -136,9 +154,18 @@ void DoSoundAction(u32 action)
 
     if (action & SOUND_ACTION_FREQ_INDEX_FLAG)
     {
-#if defined(NDS) && NDS_HIRES_AUDIO
-        gMusicInfo.freqIndex = SOUND_MODE_FREQ_26758;
-        SetupSoundTransfer();
+#if (defined(NDS) || defined(DUAL_MODE)) && NDS_HIRES_AUDIO
+        if (IS_NDS())
+        {
+            gMusicInfo.freqIndex = SOUND_MODE_FREQ_26758;
+            SetupSoundTransfer();
+        }
+        else
+        {
+            gMusicInfo.freqIndex = (action & SOUND_ACTION_FREQ_INDEX_FLAG) >> SOUND_ACTION_FREQ_INDEX_SHIFT;
+            if (gMusicInfo.freqIndex != SOUND_MODE_FREQ_NONE)
+                SetupSoundTransfer();
+        }
 #else
         gMusicInfo.freqIndex = (action & SOUND_ACTION_FREQ_INDEX_FLAG) >> SOUND_ACTION_FREQ_INDEX_SHIFT;
         if (gMusicInfo.freqIndex != SOUND_MODE_FREQ_NONE)
@@ -193,7 +220,8 @@ void SetupSoundTransfer(void)
 
     buffer = 0;
     CpuFastSet(&buffer, gMusicInfo.soundRawData, C_32_2_16(CPU_SET_SRC_FIXED, sizeof(gMusicInfo.soundRawData) / sizeof(u32)));
-#if defined(NDS) && NDS_HIRES_AUDIO
+#if (defined(NDS) || defined(DUAL_MODE)) && NDS_HIRES_AUDIO
+    if (IS_NDS())
     {
         extern void nds_audio_clear_ring(void);
         nds_audio_clear_ring();
@@ -207,8 +235,8 @@ void SetupSoundTransfer(void)
 
     unk_1 = samplesPerFrame / 16;
     gMusicInfo.unk_C = unk_1; // samplesPerFrame / 16
-#if defined(NDS) && NDS_HIRES_AUDIO
-    unk_2 = 192 / gMusicInfo.unk_C; // 6 frames (168 blocks = 2688 samples) at 26,758 Hz
+#if (defined(NDS) || defined(DUAL_MODE)) && NDS_HIRES_AUDIO
+    unk_2 = (IS_NDS() ? 192 : 96) / gMusicInfo.unk_C;
 #else
     unk_2 = 96 / gMusicInfo.unk_C;
 #endif
@@ -218,24 +246,27 @@ void SetupSoundTransfer(void)
     gMusicInfo.unk_11 = unk_1 * 2; // (samplesPerFrame / 16) * 2
 
 #ifndef NDS
-    // First half of raw sound data goes into FIFO A, second half into FIF0 B
-    WRITE_32(REG_DMA1_SRC, (u32)&gMusicInfo.soundRawData[0]);
-    WRITE_32(REG_DMA2_SRC, (u32)&gMusicInfo.soundRawData[sizeof(gMusicInfo.soundRawData) / 2]);
+    if (!IS_NDS())
+    {
+        // First half of raw sound data goes into FIFO A, second half into FIF0 B
+        WRITE_32(REG_DMA1_SRC, (u32)&gMusicInfo.soundRawData[0]);
+        WRITE_32(REG_DMA2_SRC, (u32)&gMusicInfo.soundRawData[sizeof(gMusicInfo.soundRawData) / 2]);
 
-    WRITE_32(REG_DMA1_DST, (u32)REG_FIFO_A);
-    WRITE_32(REG_DMA2_DST, (u32)REG_FIFO_B);
+        WRITE_32(REG_DMA1_DST, (u32)REG_FIFO_A);
+        WRITE_32(REG_DMA2_DST, (u32)REG_FIFO_B);
 
-    WRITE_16(REG_DMA1_CNT + 2, DMA_ENABLE | DMA_START_HBLANK | DMA_START_VBLANK | DMA_32BIT | DMA_REPEAT);
-    WRITE_16(REG_DMA2_CNT + 2, DMA_ENABLE | DMA_INTR_ENABLE | DMA_START_HBLANK | DMA_START_VBLANK | DMA_32BIT | DMA_REPEAT);
+        WRITE_16(REG_DMA1_CNT + 2, DMA_ENABLE | DMA_START_HBLANK | DMA_START_VBLANK | DMA_32BIT | DMA_REPEAT);
+        WRITE_16(REG_DMA2_CNT + 2, DMA_ENABLE | DMA_INTR_ENABLE | DMA_START_HBLANK | DMA_START_VBLANK | DMA_32BIT | DMA_REPEAT);
 
-    WRITE_16(REG_TM0CNT_H, 0);
-    WRITE_16(REG_TM0CNT_L, -((u32)FRAME_DRAW_CYCLES / samplesPerFrame)); // cycle time to play each sample
+        WRITE_16(REG_TM0CNT_H, 0);
+        WRITE_16(REG_TM0CNT_L, -((u32)FRAME_DRAW_CYCLES / samplesPerFrame)); // cycle time to play each sample
 
-    // Wait for VBLANK
-    while (READ_8(REG_VCOUNT) == (SCREEN_SIZE_Y - 1)) {}
-    while (READ_8(REG_VCOUNT) != (SCREEN_SIZE_Y - 1)) {}
+        // Wait for VBLANK
+        while (READ_8(REG_VCOUNT) == (SCREEN_SIZE_Y - 1)) {}
+        while (READ_8(REG_VCOUNT) != (SCREEN_SIZE_Y - 1)) {}
 
-    WRITE_16(REG_TM0CNT_H, 0x80); // start timer 0
+        WRITE_16(REG_TM0CNT_H, 0x80); // start timer 0
+    }
 #endif
 }
 

@@ -37,8 +37,9 @@ void agbmain(void)
         APPLY_DELTA_TIME_INC(gFrameCounter8Bit);
         APPLY_DELTA_TIME_INC(gFrameCounter16Bit);
 
-#ifdef NDS
-        nds_sub_map_on_mode_change(gMainGameMode);
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS())
+            nds_sub_map_on_mode_change(gMainGameMode);
 #endif
 
         switch (gMainGameMode)
@@ -164,8 +165,8 @@ void agbmain(void)
                         gMainGameMode = GM_MAP_SCREEN;
                     }
                 }
-#ifdef NDS
-                else if (gMainGameMode == GM_INGAME)
+#if defined(NDS) || defined(DUAL_MODE)
+                else if (IS_NDS() && gMainGameMode == GM_INGAME)
                 {
                     nds_sub_map_update_live();
                 }
@@ -173,12 +174,14 @@ void agbmain(void)
                 break;
 
             case GM_MAP_SCREEN:
-#ifdef NDS
-                nds_hal_set_engine(NDS_ENGINE_SUB);
+#if defined(NDS) || defined(DUAL_MODE)
+                if (IS_NDS())
+                    nds_hal_set_engine(NDS_ENGINE_SUB);
                 if (PauseScreenHandler())
                 {
-                    nds_hal_set_engine(NDS_ENGINE_MAIN);
-                    if (nds_sub_map_is_seamless_pause())
+                    if (IS_NDS())
+                        nds_hal_set_engine(NDS_ENGINE_MAIN);
+                    if (IS_NDS() && nds_sub_map_is_seamless_pause())
                     {
                         u8 prevFlag = gPauseScreenFlag;
                         gSubGameMode2 = 0;
@@ -216,7 +219,8 @@ void agbmain(void)
                 }
                 else
                 {
-                    nds_hal_set_engine(NDS_ENGINE_MAIN);
+                    if (IS_NDS())
+                        nds_hal_set_engine(NDS_ENGINE_MAIN);
                 }
 #else
                 if (PauseScreenHandler())
@@ -333,8 +337,8 @@ void agbmain(void)
                     else
                         gMainGameMode = GM_MAP_SCREEN;
                 }
-#ifdef NDS
-                else if (gMainGameMode == GM_DEMO)
+#if defined(NDS) || defined(DUAL_MODE)
+                else if (IS_NDS() && gMainGameMode == GM_DEMO)
                 {
                     nds_sub_map_update_live();
                 }

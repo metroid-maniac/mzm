@@ -16,7 +16,7 @@ extern const u16 sTitleScreenUnselectedMenuPal[1 * 16];
 
 extern const u32 sTitleScreenTitleGfx[1095];
 extern const u32 sTitleScreenSparklesGfx[256];
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 extern const u32 sTitleScreenSpaceBackgroundGfx[];
 extern const u32 sTitleScreenSpaceBackgroundDecorationGfx[];
 extern const u32 sTitleScreenSpaceAndGroundBackgroundGfx[];
@@ -40,7 +40,7 @@ extern const u32 sTitleScreenSpanishMenuGfx_Bottom[45];
 #endif // REGION_EU
 
 extern const u32 sTitleScreenTitleTileTable[];
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 extern const u32 sTitleScreenSpaceBackgroundTileTable[];
 #else
 extern const u32 sTitleScreenSpaceBackgroundTileTable[702];

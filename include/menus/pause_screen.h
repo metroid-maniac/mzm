@@ -51,7 +51,7 @@ void CheckForMaintainedInput(MaintainedInputSpeed speed);
 void CheckForMaintainedInput(void);
 #endif // REGION_EU
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 u32 PauseScreenNdsStepScrollToTarget(s16 step);
 #endif
 

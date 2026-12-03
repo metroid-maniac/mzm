@@ -59,7 +59,8 @@ void RestartSound(void)
     WRITE_16(REG_DMA2_CNT + 2, DMA_SRC_FIXED | DMA_32BIT);
 
     CPU_FILL_32(0, gMusicInfo.soundRawData, sizeof(gMusicInfo.soundRawData));
-#if defined(NDS) && NDS_HIRES_AUDIO
+#if (defined(NDS) || defined(DUAL_MODE)) && NDS_HIRES_AUDIO
+    if (IS_NDS())
     {
         extern void nds_audio_clear_ring(void);
         nds_audio_clear_ring();
@@ -88,7 +89,8 @@ void ClearSoundData(void)
     WRITE_16(REG_DMA2_CNT + 2, DMA_SRC_FIXED | DMA_32BIT);
 
     CPU_FILL_32(0, gMusicInfo.soundRawData, sizeof(gMusicInfo.soundRawData));
-#if defined(NDS) && NDS_HIRES_AUDIO
+#if (defined(NDS) || defined(DUAL_MODE)) && NDS_HIRES_AUDIO
+    if (IS_NDS())
     {
         extern void nds_audio_clear_ring(void);
         nds_audio_clear_ring();

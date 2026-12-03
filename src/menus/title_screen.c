@@ -124,9 +124,16 @@ void TitleScreenSetBGCNTPageData(const struct TitleScreenPageData* const pPageDa
         WRITE_16(REG_BG2CNT, value);
     else
     {
-#ifdef NDS
-        /* NDS Mode 3 512x512 8bpp bitmap at VRAM_D+B (0x06020000, screenBase=8), wrap ON, priority 3 */
-        WRITE_16(REG_BG3CNT, 0xE883);
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS())
+        {
+            /* NDS Mode 3 512x512 8bpp bitmap at VRAM_D+B (0x06020000, screenBase=8), wrap ON, priority 3 */
+            WRITE_16(REG_BG3CNT, 0xE883);
+        }
+        else
+        {
+            WRITE_16(REG_BG3CNT, value);
+        }
 #else
         WRITE_16(REG_BG3CNT, value);
 #endif
@@ -464,6 +471,8 @@ void TitleScreenUpdateAnimatedPalette(void)
 void unk_76978(u8 param_1)
 {
 #ifndef NDS
+    if (IS_NDS())
+        return;
     if (param_1 & 1)
     {
         DmaTransfer(3, (void*)sEwramPointer + 0x4000, VRAM_BASE + 0x4000, 0x800, 16);
@@ -673,6 +682,8 @@ void TitleScreenTransferGroundGraphics(void)
     var_1 = -1;
 
 #ifndef NDS
+    if (IS_NDS())
+        return;
     if (TITLE_SCREEN_DATA.unk_24 != gBg3VOFS_NonGameplay)
     {
         if (TITLE_SCREEN_DATA.unk_24 < gBg3VOFS_NonGameplay)
@@ -1334,8 +1345,19 @@ void TitleScreenInit(void)
 #endif // DEBUG || REGION_JP
 
     CallLZ77UncompVram(sTitleScreenTitleGfx, VRAM_BASE + 0xC000);
-#ifdef NDS
-    nds_title_load_bg3_bitmap();
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        nds_title_load_bg3_bitmap();
+    }
+    else
+    {
+        CallLZ77UncompVram(sTitleScreenSpaceBackgroundGfx, VRAM_BASE + 0x4000);
+        CallLZ77UncompVram(sTitleScreenSpaceBackgroundDecorationGfx, VRAM_BASE + 0xA400);
+        CallLZ77UncompWram(sTitleScreenSpaceAndGroundBackgroundGfx, (void*)sEwramPointer + 0x4000);
+
+        DmaTransfer(3, VRAM_BASE + 0x4000, (void*)sEwramPointer, 0x4000, 16);
+    }
 #else
     CallLZ77UncompVram(sTitleScreenSpaceBackgroundGfx, VRAM_BASE + 0x4000);
     CallLZ77UncompVram(sTitleScreenSpaceBackgroundDecorationGfx, VRAM_BASE + 0xA400);

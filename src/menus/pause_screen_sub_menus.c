@@ -707,8 +707,8 @@ void ChozoStatueHintDeterminePath(u8 param_1)
 
     if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_ON_MAP_SCREEN)
     {
-#ifdef NDS
-        if (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_MAP_DOWNLOAD)
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS() && nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_MAP_DOWNLOAD)
             oam.priority = 3;
         else
             oam.priority = 0;

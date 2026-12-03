@@ -18,7 +18,7 @@ extern const struct FrameData sFileSelectOam_SamusHeadSuitlessTurningOn[6];
 extern const struct FrameData sFileSelectOam_SamusHeadSuitlessIdle[5];
 extern const struct FrameData sFileSelectOam_SamusHeadSuitlessTurning[8];
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 extern const u32 sFileSelectChozoBackgroundGfx[];
 #else
 extern const u32 sFileSelectChozoBackgroundGfx[2985];
@@ -51,7 +51,7 @@ extern const u32 sFileSelectDifficultyTextSpanishGfx[70];
 #endif // REGION_EU
 
 extern const u32 sFileSelectObjIconsGfx[1722];
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 extern const u32 sFileSelectChozoBackgroundTileTable[];
 #else
 extern const u32 sFileSelectChozoBackgroundTileTable[368];

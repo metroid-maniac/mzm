@@ -1024,7 +1024,7 @@ void PauseScreenLoadAreaNamesAndIcons(void)
 
     if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_GETTING_NEW_ITEM)
     {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         if (!(nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_ITEM_ACQUISITION))
         {
             PauseScreenUpdateStatusScreenOam(0);
@@ -1045,7 +1045,7 @@ void PauseScreenLoadAreaNamesAndIcons(void)
 
     if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_ON_MAP_SCREEN)
     {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         if (nds_sub_map_is_seamless_pause() &&
             (gPauseScreenFlag == PAUSE_SCREEN_CHOZO_HINT || gPauseScreenFlag == PAUSE_SCREEN_MAP_DOWNLOAD))
         {
@@ -1086,7 +1086,7 @@ void PauseScreenLoadAreaNamesAndIcons(void)
     
     if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_CHOZO_STATUE_HINT)
     {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         if (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_CHOZO_HINT)
         {
             Area persArea = (gCurrentArea < MAX_AMOUNT_OF_AREAS - 1) ? gCurrentArea : AREA_TEST;
@@ -1125,7 +1125,7 @@ void PauseScreenLoadAreaNamesAndIcons(void)
         UpdateMenuOamDataId(&PAUSE_SCREEN_DATA.overlayOam[0], sPauseScreenAreaIconsData[i].nameOamId);
         PAUSE_SCREEN_DATA.overlayOam[0].yPosition = 12;
         PAUSE_SCREEN_DATA.overlayOam[0].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE;
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         PAUSE_SCREEN_DATA.overlayOam[0].priority = nds_sub_map_is_seamless_pause() ? 1 : 0;
         PAUSE_SCREEN_DATA.overlayOam[0].boundBackground = 4;
 #else
@@ -1139,7 +1139,7 @@ void PauseScreenLoadAreaNamesAndIcons(void)
         PAUSE_SCREEN_DATA.overlayOam[1].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE;
         PAUSE_SCREEN_DATA.overlayOam[1].priority = 1;
         PauseScreenUpdateWorldMapHighlight(gCurrentArea);
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         if (nds_sub_map_is_seamless_pause())
         {
             Area persArea = (gCurrentArea < MAX_AMOUNT_OF_AREAS - 1) ? gCurrentArea : AREA_TEST;
@@ -2145,7 +2145,7 @@ u32 PauseScreenHandler(void)
             PauseScreenUpdateOrStartFading(0);
             if (PauseScreenCallStateHandler())
             {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
                 if (nds_sub_map_is_seamless_pause() &&
                     (gPauseScreenFlag == PAUSE_SCREEN_PAUSE_OR_CUTSCENE ||
                      gPauseScreenFlag == PAUSE_SCREEN_ITEM_ACQUISITION ||
@@ -2236,8 +2236,9 @@ u32 PauseScreenHandler(void)
  */
 void PauseScreenVBlank(void)
 {
-#ifdef NDS
-    nds_hal_set_engine(NDS_ENGINE_SUB);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+        nds_hal_set_engine(NDS_ENGINE_SUB);
 #endif
     DMA3_COPY_32(gOamData, OAM_BASE, OAM_SIZE / sizeof(u32));
 
@@ -2261,8 +2262,9 @@ void PauseScreenVBlank(void)
 
     WRITE_16(REG_BLDALPHA, C_16_2_8(gWrittenToBldalpha_H, gWrittenToBldalpha_L));
     WRITE_16(REG_BLDCNT, PAUSE_SCREEN_DATA.bldcnt);
-#ifdef NDS
-    nds_hal_set_engine(NDS_ENGINE_MAIN);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+        nds_hal_set_engine(NDS_ENGINE_MAIN);
 #endif
 }
 
@@ -2275,7 +2277,7 @@ void PauseScreenVBlank_Empty(void)
     vu8 c = 0;
 }
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
 static s16 sNdsSeamlessTargetHofs;
 static s16 sNdsSeamlessTargetVofs;
 
@@ -2598,7 +2600,7 @@ void PauseScreenLoadStaticSubVram(void)
  */
 void PauseScreenInit(void)
 {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
     u8 ndsItemSeamless = (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_ITEM_ACQUISITION) ? 1u : 0u;
     u8 ndsChozoSeamless = (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_CHOZO_HINT) ? 1u : 0u;
     u8 ndsMapDownloadSeamless = (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_MAP_DOWNLOAD) ? 1u : 0u;
@@ -2612,7 +2614,7 @@ void PauseScreenInit(void)
 #endif
     CallbackSetVblank(PauseScreenVBlank_Empty);
     
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
     if (!ndsInstant)
     {
         WRITE_16(REG_BLDCNT, BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT);
@@ -2631,14 +2633,14 @@ void PauseScreenInit(void)
 #endif
 
     gNextOamSlot = 0;
-#ifdef NDS
-    BitFill(3, 0, &gNdsPauseScreenData, sizeof(gNdsPauseScreenData), 32);
+#if defined(NDS) || defined(DUAL_MODE)
+    BitFill(3, 0, &PAUSE_SCREEN_DATA, sizeof(PAUSE_SCREEN_DATA), 32);
 #else
     BitFill(3, 0, &gNonGameplayRam, sizeof(union NonGameplayRam), 32);
 #endif
     ResetFreeOam();
     
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
     if (!ndsInstant)
         DMA3_COPY_32(gOamData, OAM_BASE, OAM_SIZE / sizeof(u32));
 #else
@@ -2649,7 +2651,7 @@ void PauseScreenInit(void)
     PAUSE_SCREEN_DATA.dispcnt = 0;
 
 #ifndef NDS
-    if (gCurrentCutscene == 0)
+    if (!IS_NDS() && gCurrentCutscene == 0)
     {
         DmaTransfer(3, VRAM_OBJ, EWRAM_BASE + 0x1E000, 0x8000, 16);
     }
@@ -2685,7 +2687,7 @@ void PauseScreenInit(void)
             break;
 
         case PAUSE_SCREEN_ITEM_ACQUISITION:
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             if (ndsItemSeamless)
                 PAUSE_SCREEN_DATA.typeFlags |= PAUSE_SCREEN_TYPE_GETTING_NEW_ITEM;
             else
@@ -2713,7 +2715,7 @@ void PauseScreenInit(void)
             break;
     }
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
     if (!ndsInstant)
     {
         DmaTransfer(3, sTankIconsPal, PALRAM_OBJ, sizeof(sTankIconsPal), 16);
@@ -2797,7 +2799,7 @@ void PauseScreenInit(void)
 
     if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_CHOZO_STATUE_HINT)
     {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         if (!ndsChozoSeamless)
         {
             CallLZ77UncompVram(sChozoHintBackgroundTileTable, VRAM_BASE + 0xB800);
@@ -2811,7 +2813,7 @@ void PauseScreenInit(void)
     else
     {
         CallLZ77UncompWram(sMapScreenVisorOverlayTilemap, PAUSE_SCREEN_EWRAM.visorOverlayTilemap);
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         if (!ndsMapDownloadSeamless)
         {
             DmaTransfer(3, &PAUSE_SCREEN_EWRAM.visorOverlayTilemap[0x2C0], PAUSE_SCREEN_EWRAM.visorOverlayTilemap, 0x80, 16);
@@ -2827,7 +2829,7 @@ void PauseScreenInit(void)
 
         if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_DOWNLOADING_MAP)
         {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             if (!ndsMapDownloadSeamless)
                 PauseScreenUpdateTopVisorOverlay(UCHAR_MAX);
 #else
@@ -2848,14 +2850,14 @@ void PauseScreenInit(void)
             if (gEquipment.suitType == SUIT_SUITLESS)
             {
                 DmaTransfer(3, PAUSE_SCREEN_EWRAM.statusScreenBackgroundTilemap, VRAM_BASE + 0xC000, 0x500, 16);
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
                 BitFill(3, 0xB2E0, VRAM_BASE + 0xC500, 0x300, 16);
 #endif
             }
             else
             {
                 DmaTransfer(3, PAUSE_SCREEN_EWRAM.unk_7800, VRAM_BASE + 0xC000, 0x500, 16);
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
                 BitFill(3, 0xB2E0, VRAM_BASE + 0xC500, 0x300, 16);
 #endif
             }
@@ -2864,7 +2866,7 @@ void PauseScreenInit(void)
             CallLZ77UncompWram(sWorldMapOverlayTilemap, PAUSE_SCREEN_EWRAM.worldMapOverlayTilemap);
             PAUSE_SCREEN_DATA.onWorldMap = FALSE;
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             if (!ndsInstant)
                 CallLZ77UncompVram(sMapScreenTextBg0TileTable, VRAM_BASE + 0xD800);
 #else
@@ -2904,7 +2906,7 @@ void PauseScreenInit(void)
     }
     else if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_GETTING_NEW_ITEM)
     {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         if (ndsItemSeamless)
             PAUSE_SCREEN_DATA.stateInfo.state = PAUSE_SCREEN_STATE_STATUS_SCREEN_INIT;
         else
@@ -2925,7 +2927,7 @@ void PauseScreenInit(void)
     StatusScreenDraw();
     ChozoStatueHintDeterminePath(FALSE);
     PauseScreenMapSetSpawnPosition(0);
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
     if (ndsChozoSeamless || ndsMapDownloadSeamless)
     {
         sNdsSeamlessTargetHofs = gBg3HOFS_NonGameplay;
@@ -2949,7 +2951,7 @@ void PauseScreenInit(void)
         PauseScreenCheckAreasWithTargets();
         PauseScreenDetermineMapsViewable();
         LoadPauseScreenBgPalette();
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         if (ndsItemSeamless)
         {
             s32 selIdx;
@@ -2970,7 +2972,7 @@ void PauseScreenInit(void)
 
     if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_ON_MAP_SCREEN)
     {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         if (!ndsChozoSeamless && !ndsMapDownloadSeamless)
         {
             gBg1HOFS_NonGameplay = QUARTER_BLOCK_SIZE;
@@ -2991,7 +2993,7 @@ void PauseScreenInit(void)
 
     if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_CHOZO_STATUE_HINT)
     {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         if (ndsChozoSeamless)
         {
             PAUSE_SCREEN_DATA.bldcnt = BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT |
@@ -3023,7 +3025,7 @@ void PauseScreenInit(void)
     }
     else if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_GETTING_NEW_ITEM)
     {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         if (ndsItemSeamless)
         {
             PAUSE_SCREEN_DATA.bldcnt = BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT |
@@ -3091,7 +3093,7 @@ void PauseScreenInit(void)
         PAUSE_SCREEN_DATA.unk_78 = 0;
         PAUSE_SCREEN_DATA.unk_7A = 0;
         PAUSE_SCREEN_DATA.unk_6E = 0;
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         if (ndsChozoSeamless)
         {
             PAUSE_SCREEN_DATA.unk_6C = CREATE_BGCNT(2, 28, sPauseScreen_BgCntPriority[BGCNT_LOW_PRIORITY], BGCNT_SIZE_512x512);
@@ -3118,7 +3120,7 @@ void PauseScreenInit(void)
     }
     else if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_DOWNLOADING_MAP)
     {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         if (ndsMapDownloadSeamless)
         {
             PAUSE_SCREEN_DATA.dispcnt = DCNT_BG1 | DCNT_BG2 | DCNT_BG3 | DCNT_OBJ;
@@ -3198,7 +3200,7 @@ void PauseScreenInit(void)
 
         if (PAUSE_SCREEN_DATA.typeFlags & PAUSE_SCREEN_TYPE_GETTING_NEW_ITEM)
         {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             if (ndsItemSeamless)
             {
                 PAUSE_SCREEN_DATA.dispcnt = DCNT_BG1 | DCNT_BG2 | DCNT_BG3 | DCNT_OBJ;
@@ -3241,7 +3243,7 @@ void PauseScreenInit(void)
     PauseScreenProcessOam();
     DMA3_COPY_32(gOamData, OAM_BASE, OAM_SIZE / sizeof(u32));
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
     if (ndsInstant)
     {
         DmaTransfer(3, PALRAM_BASE, PAUSE_SCREEN_EWRAM.originalBackgroundPalette, PALRAM_SIZE, 16);
@@ -3311,8 +3313,8 @@ void PauseScreenUpdateBottomVisorOverlay(u8 param_1, u8 param_2)
     u16* dst;
     u16* src;
 
-#ifdef NDS
-    dst = (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xCC40);
+#if defined(NDS) || defined(DUAL_MODE)
+    dst = IS_NDS() ? (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xCC40) : (u16*)(VRAM_BASE + 0xCC40);
 #else
     dst = VRAM_BASE + 0xCC40;
 #endif
@@ -3497,7 +3499,7 @@ u32 PauseScreenCallStateHandler(void)
         case PAUSE_SCREEN_STATE_SUITLESS_ITEMS:
             if (StatusScreenSuitlessItems())
             {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
                 if (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_ITEM_ACQUISITION)
                 {
                     PAUSE_SCREEN_DATA.stateInfo.state = PAUSE_SCREEN_STATE_STATUS_SCREEN_LEAVING;
@@ -3530,7 +3532,7 @@ u32 PauseScreenCallStateHandler(void)
         case 7:
             if (PAUSE_SCREEN_DATA.stateInfo.timer > CONVERT_SECONDS(.2f))
             {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
                 if (PAUSE_SCREEN_DATA.stateInfo.state == 5 &&
                     nds_sub_map_is_seamless_pause() &&
                     gPauseScreenFlag == PAUSE_SCREEN_ITEM_ACQUISITION)
@@ -3579,7 +3581,7 @@ u32 PauseScreenCallStateHandler(void)
             {
                 if (PauseScreenStatusScreenInit())
                 {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
                     if (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_ITEM_ACQUISITION)
                         PAUSE_SCREEN_DATA.stateInfo.state = PAUSE_SCREEN_STATE_SUITLESS_ITEMS;
                     else
@@ -3603,7 +3605,7 @@ u32 PauseScreenCallStateHandler(void)
             {
                 if (PauseScreenQuitStatusScreen())
                 {
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
                     if (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_ITEM_ACQUISITION)
                     {
                         leaving = TRUE;
@@ -3627,7 +3629,7 @@ u32 PauseScreenCallStateHandler(void)
 
         case 13:
         case PAUSE_SCREEN_STATE_CHOZO_STATUE_HINT_INIT:
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             if (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_CHOZO_HINT)
             {
                 if (PAUSE_SCREEN_DATA.isFading)
@@ -3663,7 +3665,7 @@ u32 PauseScreenCallStateHandler(void)
             break;
 
         case 14:
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             if (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_CHOZO_HINT)
             {
                 FadeMusic(CONVERT_SECONDS(2.f) + TWO_THIRD_SECOND);
@@ -3679,7 +3681,7 @@ u32 PauseScreenCallStateHandler(void)
                 PAUSE_SCREEN_DATA.stateInfo.state = PAUSE_SCREEN_STATE_MAP_SCREEN;
             break;
 
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         case PAUSE_SCREEN_STATE_CHOZO_STATUE_HINT_LEAVING:
             if (PAUSE_SCREEN_DATA.isFading)
             {
@@ -3940,8 +3942,8 @@ void PauseScreenUpdateTopVisorOverlay(u8 oamId)
     else if (oamId == OVERLAY_OAM_ID_L_PROMPT_PRESSED)
         offset = 2;
     else if (oamId == 0)
-#ifdef NDS
-        offset = 1;
+#if defined(NDS) || defined(DUAL_MODE)
+        offset = IS_NDS() ? 1 : 0;
 #else
         offset = 0;
 #endif
@@ -4030,14 +4032,14 @@ s32 PauseScreenStatusScreenInit(void)
             if (gEquipment.suitType == SUIT_SUITLESS)
             {
                 DmaTransfer(3, PAUSE_SCREEN_EWRAM.statusScreenBackgroundTilemap, VRAM_BASE + 0xC000, 0x500, 32);
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
                 BitFill(3, 0xB2E0, VRAM_BASE + 0xC500, 0x300, 16);
 #endif
             }
             else
             {
                 DmaTransfer(3, PAUSE_SCREEN_EWRAM.unk_7800, VRAM_BASE + 0xC000, 0x500, 32);
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
                 BitFill(3, 0xB2E0, VRAM_BASE + 0xC500, 0x300, 16);
 #endif
             }
@@ -4048,7 +4050,7 @@ s32 PauseScreenStatusScreenInit(void)
 
         case 1:
             // Update top overlay
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             if (!(nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_ITEM_ACQUISITION))
                 PauseScreenUpdateTopVisorOverlay(OVERLAY_OAM_ID_R_PROMPT_PRESSED);
 #else
@@ -4130,7 +4132,7 @@ s32 PauseScreenStatusScreenInit(void)
 
         case 8:
             // Setup cursor
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             if (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_ITEM_ACQUISITION)
                 PAUSE_SCREEN_DATA.statusScreenData.currentStatusSlot = StatusScreenGetSlotForNewItem(2, gCurrentItemBeingAcquired);
 #endif
@@ -4243,7 +4245,7 @@ s32 PauseScreenQuitStatusScreen(void)
             gWrittenToBldalpha_H = 16;
             gWrittenToBldalpha_L = 0;
             PAUSE_SCREEN_DATA.dispcnt |= DCNT_BG1;
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             if (!(nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_ITEM_ACQUISITION))
                 PAUSE_SCREEN_DATA.overlayOam[0].exists = TRUE;
 #else
@@ -4265,7 +4267,7 @@ s32 PauseScreenQuitStatusScreen(void)
             break;
 
         case 8:
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             if (nds_sub_map_is_seamless_pause() && gPauseScreenFlag == PAUSE_SCREEN_ITEM_ACQUISITION)
                 PauseScreenUpdateBottomVisorOverlay(2, 2);
             else
@@ -4323,7 +4325,8 @@ s32 PauseScreenEasySleepInit(void)
 
         case 2:
             // Transfer tilemap
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS())
             {
                 s32 esRow;
                 u16* esVram = (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xD000);
@@ -4334,6 +4337,10 @@ s32 PauseScreenEasySleepInit(void)
                     esVram[esRow * 32 + 31] = 0xB2E0;
                 }
                 BitFill(3, 0xB2E0, VRAM_BASE + 0xD500, 0x300, 16);
+            }
+            else
+            {
+                DmaTransfer(3, PAUSE_SCREEN_EWRAM.easySleepTilemap, VRAM_BASE + 0xD000, sizeof(PAUSE_SCREEN_EWRAM.easySleepTilemap), 16);
             }
 #else
             DmaTransfer(3, PAUSE_SCREEN_EWRAM.easySleepTilemap, VRAM_BASE + 0xD000, sizeof(PAUSE_SCREEN_EWRAM.easySleepTilemap), 16);
@@ -4460,7 +4467,7 @@ s32 PauseScreenQuitEasySleep(void)
             break;
 
         case 3:
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
             DMA3_COPY_16(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000, 0x500 / sizeof(u16));
             BitFill(3, 0, VRAM_BASE + 0xD500, 0x300, 16);
 #else
