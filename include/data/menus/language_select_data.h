@@ -9,7 +9,11 @@
 
 extern const u16 sLanguageSelectBgPal[16 * 16];
 extern const u32 sLanguageSelectGfx[145];
+#ifdef NDS
+extern const u32 sLanguageSelectTileTable[];
+#else
 extern const u32 sLanguageSelectTileTable[95];
+#endif
 
 extern const struct LanguageColorAnimation sInitialLanguageColorAnimation;
 extern const u8 sLanguageSelectGameModeSub1Values[3];

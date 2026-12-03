@@ -54,19 +54,19 @@ static const u16 sMessageBannerOam_TwoLinesSpawn_Frame3[OAM_DATA_SIZE(6)] = {
 
 static const u16 sMessageBannerOam_TwoLinesSpawn_Frame4[OAM_DATA_SIZE(8)] = {
     8,
-    OAM_ENTRY(-120, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x25c, 8, 0),
-    OAM_ENTRY(-88, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x25c, 8, 0),
-    OAM_ENTRY(-56, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x25c, 8, 0),
-    OAM_ENTRY(-24, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x25c, 8, 0),
-    OAM_ENTRY(8, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x25c, 8, 0),
-    OAM_ENTRY(40, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x25c, 8, 0),
-    OAM_ENTRY(72, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x25c, 8, 0),
-    OAM_ENTRY(104, -4, OAM_DIMS_16x8, OAM_NO_FLIP, 0x25c, 8, 0)
+    OAM_ENTRY(-128, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x25c, 8, 0),
+    OAM_ENTRY(-96, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x25c, 8, 0),
+    OAM_ENTRY(-64, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x25c, 8, 0),
+    OAM_ENTRY(-32, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x25c, 8, 0),
+    OAM_ENTRY(0, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x25c, 8, 0),
+    OAM_ENTRY(32, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x25c, 8, 0),
+    OAM_ENTRY(64, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x25c, 8, 0),
+    OAM_ENTRY(96, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x25c, 8, 0)
 };
 
-static const u16 sMessageBannerOam_TwoLinesSpawn_Frame5[OAM_DATA_SIZE(16)] = {
-    16,
-    OAM_ENTRY(-120, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21f, 8, 0),
+static const u16 sMessageBannerOam_TwoLinesSpawn_Frame5[OAM_DATA_SIZE(20)] = {
+    20,
+    OAM_ENTRY(-128, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21f, 8, 0),
     OAM_ENTRY(-112, -6, OAM_DIMS_32x8, OAM_NO_FLIP, 0x200, 8, 0),
     OAM_ENTRY(-80, -6, OAM_DIMS_32x8, OAM_NO_FLIP, 0x204, 8, 0),
     OAM_ENTRY(-48, -6, OAM_DIMS_32x8, OAM_NO_FLIP, 0x208, 8, 0),
@@ -81,12 +81,16 @@ static const u16 sMessageBannerOam_TwoLinesSpawn_Frame5[OAM_DATA_SIZE(16)] = {
     OAM_ENTRY(16, -2, OAM_DIMS_32x8, OAM_NO_FLIP, 0x270, 8, 0),
     OAM_ENTRY(48, -2, OAM_DIMS_32x8, OAM_NO_FLIP, 0x274, 8, 0),
     OAM_ENTRY(80, -2, OAM_DIMS_32x8, OAM_NO_FLIP, 0x278, 8, 0),
-    OAM_ENTRY(112, -8, OAM_DIMS_8x16, OAM_X_FLIP, 0x21f, 8, 0)
+    OAM_ENTRY(120, -8, OAM_DIMS_8x16, OAM_X_FLIP, 0x21f, 8, 0),
+    OAM_ENTRY(-120, -6, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(-120, -2, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, -6, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, -2, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0)
 };
 
-static const u16 sMessageBannerOam_TwoLinesSpawn_Frame6[OAM_DATA_SIZE(16)] = {
-    16,
-    OAM_ENTRY(-120, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21c, 8, 0),
+static const u16 sMessageBannerOam_TwoLinesSpawn_Frame6[OAM_DATA_SIZE(18)] = {
+    18,
+    OAM_ENTRY(-128, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21c, 8, 0),
     OAM_ENTRY(-112, -8, OAM_DIMS_32x8, OAM_NO_FLIP, 0x200, 8, 0),
     OAM_ENTRY(-80, -8, OAM_DIMS_32x8, OAM_NO_FLIP, 0x204, 8, 0),
     OAM_ENTRY(-48, -8, OAM_DIMS_32x8, OAM_NO_FLIP, 0x208, 8, 0),
@@ -101,14 +105,16 @@ static const u16 sMessageBannerOam_TwoLinesSpawn_Frame6[OAM_DATA_SIZE(16)] = {
     OAM_ENTRY(16, 0, OAM_DIMS_32x8, OAM_NO_FLIP, 0x270, 8, 0),
     OAM_ENTRY(48, 0, OAM_DIMS_32x8, OAM_NO_FLIP, 0x274, 8, 0),
     OAM_ENTRY(80, 0, OAM_DIMS_32x8, OAM_NO_FLIP, 0x278, 8, 0),
-    OAM_ENTRY(112, -8, OAM_DIMS_8x16, OAM_X_FLIP, 0x21c, 8, 0)
+    OAM_ENTRY(120, -8, OAM_DIMS_8x16, OAM_X_FLIP, 0x21c, 8, 0),
+    OAM_ENTRY(-120, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0)
 };
 
-static const u16 sMessageBannerOam_TwoLinesSpawn_Frame7[OAM_DATA_SIZE(20)] = {
-    20,
-    OAM_ENTRY(-120, -10, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21c, 8, 0),
-    OAM_ENTRY(-120, 2, OAM_DIMS_8x8, OAM_NO_FLIP, 0x23c, 8, 0),
-    OAM_ENTRY(-120, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0),
+static const u16 sMessageBannerOam_TwoLinesSpawn_Frame7[OAM_DATA_SIZE(26)] = {
+    26,
+    OAM_ENTRY(-128, -10, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21c, 8, 0),
+    OAM_ENTRY(-128, 2, OAM_DIMS_8x8, OAM_NO_FLIP, 0x23c, 8, 0),
+    OAM_ENTRY(-128, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0),
     OAM_ENTRY(-112, -10, OAM_DIMS_32x16, OAM_NO_FLIP, 0x200, 8, 0),
     OAM_ENTRY(-80, -10, OAM_DIMS_32x16, OAM_NO_FLIP, 0x204, 8, 0),
     OAM_ENTRY(-48, -10, OAM_DIMS_32x16, OAM_NO_FLIP, 0x208, 8, 0),
@@ -123,16 +129,22 @@ static const u16 sMessageBannerOam_TwoLinesSpawn_Frame7[OAM_DATA_SIZE(20)] = {
     OAM_ENTRY(16, -6, OAM_DIMS_32x16, OAM_NO_FLIP, 0x250, 8, 0),
     OAM_ENTRY(48, -6, OAM_DIMS_32x16, OAM_NO_FLIP, 0x254, 8, 0),
     OAM_ENTRY(80, -6, OAM_DIMS_32x16, OAM_NO_FLIP, 0x258, 8, 0),
-    OAM_ENTRY(112, -10, OAM_DIMS_8x8, OAM_X_FLIP, 0x21c, 8, 0),
-    OAM_ENTRY(112, 2, OAM_DIMS_8x8, OAM_X_FLIP, 0x23c, 8, 0),
-    OAM_ENTRY(112, -8, OAM_DIMS_8x16, OAM_X_FLIP, 0x21d, 8, 0)
+    OAM_ENTRY(120, -10, OAM_DIMS_8x8, OAM_X_FLIP, 0x21c, 8, 0),
+    OAM_ENTRY(120, 2, OAM_DIMS_8x8, OAM_X_FLIP, 0x23c, 8, 0),
+    OAM_ENTRY(120, -8, OAM_DIMS_8x16, OAM_X_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(-120, -10, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(-120, 2, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(-120, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, -10, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, 2, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0)
 };
 
-static const u16 sMessageBannerOam_TwoLinesSpawn_Frame8[OAM_DATA_SIZE(20)] = {
-    20,
-    OAM_ENTRY(-120, -12, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21c, 8, 0),
-    OAM_ENTRY(-120, 4, OAM_DIMS_8x8, OAM_NO_FLIP, 0x23c, 8, 0),
-    OAM_ENTRY(-120, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0),
+static const u16 sMessageBannerOam_TwoLinesSpawn_Frame8[OAM_DATA_SIZE(26)] = {
+    26,
+    OAM_ENTRY(-128, -12, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21c, 8, 0),
+    OAM_ENTRY(-128, 4, OAM_DIMS_8x8, OAM_NO_FLIP, 0x23c, 8, 0),
+    OAM_ENTRY(-128, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0),
     OAM_ENTRY(-112, -12, OAM_DIMS_32x16, OAM_NO_FLIP, 0x200, 8, 0),
     OAM_ENTRY(-80, -12, OAM_DIMS_32x16, OAM_NO_FLIP, 0x204, 8, 0),
     OAM_ENTRY(-48, -12, OAM_DIMS_32x16, OAM_NO_FLIP, 0x208, 8, 0),
@@ -147,16 +159,22 @@ static const u16 sMessageBannerOam_TwoLinesSpawn_Frame8[OAM_DATA_SIZE(20)] = {
     OAM_ENTRY(16, -4, OAM_DIMS_32x16, OAM_NO_FLIP, 0x250, 8, 0),
     OAM_ENTRY(48, -4, OAM_DIMS_32x16, OAM_NO_FLIP, 0x254, 8, 0),
     OAM_ENTRY(80, -4, OAM_DIMS_32x16, OAM_NO_FLIP, 0x258, 8, 0),
-    OAM_ENTRY(112, -12, OAM_DIMS_8x8, OAM_X_FLIP, 0x21c, 8, 0),
-    OAM_ENTRY(112, 4, OAM_DIMS_8x8, OAM_X_FLIP, 0x23c, 8, 0),
-    OAM_ENTRY(112, -8, OAM_DIMS_8x16, OAM_X_FLIP, 0x21d, 8, 0)
+    OAM_ENTRY(120, -12, OAM_DIMS_8x8, OAM_X_FLIP, 0x21c, 8, 0),
+    OAM_ENTRY(120, 4, OAM_DIMS_8x8, OAM_X_FLIP, 0x23c, 8, 0),
+    OAM_ENTRY(120, -8, OAM_DIMS_8x16, OAM_X_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(-120, -12, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(-120, 4, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(-120, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, -12, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, 4, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0)
 };
 
-static const u16 sMessageBannerOam_TwoLinesSpawn_Frame9[OAM_DATA_SIZE(20)] = {
-    20,
-    OAM_ENTRY(-120, -14, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21c, 8, 0),
-    OAM_ENTRY(-120, 6, OAM_DIMS_8x8, OAM_NO_FLIP, 0x23c, 8, 0),
-    OAM_ENTRY(-120, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0),
+static const u16 sMessageBannerOam_TwoLinesSpawn_Frame9[OAM_DATA_SIZE(26)] = {
+    26,
+    OAM_ENTRY(-128, -14, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21c, 8, 0),
+    OAM_ENTRY(-128, 6, OAM_DIMS_8x8, OAM_NO_FLIP, 0x23c, 8, 0),
+    OAM_ENTRY(-128, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0),
     OAM_ENTRY(-112, -14, OAM_DIMS_32x16, OAM_NO_FLIP, 0x200, 8, 0),
     OAM_ENTRY(-80, -14, OAM_DIMS_32x16, OAM_NO_FLIP, 0x204, 8, 0),
     OAM_ENTRY(-48, -14, OAM_DIMS_32x16, OAM_NO_FLIP, 0x208, 8, 0),
@@ -171,41 +189,53 @@ static const u16 sMessageBannerOam_TwoLinesSpawn_Frame9[OAM_DATA_SIZE(20)] = {
     OAM_ENTRY(16, -2, OAM_DIMS_32x16, OAM_NO_FLIP, 0x250, 8, 0),
     OAM_ENTRY(48, -2, OAM_DIMS_32x16, OAM_NO_FLIP, 0x254, 8, 0),
     OAM_ENTRY(80, -2, OAM_DIMS_32x16, OAM_NO_FLIP, 0x258, 8, 0),
-    OAM_ENTRY(112, -14, OAM_DIMS_8x8, OAM_X_FLIP, 0x21c, 8, 0),
-    OAM_ENTRY(112, 6, OAM_DIMS_8x8, OAM_X_FLIP, 0x23c, 8, 0),
-    OAM_ENTRY(112, -8, OAM_DIMS_8x16, OAM_X_FLIP, 0x21d, 8, 0)
+    OAM_ENTRY(120, -14, OAM_DIMS_8x8, OAM_X_FLIP, 0x21c, 8, 0),
+    OAM_ENTRY(120, 6, OAM_DIMS_8x8, OAM_X_FLIP, 0x23c, 8, 0),
+    OAM_ENTRY(120, -8, OAM_DIMS_8x16, OAM_X_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(-120, -14, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(-120, 6, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(-120, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, -14, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, 6, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0)
 };
 
-static const u16 sMessageBannerOam_TwoLinesStatic_Frame0[OAM_DATA_SIZE(10)] = {
-    10,
-    OAM_ENTRY(-120, -16, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21c, 8, 0),
-    OAM_ENTRY(-120, 8, OAM_DIMS_8x8, OAM_NO_FLIP, 0x23c, 8, 0),
-    OAM_ENTRY(-120, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0),
+static const u16 sMessageBannerOam_TwoLinesStatic_Frame0[OAM_DATA_SIZE(16)] = {
+    16,
+    OAM_ENTRY(-128, -16, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21c, 8, 0),
+    OAM_ENTRY(-128, 8, OAM_DIMS_8x8, OAM_NO_FLIP, 0x23c, 8, 0),
+    OAM_ENTRY(-128, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0),
     OAM_ENTRY(-112, -16, OAM_DIMS_64x32, OAM_NO_FLIP, 0x200, 8, 0),
     OAM_ENTRY(-48, -16, OAM_DIMS_64x32, OAM_NO_FLIP, 0x208, 8, 0),
     OAM_ENTRY(16, -16, OAM_DIMS_64x32, OAM_NO_FLIP, 0x210, 8, 0),
     OAM_ENTRY(80, -16, OAM_DIMS_32x32, OAM_NO_FLIP, 0x218, 8, 0),
-    OAM_ENTRY(112, -16, OAM_DIMS_8x8, OAM_X_FLIP, 0x21c, 8, 0),
-    OAM_ENTRY(112, 8, OAM_DIMS_8x8, OAM_X_FLIP, 0x23c, 8, 0),
-    OAM_ENTRY(112, -8, OAM_DIMS_8x16, OAM_X_FLIP, 0x21d, 8, 0)
+    OAM_ENTRY(120, -16, OAM_DIMS_8x8, OAM_X_FLIP, 0x21c, 8, 0),
+    OAM_ENTRY(120, 8, OAM_DIMS_8x8, OAM_X_FLIP, 0x23c, 8, 0),
+    OAM_ENTRY(120, -8, OAM_DIMS_8x16, OAM_X_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(-120, -16, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(-120, 8, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(-120, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, -16, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, 8, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0)
 };
 
 static const u16 sMessageBannerOam_OneLineSpawn_Frame5[OAM_DATA_SIZE(8)] = {
     8,
-    OAM_ENTRY(-120, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x27c, 8, 0),
-    OAM_ENTRY(-88, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x27c, 8, 0),
-    OAM_ENTRY(-56, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x27c, 8, 0),
-    OAM_ENTRY(-24, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x27c, 8, 0),
-    OAM_ENTRY(8, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x27c, 8, 0),
-    OAM_ENTRY(40, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x27c, 8, 0),
-    OAM_ENTRY(72, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x27c, 8, 0),
-    OAM_ENTRY(104, -4, OAM_DIMS_16x8, OAM_NO_FLIP, 0x27c, 8, 0)
+    OAM_ENTRY(-128, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x27c, 8, 0),
+    OAM_ENTRY(-96, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x27c, 8, 0),
+    OAM_ENTRY(-64, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x27c, 8, 0),
+    OAM_ENTRY(-32, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x27c, 8, 0),
+    OAM_ENTRY(0, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x27c, 8, 0),
+    OAM_ENTRY(32, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x27c, 8, 0),
+    OAM_ENTRY(64, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x27c, 8, 0),
+    OAM_ENTRY(96, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x27c, 8, 0)
 };
 
-static const u16 sMessageBannerOam_OneLineSpawn_Frame6[OAM_DATA_SIZE(18)] = {
-    18,
-    OAM_ENTRY(-120, -6, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21f, 8, 0),
-    OAM_ENTRY(112, -6, OAM_DIMS_8x8, OAM_X_FLIP, 0x21f, 8, 0),
+static const u16 sMessageBannerOam_OneLineSpawn_Frame6[OAM_DATA_SIZE(20)] = {
+    20,
+    OAM_ENTRY(-128, -6, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21f, 8, 0),
+    OAM_ENTRY(120, -6, OAM_DIMS_8x8, OAM_X_FLIP, 0x21f, 8, 0),
     OAM_ENTRY(-112, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x200, 8, 0),
     OAM_ENTRY(-80, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x204, 8, 0),
     OAM_ENTRY(-48, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x208, 8, 0),
@@ -220,13 +250,15 @@ static const u16 sMessageBannerOam_OneLineSpawn_Frame6[OAM_DATA_SIZE(18)] = {
     OAM_ENTRY(16, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x270, 8, 0),
     OAM_ENTRY(48, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x274, 8, 0),
     OAM_ENTRY(80, -4, OAM_DIMS_32x8, OAM_NO_FLIP, 0x278, 8, 0),
-    OAM_ENTRY(-120, -2, OAM_DIMS_8x8, OAM_NO_FLIP, 0x23f, 8, 0),
-    OAM_ENTRY(112, -2, OAM_DIMS_8x8, OAM_X_FLIP, 0x23f, 8, 0)
+    OAM_ENTRY(-128, -2, OAM_DIMS_8x8, OAM_NO_FLIP, 0x23f, 8, 0),
+    OAM_ENTRY(120, -2, OAM_DIMS_8x8, OAM_X_FLIP, 0x23f, 8, 0),
+    OAM_ENTRY(-120, -4, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, -4, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0)
 };
 
-static const u16 sMessageBannerOam_OneLineSpawn_Frame7[OAM_DATA_SIZE(16)] = {
-    16,
-    OAM_ENTRY(-120, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21f, 8, 0),
+static const u16 sMessageBannerOam_OneLineSpawn_Frame7[OAM_DATA_SIZE(20)] = {
+    20,
+    OAM_ENTRY(-128, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21f, 8, 0),
     OAM_ENTRY(-112, -6, OAM_DIMS_32x8, OAM_NO_FLIP, 0x200, 8, 0),
     OAM_ENTRY(-80, -6, OAM_DIMS_32x8, OAM_NO_FLIP, 0x204, 8, 0),
     OAM_ENTRY(-48, -6, OAM_DIMS_32x8, OAM_NO_FLIP, 0x208, 8, 0),
@@ -241,12 +273,16 @@ static const u16 sMessageBannerOam_OneLineSpawn_Frame7[OAM_DATA_SIZE(16)] = {
     OAM_ENTRY(16, -2, OAM_DIMS_32x8, OAM_NO_FLIP, 0x230, 8, 0),
     OAM_ENTRY(48, -2, OAM_DIMS_32x8, OAM_NO_FLIP, 0x234, 8, 0),
     OAM_ENTRY(80, -2, OAM_DIMS_32x8, OAM_NO_FLIP, 0x238, 8, 0),
-    OAM_ENTRY(112, -8, OAM_DIMS_8x16, OAM_X_FLIP, 0x21f, 8, 0)
+    OAM_ENTRY(120, -8, OAM_DIMS_8x16, OAM_X_FLIP, 0x21f, 8, 0),
+    OAM_ENTRY(-120, -6, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(-120, -2, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, -6, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, -2, OAM_DIMS_8x8, OAM_NO_FLIP, 0x21d, 8, 0)
 };
 
-static const u16 sMessageBannerOam_OneLineStatic_Frame0[OAM_DATA_SIZE(16)] = {
-    16,
-    OAM_ENTRY(-120, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21c, 8, 0),
+static const u16 sMessageBannerOam_OneLineStatic_Frame0[OAM_DATA_SIZE(18)] = {
+    18,
+    OAM_ENTRY(-128, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21c, 8, 0),
     OAM_ENTRY(-112, -8, OAM_DIMS_32x8, OAM_NO_FLIP, 0x200, 8, 0),
     OAM_ENTRY(-80, -8, OAM_DIMS_32x8, OAM_NO_FLIP, 0x204, 8, 0),
     OAM_ENTRY(-48, -8, OAM_DIMS_32x8, OAM_NO_FLIP, 0x208, 8, 0),
@@ -261,7 +297,9 @@ static const u16 sMessageBannerOam_OneLineStatic_Frame0[OAM_DATA_SIZE(16)] = {
     OAM_ENTRY(16, 0, OAM_DIMS_32x8, OAM_NO_FLIP, 0x230, 8, 0),
     OAM_ENTRY(48, 0, OAM_DIMS_32x8, OAM_NO_FLIP, 0x234, 8, 0),
     OAM_ENTRY(80, 0, OAM_DIMS_32x8, OAM_NO_FLIP, 0x238, 8, 0),
-    OAM_ENTRY(112, -8, OAM_DIMS_8x16, OAM_X_FLIP, 0x21c, 8, 0)
+    OAM_ENTRY(120, -8, OAM_DIMS_8x16, OAM_X_FLIP, 0x21c, 8, 0),
+    OAM_ENTRY(-120, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0),
+    OAM_ENTRY(112, -8, OAM_DIMS_8x16, OAM_NO_FLIP, 0x21d, 8, 0)
 };
 
 const struct FrameData sSaveYesNoCursorOam_Idle[5] = {

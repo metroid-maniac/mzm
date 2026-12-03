@@ -24,8 +24,8 @@
 #define SAVE_YES_NO_CURSOR_POSE_INPUT 0x9
 #define SAVE_YES_NO_CURSOR_POSE_SAVING 0x43
 
-#define SAVE_YES_NO_CURSOR_LEFT_POSITION ((u16)(SCREEN_SIZE_X * .225f))
-#define SAVE_YES_NO_CURSOR_RIGHT_POSITION ((u16)(SCREEN_SIZE_X * .625f))
+#define SAVE_YES_NO_CURSOR_LEFT_POSITION ((u16)(SCREEN_SIZE_X * .225f) + VIEWPORT_OFFSET_X)
+#define SAVE_YES_NO_CURSOR_RIGHT_POSITION ((u16)(SCREEN_SIZE_X * .625f) + VIEWPORT_OFFSET_X)
 
 #define MESSAGE_BANNER_TIMER yPositionSpawn
 #define MESSAGE_BANNER_PROCESSING work0
@@ -59,7 +59,7 @@ static void MessageBannerInit(void)
 
     gCurrentSprite.drawDistanceTop = SUB_PIXEL_TO_PIXEL(BLOCK_SIZE);
     gCurrentSprite.drawDistanceBottom = SUB_PIXEL_TO_PIXEL(BLOCK_SIZE);
-    gCurrentSprite.drawDistanceHorizontal = SUB_PIXEL_TO_PIXEL(SCREEN_SIZE_X_SUB_PIXEL / 2 + HALF_BLOCK_SIZE);
+    gCurrentSprite.drawDistanceHorizontal = SUB_PIXEL_TO_PIXEL(VIEWPORT_SIZE_X_SUB_PIXEL / 2 + HALF_BLOCK_SIZE);
 
     gCurrentSprite.hitboxTop = -PIXEL_SIZE;
     gCurrentSprite.hitboxBottom = PIXEL_SIZE;
@@ -105,8 +105,8 @@ static void MessageBannerInit(void)
     }
 
     // Middle of the screen
-    gCurrentSprite.yPosition = SCREEN_SIZE_Y * .3375f;
-    gCurrentSprite.xPosition = SCREEN_SIZE_X / 2;
+    gCurrentSprite.yPosition = (u16)(SCREEN_SIZE_Y * .3375f) + VIEWPORT_OFFSET_Y;
+    gCurrentSprite.xPosition = VIEWPORT_X_MIDDLE;
 
     TextStartMessage(message, gCurrentSprite.spritesetGfxSlot);
 }
@@ -411,7 +411,7 @@ void SaveYesNoCursor(void)
             gCurrentSprite.currentAnimationFrame = 0;
 
             gCurrentSprite.pose = SAVE_YES_NO_CURSOR_POSE_INPUT;
-            gCurrentSprite.yPosition = (SCREEN_SIZE_Y * .4f) - 1;
+            gCurrentSprite.yPosition = (u16)(SCREEN_SIZE_Y * .4f) - 1 + VIEWPORT_OFFSET_Y;
 
             if (gSpriteData[ramSlot].roomSlot == MESSAGE_SAVE_PROMPT)
                 gCurrentSprite.xPosition = SAVE_YES_NO_CURSOR_LEFT_POSITION;

@@ -308,8 +308,13 @@ void PauseScreenInitMapDownload(void)
 
     if (PAUSE_SCREEN_DATA.mapDownloadType != 0)
     {
+#ifdef NDS
+        ptr_1 = (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xE000);
+        ptr_2 = (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xD800);
+#else
         ptr_1 = VRAM_BASE + 0xE000;
         ptr_2 = VRAM_BASE + 0xD800;
+#endif
         for (i = 0; i < MINIMAP_SIZE * MINIMAP_SIZE; i++, ptr_2++, ptr_1++)
         {
             if ((*ptr_1 & 0x3FF) != 0xA0)
@@ -1041,6 +1046,7 @@ void MapScreenHandler(void)
                 PAUSE_SCREEN_DATA.stateInfo.state = PAUSE_SCREEN_STATE_STATUS_SCREEN_INIT;
                 action = 2;
             }
+#ifndef NDS
             else if (gChangedInput & KEY_L)
             {
                 // Easy sleep
@@ -1048,6 +1054,7 @@ void MapScreenHandler(void)
                 PAUSE_SCREEN_DATA.stateInfo.state = PAUSE_SCREEN_STATE_EASY_SLEEP_INIT;
                 action = 2;
             }
+#endif
     
             if (action != 0)
             {
@@ -1116,8 +1123,13 @@ void MapScreenToggleWorldMap(u8 forceOff)
     else
     {
         // Apply map screen tilemap
+#ifdef NDS
+        DmaTransfer(3, PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000, 0x500, 16);
+        BitFill(3, 0, VRAM_BASE + 0xD500, 0x300, 16);
+#else
         DmaTransfer(3, PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000,
             sizeof(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap), 16);
+#endif
 
         DmaTransfer(3, &sMinimapTilesPal[1], PALRAM_BASE + 2, sizeof(sMinimapTilesPal) - 2, 16);
 

@@ -275,9 +275,15 @@ void TransparencySetRoomEffectsTransparency(void)
     gTransparencyRelated = sTransparencyRelated_Empty;
 
     gSuitFlashEffect.left = 0;
+#ifdef NDS
+    gSuitFlashEffect.right = VIEWPORT_SIZE_X - 1;
+    gSuitFlashEffect.top = 0;
+    gSuitFlashEffect.bottom = VIEWPORT_SIZE_Y;
+#else
     gSuitFlashEffect.right = SCREEN_SIZE_X;
     gSuitFlashEffect.top = 0;
     gSuitFlashEffect.bottom = SCREEN_SIZE_Y;
+#endif
     gSuitFlashEffect.timer = 0;
 
     WRITE_8(REG_WININ, 0);
@@ -285,6 +291,15 @@ void TransparencySetRoomEffectsTransparency(void)
     WRITE_16(REG_WIN0V, 0);
 
     gIoRegistersBackup.WININ_H = 0x3F;
+#ifdef NDS
+    gIoRegistersBackup.WINOUT_L = 0x3F;
+
+    WRITE_8(REG_WINOUT, 0x3F);
+    WRITE_8(REG_WININ + 1, 0x3F);
+
+    WRITE_16(REG_WIN1H, VIEWPORT_SIZE_X - 1);
+    WRITE_16(REG_WIN1V, VIEWPORT_SIZE_Y);
+#else
     gIoRegistersBackup.WINOUT_L = 0x20;
 
     WRITE_8(REG_WINOUT, 0x20);
@@ -292,6 +307,7 @@ void TransparencySetRoomEffectsTransparency(void)
 
     WRITE_16(REG_WIN1H, SCREEN_SIZE_X);
     WRITE_16(REG_WIN1V, SCREEN_SIZE_Y);
+#endif
 
     WRITE_16(REG_BG1CNT, bgCnt[1]);
     WRITE_16(REG_BG2CNT, bgCnt[2]);

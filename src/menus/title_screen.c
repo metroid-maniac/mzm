@@ -123,7 +123,14 @@ void TitleScreenSetBGCNTPageData(const struct TitleScreenPageData* const pPageDa
     else if (pPageData->bg == DCNT_BG2)
         WRITE_16(REG_BG2CNT, value);
     else
+    {
+#ifdef NDS
+        /* NDS Mode 3 512x512 8bpp bitmap at VRAM_D+B (0x06020000, screenBase=8), wrap ON, priority 3 */
+        WRITE_16(REG_BG3CNT, 0xE883);
+#else
         WRITE_16(REG_BG3CNT, value);
+#endif
+    }
 }
 
 /**
@@ -456,6 +463,7 @@ void TitleScreenUpdateAnimatedPalette(void)
  */
 void unk_76978(u8 param_1)
 {
+#ifndef NDS
     if (param_1 & 1)
     {
         DmaTransfer(3, (void*)sEwramPointer + 0x4000, VRAM_BASE + 0x4000, 0x800, 16);
@@ -479,6 +487,12 @@ void unk_76978(u8 param_1)
         DmaTransfer(3, (void*)sEwramPointer + 0x7000, VRAM_BASE + 0x7000, 0x400, 16);
         TITLE_SCREEN_DATA.unk_24 = gBg3VOFS_NonGameplay = BLOCK_SIZE * 12 + HALF_BLOCK_SIZE;
     }
+#else
+    if (param_1 & 8)
+    {
+        TITLE_SCREEN_DATA.unk_24 = gBg3VOFS_NonGameplay = BLOCK_SIZE * 12 + HALF_BLOCK_SIZE;
+    }
+#endif
 }
 
 /**
@@ -658,6 +672,7 @@ void TitleScreenTransferGroundGraphics(void)
     var_0 = -1;
     var_1 = -1;
 
+#ifndef NDS
     if (TITLE_SCREEN_DATA.unk_24 != gBg3VOFS_NonGameplay)
     {
         if (TITLE_SCREEN_DATA.unk_24 < gBg3VOFS_NonGameplay)
@@ -685,6 +700,7 @@ void TitleScreenTransferGroundGraphics(void)
         var_0 *= 0x400;
         DmaTransfer(3, src + var_0, VRAM_BASE + 0x4000 + var_0, 0x400, 16);
     }
+#endif
 }
 
 /**
@@ -1318,11 +1334,15 @@ void TitleScreenInit(void)
 #endif // DEBUG || REGION_JP
 
     CallLZ77UncompVram(sTitleScreenTitleGfx, VRAM_BASE + 0xC000);
+#ifdef NDS
+    nds_title_load_bg3_bitmap();
+#else
     CallLZ77UncompVram(sTitleScreenSpaceBackgroundGfx, VRAM_BASE + 0x4000);
     CallLZ77UncompVram(sTitleScreenSpaceBackgroundDecorationGfx, VRAM_BASE + 0xA400);
     CallLZ77UncompWram(sTitleScreenSpaceAndGroundBackgroundGfx, (void*)sEwramPointer + 0x4000);
 
     DmaTransfer(3, VRAM_BASE + 0x4000, (void*)sEwramPointer, 0x4000, 16);
+#endif
 
     CallLZ77UncompVram(sTitleScreenSparklesGfx, VRAM_OBJ);
 

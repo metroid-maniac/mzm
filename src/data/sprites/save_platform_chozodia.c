@@ -1,15 +1,19 @@
 #include "data/sprites/save_platform_chozodia.h"
 #include "macros.h"
 
+#ifdef NDS
+const u32 sSavePlatformChozodiaGfx[] = {
+#else
 const u32 sSavePlatformChozodiaGfx[552] = {
+#endif
     #include "extracted/data/sprites/save_platform_chozodia.gfx.lz.inc"
 };
 const u16 sSavePlatformChozodiaPal[64] = {
     #include "extracted/data/sprites/save_platform_chozodia.pal.inc"
 };
 
-static const u16 sSavePlatformChozodiaOam_Idle_Frame0[OAM_DATA_SIZE(20)] = {
-    20,
+static const u16 sSavePlatformChozodiaOam_Idle_Frame0[OAM_DATA_SIZE(22)] = {
+    22,
     OAM_ENTRY(-12, -15, OAM_DIMS_8x16, OAM_NO_FLIP, 0x214, 8, 0),
     OAM_ENTRY(4, -15, OAM_DIMS_8x16, OAM_X_FLIP, 0x214, 8, 0),
     OAM_ENTRY(-16, -16, OAM_DIMS_8x16, OAM_NO_FLIP, 0x215, 8, 0),
@@ -29,11 +33,13 @@ static const u16 sSavePlatformChozodiaOam_Idle_Frame0[OAM_DATA_SIZE(20)] = {
     OAM_ENTRY(-24, 0, OAM_DIMS_32x16, OAM_NO_FLIP, 0x208, 8, 0),
     OAM_ENTRY(8, 0, OAM_DIMS_16x16, OAM_X_FLIP, 0x208, 8, 0),
     OAM_ENTRY(-34, -16, OAM_DIMS_16x16, OAM_NO_FLIP, 0x2c6, 8, 0),
-    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0)
+    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0),
+    OAM_ENTRY(-24, 16, OAM_DIMS_32x16, OAM_NO_FLIP, 0x28e, 8, 0),
+    OAM_ENTRY(8, 16, OAM_DIMS_16x16, OAM_X_FLIP, 0x28e, 8, 0)
 };
 
-static const u16 sSavePlatformChozodiaOam_Idle_Frame1[OAM_DATA_SIZE(20)] = {
-    20,
+static const u16 sSavePlatformChozodiaOam_Idle_Frame1[OAM_DATA_SIZE(22)] = {
+    22,
     OAM_ENTRY(-12, -15, OAM_DIMS_8x16, OAM_NO_FLIP, 0x214, 8, 0),
     OAM_ENTRY(4, -15, OAM_DIMS_8x16, OAM_X_FLIP, 0x214, 8, 0),
     OAM_ENTRY(-16, -16, OAM_DIMS_8x16, OAM_NO_FLIP, 0x255, 8, 0),
@@ -53,11 +59,13 @@ static const u16 sSavePlatformChozodiaOam_Idle_Frame1[OAM_DATA_SIZE(20)] = {
     OAM_ENTRY(-24, 0, OAM_DIMS_32x16, OAM_NO_FLIP, 0x208, 8, 0),
     OAM_ENTRY(8, 0, OAM_DIMS_16x16, OAM_X_FLIP, 0x208, 8, 0),
     OAM_ENTRY(-34, -16, OAM_DIMS_16x16, OAM_NO_FLIP, 0x2c6, 8, 0),
-    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0)
+    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0),
+    OAM_ENTRY(-24, 16, OAM_DIMS_32x16, OAM_NO_FLIP, 0x28e, 8, 0),
+    OAM_ENTRY(8, 16, OAM_DIMS_16x16, OAM_X_FLIP, 0x28e, 8, 0)
 };
 
-static const u16 sSavePlatformChozodiaOam_Idle_Frame2[OAM_DATA_SIZE(20)] = {
-    20,
+static const u16 sSavePlatformChozodiaOam_Idle_Frame2[OAM_DATA_SIZE(22)] = {
+    22,
     OAM_ENTRY(-12, -15, OAM_DIMS_8x16, OAM_NO_FLIP, 0x214, 8, 0),
     OAM_ENTRY(4, -15, OAM_DIMS_8x16, OAM_X_FLIP, 0x214, 8, 0),
     OAM_ENTRY(-16, -16, OAM_DIMS_8x16, OAM_NO_FLIP, 0x256, 8, 0),
@@ -77,11 +85,13 @@ static const u16 sSavePlatformChozodiaOam_Idle_Frame2[OAM_DATA_SIZE(20)] = {
     OAM_ENTRY(-24, 0, OAM_DIMS_32x16, OAM_NO_FLIP, 0x208, 8, 0),
     OAM_ENTRY(8, 0, OAM_DIMS_16x16, OAM_X_FLIP, 0x208, 8, 0),
     OAM_ENTRY(-34, -16, OAM_DIMS_16x16, OAM_NO_FLIP, 0x2c6, 8, 0),
-    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0)
+    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0),
+    OAM_ENTRY(-24, 16, OAM_DIMS_32x16, OAM_NO_FLIP, 0x28e, 8, 0),
+    OAM_ENTRY(8, 16, OAM_DIMS_16x16, OAM_X_FLIP, 0x28e, 8, 0)
 };
 
-static const u16 sSavePlatformChozodiaOam_Idle_Frame3[OAM_DATA_SIZE(20)] = {
-    20,
+static const u16 sSavePlatformChozodiaOam_Idle_Frame3[OAM_DATA_SIZE(22)] = {
+    22,
     OAM_ENTRY(-12, -15, OAM_DIMS_8x16, OAM_NO_FLIP, 0x214, 8, 0),
     OAM_ENTRY(4, -15, OAM_DIMS_8x16, OAM_X_FLIP, 0x214, 8, 0),
     OAM_ENTRY(-16, -16, OAM_DIMS_8x16, OAM_NO_FLIP, 0x257, 8, 0),
@@ -101,11 +111,13 @@ static const u16 sSavePlatformChozodiaOam_Idle_Frame3[OAM_DATA_SIZE(20)] = {
     OAM_ENTRY(-24, 0, OAM_DIMS_32x16, OAM_NO_FLIP, 0x208, 8, 0),
     OAM_ENTRY(8, 0, OAM_DIMS_16x16, OAM_X_FLIP, 0x208, 8, 0),
     OAM_ENTRY(-34, -16, OAM_DIMS_16x16, OAM_NO_FLIP, 0x2c6, 8, 0),
-    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0)
+    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0),
+    OAM_ENTRY(-24, 16, OAM_DIMS_32x16, OAM_NO_FLIP, 0x28e, 8, 0),
+    OAM_ENTRY(8, 16, OAM_DIMS_16x16, OAM_X_FLIP, 0x28e, 8, 0)
 };
 
-static const u16 sSavePlatformChozodiaOam_Opening_Frame0[OAM_DATA_SIZE(20)] = {
-    20,
+static const u16 sSavePlatformChozodiaOam_Opening_Frame0[OAM_DATA_SIZE(22)] = {
+    22,
     OAM_ENTRY(-12, -16, OAM_DIMS_8x16, OAM_NO_FLIP, 0x214, 8, 0),
     OAM_ENTRY(4, -16, OAM_DIMS_8x16, OAM_X_FLIP, 0x214, 8, 0),
     OAM_ENTRY(-16, -17, OAM_DIMS_8x16, OAM_NO_FLIP, 0x215, 8, 0),
@@ -125,11 +137,13 @@ static const u16 sSavePlatformChozodiaOam_Opening_Frame0[OAM_DATA_SIZE(20)] = {
     OAM_ENTRY(-24, 0, OAM_DIMS_32x16, OAM_NO_FLIP, 0x248, 8, 0),
     OAM_ENTRY(8, 0, OAM_DIMS_16x16, OAM_X_FLIP, 0x248, 8, 0),
     OAM_ENTRY(-34, -16, OAM_DIMS_16x16, OAM_NO_FLIP, 0x2c6, 8, 0),
-    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0)
+    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0),
+    OAM_ENTRY(-24, 16, OAM_DIMS_32x16, OAM_NO_FLIP, 0x286, 8, 0),
+    OAM_ENTRY(8, 16, OAM_DIMS_16x16, OAM_X_FLIP, 0x286, 8, 0)
 };
 
-static const u16 sSavePlatformChozodiaOam_Opening_Frame1[OAM_DATA_SIZE(20)] = {
-    20,
+static const u16 sSavePlatformChozodiaOam_Opening_Frame1[OAM_DATA_SIZE(22)] = {
+    22,
     OAM_ENTRY(-12, -18, OAM_DIMS_8x16, OAM_NO_FLIP, 0x214, 8, 0),
     OAM_ENTRY(4, -18, OAM_DIMS_8x16, OAM_X_FLIP, 0x214, 8, 0),
     OAM_ENTRY(-16, -18, OAM_DIMS_8x16, OAM_NO_FLIP, 0x215, 8, 0),
@@ -149,11 +163,13 @@ static const u16 sSavePlatformChozodiaOam_Opening_Frame1[OAM_DATA_SIZE(20)] = {
     OAM_ENTRY(-24, 0, OAM_DIMS_32x16, OAM_NO_FLIP, 0x20c, 8, 0),
     OAM_ENTRY(8, 0, OAM_DIMS_16x16, OAM_X_FLIP, 0x20c, 8, 0),
     OAM_ENTRY(-34, -16, OAM_DIMS_16x16, OAM_NO_FLIP, 0x2c6, 8, 0),
-    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0)
+    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0),
+    OAM_ENTRY(-24, 16, OAM_DIMS_32x16, OAM_NO_FLIP, 0x28e, 8, 0),
+    OAM_ENTRY(8, 16, OAM_DIMS_16x16, OAM_X_FLIP, 0x28e, 8, 0)
 };
 
-static const u16 sSavePlatformChozodiaOam_Opening_Frame2[OAM_DATA_SIZE(20)] = {
-    20,
+static const u16 sSavePlatformChozodiaOam_Opening_Frame2[OAM_DATA_SIZE(22)] = {
+    22,
     OAM_ENTRY(-13, -20, OAM_DIMS_8x16, OAM_NO_FLIP, 0x214, 8, 0),
     OAM_ENTRY(5, -20, OAM_DIMS_8x16, OAM_X_FLIP, 0x214, 8, 0),
     OAM_ENTRY(-16, -19, OAM_DIMS_8x16, OAM_NO_FLIP, 0x215, 8, 0),
@@ -173,11 +189,13 @@ static const u16 sSavePlatformChozodiaOam_Opening_Frame2[OAM_DATA_SIZE(20)] = {
     OAM_ENTRY(-24, 0, OAM_DIMS_32x16, OAM_NO_FLIP, 0x24c, 8, 0),
     OAM_ENTRY(8, 0, OAM_DIMS_16x16, OAM_X_FLIP, 0x24c, 8, 0),
     OAM_ENTRY(-34, -16, OAM_DIMS_16x16, OAM_NO_FLIP, 0x2c6, 8, 0),
-    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0)
+    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0),
+    OAM_ENTRY(-24, 16, OAM_DIMS_32x16, OAM_NO_FLIP, 0x286, 8, 0),
+    OAM_ENTRY(8, 16, OAM_DIMS_16x16, OAM_X_FLIP, 0x286, 8, 0)
 };
 
-static const u16 sSavePlatformChozodiaOam_Opening_Frame3[OAM_DATA_SIZE(22)] = {
-    22,
+static const u16 sSavePlatformChozodiaOam_Opening_Frame3[OAM_DATA_SIZE(24)] = {
+    24,
     OAM_ENTRY(-14, -19, OAM_DIMS_8x16, OAM_NO_FLIP, 0x214, 8, 0),
     OAM_ENTRY(6, -19, OAM_DIMS_8x16, OAM_X_FLIP, 0x214, 8, 0),
     OAM_ENTRY(-16, -15, OAM_DIMS_8x16, OAM_NO_FLIP, 0x215, 8, 0),
@@ -199,11 +217,13 @@ static const u16 sSavePlatformChozodiaOam_Opening_Frame3[OAM_DATA_SIZE(22)] = {
     OAM_ENTRY(-34, -16, OAM_DIMS_16x16, OAM_NO_FLIP, 0x2c6, 8, 0),
     OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0),
     OAM_ENTRY(-24, 0, OAM_DIMS_32x16, OAM_NO_FLIP, 0x208, 8, 0),
-    OAM_ENTRY(8, 0, OAM_DIMS_16x16, OAM_X_FLIP, 0x208, 8, 0)
+    OAM_ENTRY(8, 0, OAM_DIMS_16x16, OAM_X_FLIP, 0x208, 8, 0),
+    OAM_ENTRY(-24, 16, OAM_DIMS_32x16, OAM_NO_FLIP, 0x28e, 8, 0),
+    OAM_ENTRY(8, 16, OAM_DIMS_16x16, OAM_X_FLIP, 0x28e, 8, 0)
 };
 
-static const u16 sSavePlatformChozodiaOam_Opening_Frame4[OAM_DATA_SIZE(22)] = {
-    22,
+static const u16 sSavePlatformChozodiaOam_Opening_Frame4[OAM_DATA_SIZE(24)] = {
+    24,
     OAM_ENTRY(-15, -17, OAM_DIMS_8x16, OAM_NO_FLIP, 0x214, 8, 0),
     OAM_ENTRY(7, -17, OAM_DIMS_8x16, OAM_X_FLIP, 0x214, 8, 0),
     OAM_ENTRY(-16, -11, OAM_DIMS_8x16, OAM_NO_FLIP, 0x215, 8, 0),
@@ -225,11 +245,13 @@ static const u16 sSavePlatformChozodiaOam_Opening_Frame4[OAM_DATA_SIZE(22)] = {
     OAM_ENTRY(-24, 0, OAM_DIMS_32x16, OAM_NO_FLIP, 0x248, 8, 0),
     OAM_ENTRY(8, 0, OAM_DIMS_16x16, OAM_X_FLIP, 0x248, 8, 0),
     OAM_ENTRY(-34, -16, OAM_DIMS_16x16, OAM_NO_FLIP, 0x2c6, 8, 0),
-    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0)
+    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0),
+    OAM_ENTRY(-24, 16, OAM_DIMS_32x16, OAM_NO_FLIP, 0x286, 8, 0),
+    OAM_ENTRY(8, 16, OAM_DIMS_16x16, OAM_X_FLIP, 0x286, 8, 0)
 };
 
-static const u16 sSavePlatformChozodiaOam_Opening_Frame5[OAM_DATA_SIZE(22)] = {
-    22,
+static const u16 sSavePlatformChozodiaOam_Opening_Frame5[OAM_DATA_SIZE(24)] = {
+    24,
     OAM_ENTRY(-15, -13, OAM_DIMS_8x16, OAM_NO_FLIP, 0x214, 8, 0),
     OAM_ENTRY(7, -13, OAM_DIMS_8x16, OAM_X_FLIP, 0x214, 8, 0),
     OAM_ENTRY(-16, -9, OAM_DIMS_8x16, OAM_NO_FLIP, 0x215, 8, 0),
@@ -251,11 +273,13 @@ static const u16 sSavePlatformChozodiaOam_Opening_Frame5[OAM_DATA_SIZE(22)] = {
     OAM_ENTRY(-24, 0, OAM_DIMS_32x16, OAM_NO_FLIP, 0x20c, 8, 0),
     OAM_ENTRY(8, 0, OAM_DIMS_16x16, OAM_X_FLIP, 0x20c, 8, 0),
     OAM_ENTRY(-34, -16, OAM_DIMS_16x16, OAM_NO_FLIP, 0x2c6, 8, 0),
-    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0)
+    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0),
+    OAM_ENTRY(-24, 16, OAM_DIMS_32x16, OAM_NO_FLIP, 0x28e, 8, 0),
+    OAM_ENTRY(8, 16, OAM_DIMS_16x16, OAM_X_FLIP, 0x28e, 8, 0)
 };
 
-static const u16 sSavePlatformChozodiaOam_Opened_Frame0[OAM_DATA_SIZE(22)] = {
-    22,
+static const u16 sSavePlatformChozodiaOam_Opened_Frame0[OAM_DATA_SIZE(24)] = {
+    24,
     OAM_ENTRY(-15, -14, OAM_DIMS_8x16, OAM_NO_FLIP, 0x214, 8, 0),
     OAM_ENTRY(7, -14, OAM_DIMS_8x16, OAM_X_FLIP, 0x214, 8, 0),
     OAM_ENTRY(-16, -10, OAM_DIMS_8x16, OAM_NO_FLIP, 0x215, 8, 0),
@@ -277,11 +301,13 @@ static const u16 sSavePlatformChozodiaOam_Opened_Frame0[OAM_DATA_SIZE(22)] = {
     OAM_ENTRY(-24, 0, OAM_DIMS_32x16, OAM_NO_FLIP, 0x24c, 8, 0),
     OAM_ENTRY(8, 0, OAM_DIMS_16x16, OAM_X_FLIP, 0x24c, 8, 0),
     OAM_ENTRY(-34, -16, OAM_DIMS_16x16, OAM_NO_FLIP, 0x2c6, 8, 0),
-    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0)
+    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0),
+    OAM_ENTRY(-24, 16, OAM_DIMS_32x16, OAM_NO_FLIP, 0x286, 8, 0),
+    OAM_ENTRY(8, 16, OAM_DIMS_16x16, OAM_X_FLIP, 0x286, 8, 0)
 };
 
-static const u16 sSavePlatformChozodiaOam_Opened_Frame1[OAM_DATA_SIZE(22)] = {
-    22,
+static const u16 sSavePlatformChozodiaOam_Opened_Frame1[OAM_DATA_SIZE(24)] = {
+    24,
     OAM_ENTRY(-15, -14, OAM_DIMS_8x16, OAM_NO_FLIP, 0x214, 8, 0),
     OAM_ENTRY(7, -14, OAM_DIMS_8x16, OAM_X_FLIP, 0x214, 8, 0),
     OAM_ENTRY(-16, -10, OAM_DIMS_8x16, OAM_NO_FLIP, 0x255, 8, 0),
@@ -303,11 +329,13 @@ static const u16 sSavePlatformChozodiaOam_Opened_Frame1[OAM_DATA_SIZE(22)] = {
     OAM_ENTRY(-24, 0, OAM_DIMS_32x16, OAM_NO_FLIP, 0x24c, 8, 0),
     OAM_ENTRY(8, 0, OAM_DIMS_16x16, OAM_X_FLIP, 0x24c, 8, 0),
     OAM_ENTRY(-34, -16, OAM_DIMS_16x16, OAM_NO_FLIP, 0x2c6, 8, 0),
-    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0)
+    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0),
+    OAM_ENTRY(-24, 16, OAM_DIMS_32x16, OAM_NO_FLIP, 0x286, 8, 0),
+    OAM_ENTRY(8, 16, OAM_DIMS_16x16, OAM_X_FLIP, 0x286, 8, 0)
 };
 
-static const u16 sSavePlatformChozodiaOam_Opened_Frame2[OAM_DATA_SIZE(22)] = {
-    22,
+static const u16 sSavePlatformChozodiaOam_Opened_Frame2[OAM_DATA_SIZE(24)] = {
+    24,
     OAM_ENTRY(-15, -14, OAM_DIMS_8x16, OAM_NO_FLIP, 0x214, 8, 0),
     OAM_ENTRY(7, -14, OAM_DIMS_8x16, OAM_X_FLIP, 0x214, 8, 0),
     OAM_ENTRY(-16, -10, OAM_DIMS_8x16, OAM_NO_FLIP, 0x256, 8, 0),
@@ -329,11 +357,13 @@ static const u16 sSavePlatformChozodiaOam_Opened_Frame2[OAM_DATA_SIZE(22)] = {
     OAM_ENTRY(-24, 0, OAM_DIMS_32x16, OAM_NO_FLIP, 0x24c, 8, 0),
     OAM_ENTRY(8, 0, OAM_DIMS_16x16, OAM_X_FLIP, 0x24c, 8, 0),
     OAM_ENTRY(-34, -16, OAM_DIMS_16x16, OAM_NO_FLIP, 0x2c6, 8, 0),
-    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0)
+    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0),
+    OAM_ENTRY(-24, 16, OAM_DIMS_32x16, OAM_NO_FLIP, 0x286, 8, 0),
+    OAM_ENTRY(8, 16, OAM_DIMS_16x16, OAM_X_FLIP, 0x286, 8, 0)
 };
 
-static const u16 sSavePlatformChozodiaOam_Opened_Frame3[OAM_DATA_SIZE(22)] = {
-    22,
+static const u16 sSavePlatformChozodiaOam_Opened_Frame3[OAM_DATA_SIZE(24)] = {
+    24,
     OAM_ENTRY(-15, -14, OAM_DIMS_8x16, OAM_NO_FLIP, 0x214, 8, 0),
     OAM_ENTRY(7, -14, OAM_DIMS_8x16, OAM_X_FLIP, 0x214, 8, 0),
     OAM_ENTRY(-16, -10, OAM_DIMS_8x16, OAM_NO_FLIP, 0x257, 8, 0),
@@ -355,7 +385,9 @@ static const u16 sSavePlatformChozodiaOam_Opened_Frame3[OAM_DATA_SIZE(22)] = {
     OAM_ENTRY(-24, 0, OAM_DIMS_32x16, OAM_NO_FLIP, 0x24c, 8, 0),
     OAM_ENTRY(8, 0, OAM_DIMS_16x16, OAM_X_FLIP, 0x24c, 8, 0),
     OAM_ENTRY(-34, -16, OAM_DIMS_16x16, OAM_NO_FLIP, 0x2c6, 8, 0),
-    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0)
+    OAM_ENTRY(18, -16, OAM_DIMS_16x16, OAM_X_FLIP, 0x2c6, 8, 0),
+    OAM_ENTRY(-24, 16, OAM_DIMS_32x16, OAM_NO_FLIP, 0x286, 8, 0),
+    OAM_ENTRY(8, 16, OAM_DIMS_16x16, OAM_X_FLIP, 0x286, 8, 0)
 };
 
 static const u16 sSavePlatformChozodiaPartOam_TopIdle_Frame0[OAM_DATA_SIZE(25)] = {

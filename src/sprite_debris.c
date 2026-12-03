@@ -298,7 +298,7 @@ void SpriteDebrisDraw(struct SpriteDebris* pDebris)
     u32 currSlot;
 
     if (gBg1YPosition + BLOCK_SIZE * 3 > (pDebris->yPosition + BLOCK_SIZE * 4) ||
-        gBg1YPosition + BLOCK_SIZE * 15 < (pDebris->yPosition + BLOCK_SIZE * 4))
+        gBg1YPosition + BLOCK_SIZE * (VIEWPORT_SIZE_Y_BLOCKS + 5) < (pDebris->yPosition + BLOCK_SIZE * 4))
     {
         pDebris->exists = FALSE;
         return;

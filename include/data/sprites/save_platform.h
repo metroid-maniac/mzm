@@ -4,7 +4,11 @@
 #include "types.h"
 #include "oam.h"
 
+#ifdef NDS
+extern const u32 sSavePlatformGfx[];
+#else
 extern const u32 sSavePlatformGfx[603];
+#endif
 extern const u16 sSavePlatformPal[64];
 
 extern const struct FrameData sSavePlatformOam_Idle[7];

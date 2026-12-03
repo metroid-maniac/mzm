@@ -4,7 +4,11 @@
 #include "types.h"
 #include "oam.h"
 
+#ifdef NDS
+extern const u32 sSavePlatformChozodiaGfx[];
+#else
 extern const u32 sSavePlatformChozodiaGfx[552];
+#endif
 extern const u16 sSavePlatformChozodiaPal[64];
 
 extern const struct FrameData sSavePlatformChozodiaOam_Idle[7];

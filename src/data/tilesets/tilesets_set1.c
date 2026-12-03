@@ -21,7 +21,11 @@ const u8 sChozodia_5_Bg3[988] = {
 const u8 sWater_Bg0[548] = {
     #include "extracted/data/rooms/water_bg0.rle.inc"
 };
+#ifdef NDS
+const u8 sSaveRoom_Bg3[] = {
+#else
 const u8 sSaveRoom_Bg3[1132] = {
+#endif
     #include "extracted/data/rooms/save_room_bg3.rle.inc"
 };
 

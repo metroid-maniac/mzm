@@ -28,7 +28,11 @@ extern const u32 sEraseSramMenuQuestionItalianGfx[221];
 extern const u32 sEraseSramMenuQuestionSpanishGfx[208];
 
 extern const u32 sEraseSramMenuBoxTileTable[137];
+#ifdef NDS
+extern const u32 sEraseSramMenuBackgroundTileTable[];
+#else
 extern const u32 sEraseSramMenuBackgroundTileTable[368];
+#endif
 
 extern const EraseSramOamId sEraseSramQuestionWindowNoSelectedOamId;
 extern const EraseSramOamId sEraseSramQuestionWindowYesSelectedOamId;

@@ -27,7 +27,7 @@ static void AreaBannerInit(void)
 
     gCurrentSprite.drawDistanceTop = SUB_PIXEL_TO_PIXEL(BLOCK_SIZE);
     gCurrentSprite.drawDistanceBottom = SUB_PIXEL_TO_PIXEL(BLOCK_SIZE);
-    gCurrentSprite.drawDistanceHorizontal = SUB_PIXEL_TO_PIXEL(SCREEN_SIZE_X_SUB_PIXEL / 2 + HALF_BLOCK_SIZE);
+    gCurrentSprite.drawDistanceHorizontal = SUB_PIXEL_TO_PIXEL(VIEWPORT_SIZE_X_SUB_PIXEL / 2 + HALF_BLOCK_SIZE);
 
     gCurrentSprite.hitboxTop = -PIXEL_SIZE;
     gCurrentSprite.hitboxBottom = PIXEL_SIZE;
@@ -44,8 +44,8 @@ static void AreaBannerInit(void)
         // Area name, spawn at bottom
         gCurrentSprite.pOam = sAreaBannerOam_SpawnBottom;
         gCurrentSprite.AREA_BANNER_SPAWN_AT_BOTTOM = TRUE;
-        gCurrentSprite.yPosition = SCREEN_SIZE_Y - SUB_PIXEL_TO_PIXEL(PIXEL_SIZE * 8);
-        gCurrentSprite.xPosition = SCREEN_X_MIDDLE;
+        gCurrentSprite.yPosition = VIEWPORT_SIZE_Y - SUB_PIXEL_TO_PIXEL(PIXEL_SIZE * 8);
+        gCurrentSprite.xPosition = VIEWPORT_X_MIDDLE;
     }
     else if ((gCurrentSprite.roomSlot == LT_SAVE_ROOM || gCurrentSprite.roomSlot == LT_MAP_ROOM) && gAlarmTimer != 0)
     {
@@ -57,8 +57,8 @@ static void AreaBannerInit(void)
         // Spawn in middle
         gCurrentSprite.pOam = sAreaBannerOam_SpawnMiddle;
         gCurrentSprite.AREA_BANNER_SPAWN_AT_BOTTOM = FALSE;
-        gCurrentSprite.yPosition = SCREEN_SIZE_Y / 3 + SUB_PIXEL_TO_PIXEL(PIXEL_SIZE);
-        gCurrentSprite.xPosition = SCREEN_X_MIDDLE;
+        gCurrentSprite.yPosition = SCREEN_SIZE_Y / 3 + SUB_PIXEL_TO_PIXEL(PIXEL_SIZE) + VIEWPORT_OFFSET_Y;
+        gCurrentSprite.xPosition = VIEWPORT_X_MIDDLE;
     }
 }
 

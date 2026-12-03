@@ -28,7 +28,12 @@ boolu32 ProcessPauseButtonPress(void)
         if (doingSomething == TRUE)
         {
             UpdateMusicWhenPausing();
+#ifdef NDS
+            if (gDemoState)
+                ColorFadingStart(COLOR_FADING_CANCEL);
+#else
             ColorFadingStart(COLOR_FADING_CANCEL);
+#endif
             gSubGameModeStage = 0;
         }
     }
@@ -46,14 +51,17 @@ boolu32 ProcessPauseButtonPress(void)
                     fade = COLOR_FADING_DEMO_ENDING_AUTO;
                 else
                     fade = COLOR_FADING_DEMO_ENDING_WITH_INPUT;
+                ColorFadingStart(fade);
             }
             else
             {
                 UpdateMusicWhenPausing();
+#ifndef NDS
                 fade = COLOR_FADING_CANCEL;
+                ColorFadingStart(fade);
+#endif
             }
 
-            ColorFadingStart(fade);
             gSubGameModeStage = 0;
         }
     }

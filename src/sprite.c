@@ -1117,6 +1117,39 @@ void SpriteUpdateAnimation(struct SpriteData* pSprite)
     }
 }
 
+#ifdef NDS
+static boolu32 SpriteIsInViewport(const struct SpriteData* pSprite)
+{
+    u16 bgYRange;
+    u16 bgXRange;
+    u16 spriteYRange;
+    u16 spriteXRange;
+    u16 spriteTop;
+    u16 spriteBottom;
+    u16 spriteLeft;
+    u16 spriteRight;
+    u32 drawOffset;
+
+    if (pSprite->properties & SP_ABSOLUTE_POSITION)
+        return (pSprite->status & SPRITE_STATUS_ONSCREEN) != 0;
+
+    bgYRange = gBg1YPosition + BLOCK_TO_SUB_PIXEL(CEIL(VIEWPORT_SIZE_X_BLOCKS / 2));
+    spriteYRange = pSprite->yPosition + BLOCK_TO_SUB_PIXEL(CEIL(VIEWPORT_SIZE_X_BLOCKS / 2));
+    spriteBottom = bgYRange - PIXEL_TO_SUB_PIXEL(pSprite->drawDistanceBottom);
+    drawOffset = PIXEL_TO_SUB_PIXEL(pSprite->drawDistanceTop) + VIEWPORT_SIZE_Y_SUB_PIXEL;
+    spriteTop = bgYRange + drawOffset;
+
+    bgXRange = gBg1XPosition + BLOCK_TO_SUB_PIXEL(CEIL(VIEWPORT_SIZE_X_BLOCKS / 2));
+    spriteXRange = pSprite->xPosition + BLOCK_TO_SUB_PIXEL(CEIL(VIEWPORT_SIZE_X_BLOCKS / 2));
+    spriteLeft = bgXRange - PIXEL_TO_SUB_PIXEL(pSprite->drawDistanceHorizontal);
+    drawOffset = PIXEL_TO_SUB_PIXEL(pSprite->drawDistanceHorizontal) + VIEWPORT_SIZE_X_SUB_PIXEL;
+    spriteRight = bgXRange + drawOffset;
+
+    return (spriteLeft < spriteXRange && spriteXRange < spriteRight &&
+        spriteBottom < spriteYRange && spriteYRange < spriteTop);
+}
+#endif
+
 /**
  * @brief d36c | c4 | Draws all high-priority sprites based on the draw order
  * 
@@ -1135,8 +1168,13 @@ void SpriteDrawAll_HighPriority(void)
     else
         notPlaying = TRUE;
 
+#ifdef NDS
+    checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
+    drawStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_HIGH_PRIORITY;
+#else
     checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
     drawStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN | SPRITE_STATUS_HIGH_PRIORITY;
+#endif
 
     for (i = 0; i < MAX_AMOUNT_OF_SPRITES; i++)
     {
@@ -1146,6 +1184,14 @@ void SpriteDrawAll_HighPriority(void)
             gSpriteDrawOrder[i] = 0;
             continue;
         }
+
+#ifdef NDS
+        if (!SpriteIsInViewport(&gSpriteData[i]))
+        {
+            gSpriteDrawOrder[i] = 0;
+            continue;
+        }
+#endif
 
         // Check is lower draw order
         if (gSpriteData[i].drawOrder >= 9)
@@ -1191,8 +1237,13 @@ void SpriteDrawAll_MediumPriority(void)
     u32 drawStatus;
     u32 checkStatus;
 
+#ifdef NDS
+    checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
+    drawStatus = SPRITE_STATUS_EXISTS;
+#else
     checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
     drawStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN;
+#endif
     
     SpriteDebrisDrawAll();
 
@@ -1204,6 +1255,14 @@ void SpriteDrawAll_MediumPriority(void)
             gSpriteDrawOrder[i] = 0;
             continue;
         }
+
+#ifdef NDS
+        if (!SpriteIsInViewport(&gSpriteData[i]))
+        {
+            gSpriteDrawOrder[i] = 0;
+            continue;
+        }
+#endif
 
         // Check is lower draw order
         if (gSpriteData[i].drawOrder < 9)
@@ -1235,8 +1294,13 @@ void SpriteDrawAll_LowPriority(void)
     u32 drawStatus;
     u32 checkStatus;
 
+#ifdef NDS
+    checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
+    drawStatus = SPRITE_STATUS_EXISTS;
+#else
     checkStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN | SPRITE_STATUS_NOT_DRAWN | SPRITE_STATUS_HIGH_PRIORITY;
     drawStatus = SPRITE_STATUS_EXISTS | SPRITE_STATUS_ONSCREEN;
+#endif
 
     for (i = 0; i < MAX_AMOUNT_OF_SPRITES; i++)
     {
@@ -1246,6 +1310,14 @@ void SpriteDrawAll_LowPriority(void)
             gSpriteDrawOrder[i] = 0;
             continue;
         }
+
+#ifdef NDS
+        if (!SpriteIsInViewport(&gSpriteData[i]))
+        {
+            gSpriteDrawOrder[i] = 0;
+            continue;
+        }
+#endif
 
         // Check is upper draw order
         if (gSpriteData[i].drawOrder >= 9)
@@ -1654,8 +1726,15 @@ void SpriteCheckOnScreen(struct SpriteData* pSprite)
     if (pSprite->properties & SP_ABSOLUTE_POSITION)
         return;
 
+#ifdef NDS
+    // Keep SPRITE_STATUS_ONSCREEN and SP_KILL_OFF_SCREEN locked to the centered GBA 240x160 frame
+    // so AI awareness, SFX triggers, and collision remain GBA-identical.
+    bgBaseY = gBg1YPosition + VIEWPORT_OFFSET_Y_SUB_PIXEL;
+    bgBaseX = gBg1XPosition + VIEWPORT_OFFSET_X_SUB_PIXEL;
+#else
     bgBaseY = gBg1YPosition;
     bgBaseX = gBg1XPosition;
+#endif
 
     spriteY = pSprite->yPosition;
     spriteX = pSprite->xPosition;

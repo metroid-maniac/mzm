@@ -159,7 +159,7 @@ void HazeSetupCode(HazeValue hazeValue)
             gHazeInfo.enabled = TRUE;
             
             gHazeInfo.size = 2;
-            gHazeInfo.unk_4 = 0x140;
+            gHazeInfo.unk_4 = VIEWPORT_SIZE_Y * 2;
             gHazeInfo.pAffected = PALRAM_BASE;
             break;
 
@@ -174,7 +174,7 @@ void HazeSetupCode(HazeValue hazeValue)
             gHazeInfo.enabled = TRUE;
             
             gHazeInfo.size = 2;
-            gHazeInfo.unk_4 = 0x140;
+            gHazeInfo.unk_4 = VIEWPORT_SIZE_Y * 2;
             gHazeInfo.pAffected = REG_BG3HOFS;
             break;
 
@@ -189,7 +189,7 @@ void HazeSetupCode(HazeValue hazeValue)
             gHazeInfo.enabled = TRUE;
             
             gHazeInfo.size = 2;
-            gHazeInfo.unk_4 = 0x140;
+            gHazeInfo.unk_4 = VIEWPORT_SIZE_Y * 2;
             gHazeInfo.pAffected = REG_BG3HOFS;
             break;
  
@@ -204,7 +204,7 @@ void HazeSetupCode(HazeValue hazeValue)
             gHazeInfo.enabled = TRUE;
             
             gHazeInfo.size = 2;
-            gHazeInfo.unk_4 = 0x140;
+            gHazeInfo.unk_4 = VIEWPORT_SIZE_Y * 2;
             gHazeInfo.pAffected = REG_BG3HOFS;
             break;
 
@@ -219,7 +219,7 @@ void HazeSetupCode(HazeValue hazeValue)
             gHazeInfo.enabled = TRUE;
             
             gHazeInfo.size = 8;
-            gHazeInfo.unk_4 = 0x500;
+            gHazeInfo.unk_4 = VIEWPORT_SIZE_Y * 8;
             gHazeInfo.pAffected = REG_BG2HOFS;
             break;
 
@@ -234,7 +234,7 @@ void HazeSetupCode(HazeValue hazeValue)
             gHazeInfo.enabled = TRUE;
             
             gHazeInfo.size = 12;
-            gHazeInfo.unk_4 = 0x780;
+            gHazeInfo.unk_4 = VIEWPORT_SIZE_Y * 12;
             gHazeInfo.pAffected = REG_BG1HOFS;
             break;
 
@@ -247,7 +247,7 @@ void HazeSetupCode(HazeValue hazeValue)
 
             WRITE_16(REG_BLDY, 12);
 
-            gWrittenToWin1V = SCREEN_SIZE_Y;
+            gWrittenToWin1V = VIEWPORT_SIZE_Y;
             gWrittenToWin1H = 0;
 
             PowerBombYellowTint(0);
@@ -271,7 +271,7 @@ void HazeSetupCode(HazeValue hazeValue)
             gHazeInfo.enabled = TRUE;
             
             gHazeInfo.size = 2;
-            gHazeInfo.unk_4 = 0x140;
+            gHazeInfo.unk_4 = VIEWPORT_SIZE_Y * 2;
             gHazeInfo.pAffected = REG_WIN1H;
 
             if (gHazeInfo.enabled)
@@ -341,15 +341,15 @@ void HazeCalculateGradient(void)
     u8 newB;
 
     dst = gPreviousHazeValues;
-    for (i = 0; i < 16 * 10; i++)
+    for (i = 0; i < VIEWPORT_SIZE_Y; i++)
     {
         j = 0;
-        if (i < 5)
+        if (i < (5 + VIEWPORT_OFFSET_Y))
         {
             src = (u16*)(PALRAM_BASE + 16 * 28);
             j = src[0];
         }
-        else if (i > 0x9A)
+        else if (i > (0x9A + VIEWPORT_OFFSET_Y))
         {
             src = (u16*)(PALRAM_BASE + 16 * 28);
             j = src[15];
@@ -358,7 +358,7 @@ void HazeCalculateGradient(void)
         dst[i] = j;
     }
 
-    dst += 5;
+    dst += (5 + VIEWPORT_OFFSET_Y);
 
     for (i = 0; i < 15; i++)
     {
@@ -520,14 +520,14 @@ void Haze_Bg3(void)
 
     position = SUB_PIXEL_TO_PIXEL(gEffectYPosition) - SUB_PIXEL_TO_PIXEL(gBg1YPosition) - 1;
 
-    CLAMP(position, 0, SCREEN_SIZE_Y);
+    CLAMP(position, 0, VIEWPORT_SIZE_Y);
 
     for (i = 0; i < position; i++)
     {
         dst[i] = gBackgroundPositions.bg[3].x;
     }
 
-    while (i < SCREEN_SIZE_Y)
+    while (i < VIEWPORT_SIZE_Y)
     {
         ptr = &gUnk_3005728;
         do{
@@ -589,7 +589,7 @@ void Haze_Bg3StrongWeak(void)
 
     position = SUB_PIXEL_TO_PIXEL(gEffectYPosition) - SUB_PIXEL_TO_PIXEL(gBg1YPosition) - 1;
 
-    CLAMP(position, 0, SCREEN_SIZE_Y);
+    CLAMP(position, 0, VIEWPORT_SIZE_Y);
 
     for (i = 0; i < position; i++)
     {
@@ -598,7 +598,7 @@ void Haze_Bg3StrongWeak(void)
         dst[i] = src2[offset] + gBackgroundPositions.bg[3].x;
     }
 
-    while (i < SCREEN_SIZE_Y)
+    while (i < VIEWPORT_SIZE_Y)
     {
         ptr2 = &gUnk_3005728;
         offset = (gBackgroundPositions.bg[3].y + i + *ptr2) & mask1;
@@ -637,7 +637,7 @@ void Haze_Bg3NoneWeak(void)
     gUnk_3005728 += gHazeLoops[0].unk_3;
     ptr = &gUnk_3005728;
 
-    for (; i < SCREEN_SIZE_Y; i++)
+    for (; i < VIEWPORT_SIZE_Y; i++)
     {
         gPreviousHazeValues[i] = src[(gBackgroundPositions.bg[3].y + i + *ptr) & mask] + gBackgroundPositions.bg[3].x;
     }
@@ -672,7 +672,7 @@ void Haze_Bg3Bg2StrongWeakMedium(void)
     gUnk_3005728 += gHazeLoops[0].unk_3;
     dst = gPreviousHazeValues;
 
-    for (; i < SCREEN_SIZE_Y; i++)
+    for (; i < VIEWPORT_SIZE_Y; i++)
     {
         *dst++ = src[(gBackgroundPositions.bg[2].y + i + gUnk_3005728) & mask] + gBackgroundPositions.bg[2].x;
         *dst++ = gBackgroundPositions.bg[2].y;
@@ -731,7 +731,7 @@ void Haze_Bg3Bg2Bg1(void)
     gUnk_3005728 -= gHazeLoops[0].unk_3;
     dst = gPreviousHazeValues;
 
-    for (i = 0; i < SCREEN_SIZE_Y; i++)
+    for (i = 0; i < VIEWPORT_SIZE_Y; i++)
     {
         ptr = &gUnk_3005728;
 
@@ -775,11 +775,11 @@ u32 Haze_PowerBombExpanding(void)
     yPosition = SUB_PIXEL_TO_PIXEL_(gCurrentPowerBomb.yPosition - gBg1YPosition);
 
     dst = gPreviousHazeValues;
-    for (i = 0; i <= 53 * 3; i++, dst++)
+    for (i = 0; i < VIEWPORT_SIZE_Y; i++, dst++)
         *dst = 0;
 
     screenY = yPosition + size + 1;
-    CLAMP(screenY, 0, 53 * 3);
+    CLAMP(screenY, 0, VIEWPORT_SIZE_Y - 1);
 
     do {
     subSlice = 0;
@@ -790,9 +790,9 @@ u32 Haze_PowerBombExpanding(void)
         subSlice = -i;
         i = 0;
     }
-    else if (i > 53 * 3)
+    else if (i > VIEWPORT_SIZE_Y - 1)
     {
-        i = 53 * 3;
+        i = VIEWPORT_SIZE_Y - 1;
     }
 
     dst = &gPreviousHazeValues[i];
@@ -801,8 +801,8 @@ u32 Haze_PowerBombExpanding(void)
         yPosition = (s16)(xPosition + src[subSlice * 2 + 1] * 2);
         right = (s16)(xPosition + src[subSlice * 2 + 0] * 2);
 
-        CLAMP2(yPosition, 0, SCREEN_SIZE_X);
-        CLAMP(right, 0, SCREEN_SIZE_X);
+        CLAMP2(yPosition, 0, VIEWPORT_SIZE_X - 1);
+        CLAMP(right, 0, VIEWPORT_SIZE_X - 1);
 
         *dst = C_16_2_8_(yPosition, right);
     }
@@ -849,11 +849,11 @@ u32 Haze_PowerBombRetracting(void)
     yPosition = SUB_PIXEL_TO_PIXEL_(gCurrentPowerBomb.yPosition - gBg1YPosition);
 
     dst = gPreviousHazeValues;
-    for (i = 0; i <= 53 * 3; i++, dst++)
+    for (i = 0; i < VIEWPORT_SIZE_Y; i++, dst++)
         *dst = 0;
 
     screenY = yPosition + size + 1;
-    CLAMP(screenY, 0, 53 * 3);
+    CLAMP(screenY, 0, VIEWPORT_SIZE_Y - 1);
 
     do {
     subSlice = 0;
@@ -865,9 +865,9 @@ u32 Haze_PowerBombRetracting(void)
         subSlice = -i;
         i = 0;
     }
-    else if (i > 53 * 3)
+    else if (i > VIEWPORT_SIZE_Y - 1)
     {
-        i = 53 * 3;
+        i = VIEWPORT_SIZE_Y - 1;
     }
     dst = &gPreviousHazeValues[i];
     for (; i < screenY; i++, subSlice++, dst++)
@@ -875,8 +875,8 @@ u32 Haze_PowerBombRetracting(void)
         yPosition = (s16)(xPosition + src[subSlice * 2 + 1] * 2);
         right = (s16)(xPosition + src[subSlice * 2 + 0] * 2);
 
-        CLAMP2(yPosition, 0, SCREEN_SIZE_X);
-        CLAMP(right, 0, SCREEN_SIZE_X);
+        CLAMP2(yPosition, 0, VIEWPORT_SIZE_X - 1);
+        CLAMP(right, 0, VIEWPORT_SIZE_X - 1);
 
         *dst = C_16_2_8_(yPosition, right);
     }

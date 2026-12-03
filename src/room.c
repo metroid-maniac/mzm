@@ -675,9 +675,15 @@ void RoomSetInitialTilemap(u8 bgNumber)
 
     if (properties & BG_PROP_RLE_COMPRESSED)
     {
+#ifdef NDS
+        xSize = 0x16;
+
+        offset = xPosition - 2;
+#else
         xSize = 0x15;
 
         offset = xPosition - 3;
+#endif
         if (offset < 0)
             offset = 0;
 
@@ -688,7 +694,11 @@ void RoomSetInitialTilemap(u8 bgNumber)
 
         ySize = 0x10;
 
+#ifdef NDS
+        offset = yPosition - 2;
+#else
         offset = yPosition - 3;
+#endif
         if (offset < 0)
             offset = 0;
 
@@ -1022,14 +1032,22 @@ void RoomUpdate(void)
         // Horizontal
         if (gScrollCounter & 1 || gCamera.xVelocity < -(HALF_BLOCK_SIZE - PIXEL_SIZE) || gCamera.xVelocity > (HALF_BLOCK_SIZE - PIXEL_SIZE))
         {
+#ifdef NDS
+            RoomUpdateHorizontalTilemap(QUARTER_BLOCK_SIZE + 1);
+#else
             RoomUpdateHorizontalTilemap(QUARTER_BLOCK_SIZE);
+#endif
             RoomUpdateHorizontalTilemap(-(PIXEL_SIZE / 2));
         }
 
         // Vertical
         if (!(gScrollCounter & 1) || gCamera.yVelocity < -(HALF_BLOCK_SIZE - PIXEL_SIZE) || gCamera.yVelocity > (HALF_BLOCK_SIZE - PIXEL_SIZE))
         {
+#ifdef NDS
+            RoomUpdateVerticalTilemap(EIGHTH_BLOCK_SIZE + 5 * ONE_SUB_PIXEL);
+#else
             RoomUpdateVerticalTilemap(EIGHTH_BLOCK_SIZE + 3 * ONE_SUB_PIXEL);
+#endif
             RoomUpdateVerticalTilemap(-(PIXEL_SIZE / 2));
         }
     }
@@ -1173,7 +1191,7 @@ void RoomUpdateVerticalTilemap(s32 offset)
         if (properties < 0)
             continue;
 
-        if (properties > gBgPointersAndDimensions.backgrounds[i].height)
+        if (properties >= gBgPointersAndDimensions.backgrounds[i].height)
             continue;
             
         yPosition = properties;
@@ -1184,9 +1202,15 @@ void RoomUpdateVerticalTilemap(s32 offset)
 
         xPosition = properties;
 
+#ifdef NDS
+        size = 0x14;
+        if (size > gBgPointersAndDimensions.backgrounds[i].width - xPosition)
+            size = gBgPointersAndDimensions.backgrounds[i].width - xPosition;
+#else
         size = 0x13;
         if (gBgPointersAndDimensions.backgrounds[i].width < size)
             size = gBgPointersAndDimensions.backgrounds[i].width;
+#endif
 
         tilemapOffset = yPosition * gBgPointersAndDimensions.backgrounds[i].width + xPosition;
         
@@ -1254,7 +1278,7 @@ void RoomUpdateHorizontalTilemap(s32 offset)
         if (properties < 0)
             continue;
 
-        if (properties > gBgPointersAndDimensions.backgrounds[i].width)
+        if (properties >= gBgPointersAndDimensions.backgrounds[i].width)
             continue;
             
         xPosition = properties;
@@ -1265,9 +1289,15 @@ void RoomUpdateHorizontalTilemap(s32 offset)
 
         yPosition = properties;
 
+#ifdef NDS
+        size = 0x10;
+        if (size > gBgPointersAndDimensions.backgrounds[i].height - yPosition)
+            size = gBgPointersAndDimensions.backgrounds[i].height - yPosition;
+#else
         size = 0xE;
         if (gBgPointersAndDimensions.backgrounds[i].height < size)
             size = gBgPointersAndDimensions.backgrounds[i].height;
+#endif
 
         tilemapOffset = gBgPointersAndDimensions.backgrounds[i].width * yPosition + xPosition;
         

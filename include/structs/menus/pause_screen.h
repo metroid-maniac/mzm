@@ -11,8 +11,15 @@
 #include "structs/menu.h"
 #include "structs/connection.h"
 
+#ifdef NDS
+extern struct PauseScreenData gNdsPauseScreenData;
+extern struct PauseScreenEwramData gNdsPauseScreenEwram;
+#define PAUSE_SCREEN_DATA gNdsPauseScreenData
+#define PAUSE_SCREEN_EWRAM gNdsPauseScreenEwram
+#else
 #define PAUSE_SCREEN_DATA sNonGameplayRamPointer->pauseScreen
 #define PAUSE_SCREEN_EWRAM sEwramPointer->pauseScreen
+#endif
 
 struct ChozoStatueTarget {
     u8 statueArea;

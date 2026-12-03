@@ -16,9 +16,15 @@ extern const u16 sTitleScreenUnselectedMenuPal[1 * 16];
 
 extern const u32 sTitleScreenTitleGfx[1095];
 extern const u32 sTitleScreenSparklesGfx[256];
+#ifdef NDS
+extern const u32 sTitleScreenSpaceBackgroundGfx[];
+extern const u32 sTitleScreenSpaceBackgroundDecorationGfx[];
+extern const u32 sTitleScreenSpaceAndGroundBackgroundGfx[];
+#else
 extern const u32 sTitleScreenSpaceBackgroundGfx[3203];
 extern const u32 sTitleScreenSpaceBackgroundDecorationGfx[797];
 extern const u32 sTitleScreenSpaceAndGroundBackgroundGfx[1920];
+#endif
 
 #ifdef REGION_EU
 extern const u32 sTitleScreenEnglishMenuGfx_Top[85];
@@ -34,7 +40,11 @@ extern const u32 sTitleScreenSpanishMenuGfx_Bottom[45];
 #endif // REGION_EU
 
 extern const u32 sTitleScreenTitleTileTable[];
+#ifdef NDS
+extern const u32 sTitleScreenSpaceBackgroundTileTable[];
+#else
 extern const u32 sTitleScreenSpaceBackgroundTileTable[702];
+#endif
 
 extern const u8 sTitleScreenRomInfoPosition[4];
 extern const u8 sTitleScreenRomInfoTime[12];

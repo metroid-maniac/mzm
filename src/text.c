@@ -146,6 +146,10 @@ void TextDrawCharacter(u16 charId, u32* dst, u16 indent, u8 color)
     u32 value;
     s32 i;
 
+#ifdef NDS
+    dst = (u32*)nds_translate_vram_ptr(dst);
+#endif
+
     BitFill(3, 0, gCurrentCharacterGfx, sizeof(gCurrentCharacterGfx), 16);
     width = TextGetCharacterWidth(charId);
 
@@ -417,6 +421,10 @@ void TextDrawMessageCharacter(u16 charId, u32* dst, u16 indent, u8 color)
     u8 width;
     u32 value;
     s32 i;
+
+#ifdef NDS
+    dst = (u32*)nds_translate_vram_ptr(dst);
+#endif
 
     BitFill(3, 0, gCurrentCharacterGfx, sizeof(gCurrentCharacterGfx), 16);
     width = TextGetCharacterWidth(charId);

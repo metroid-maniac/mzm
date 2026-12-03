@@ -2137,11 +2137,11 @@ void SamusChangeToHurtPose(struct SamusData* pData, struct SamusData* pCopy, str
         pData->pose = SPOSE_DYING;
 
         // Set velocity to go to the center of the screen
-        xVelocity = gBg1XPosition + SCREEN_SIZE_X * 2 - pData->xPosition;
+        xVelocity = gBg1XPosition + VIEWPORT_SIZE_X * 2 - pData->xPosition;
         xVelocity = DIV_SHIFT(xVelocity, 2);
         pData->xVelocity = xVelocity;
 
-        yVelocity = gBg1YPosition + SCREEN_SIZE_Y * 2 + SCREEN_Y_MIDDLE - pData->yPosition;
+        yVelocity = gBg1YPosition + VIEWPORT_SIZE_Y * 2 + VIEWPORT_Y_MIDDLE - pData->yPosition;
         yVelocity = DIV_SHIFT(yVelocity, 16);
         pData->yVelocity = yVelocity;
 
@@ -6357,8 +6357,8 @@ SamusPose SamusDying(struct SamusData* pData)
     if (pData->xVelocity != 0 || pData->yVelocity != 0)
     {
         // Center of the screen
-        dstX = gBg1XPosition + PIXEL_TO_SUB_PIXEL(SCREEN_X_MIDDLE);
-        dstY = gBg1YPosition + PIXEL_TO_SUB_PIXEL(SCREEN_Y_MIDDLE + QUARTER_BLOCK_SIZE + PIXEL_SIZE);
+        dstX = gBg1XPosition + PIXEL_TO_SUB_PIXEL(VIEWPORT_X_MIDDLE);
+        dstY = gBg1YPosition + PIXEL_TO_SUB_PIXEL(VIEWPORT_Y_MIDDLE + QUARTER_BLOCK_SIZE + PIXEL_SIZE);
 
         // Update X velocity
         if (pData->xVelocity > 0)

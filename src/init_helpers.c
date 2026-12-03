@@ -53,7 +53,11 @@ void ResetFreeOam(void)
     for (i = gNextOamSlot; i < OAM_BUFFER_DATA_SIZE; oam++, i++)
     {
         // Part 1
+#ifdef NDS
+        *oam++ = UCHAR_MAX | (2 << 8); // OAM_AFFINE_MODE_DISABLE so parked sprites never appear at 256px width
+#else
         *oam++ = UCHAR_MAX;
+#endif
 
         // Part 2
         *oam++ = UCHAR_MAX;

@@ -8,7 +8,11 @@ const u16 sLanguageSelectBgPal[16 * 16] = {
 const u32 sLanguageSelectGfx[145] = {
     #include "extracted/data/menus/language_select/background.gfx.lz.inc"
 };
+#ifdef NDS
+const u32 sLanguageSelectTileTable[] = {
+#else
 const u32 sLanguageSelectTileTable[95] = {
+#endif
     #include "extracted/data/menus/language_select/background.tt.inc"
 };
 

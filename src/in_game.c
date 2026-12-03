@@ -88,7 +88,16 @@ u32 InGameHandler(void)
 #endif // DEBUG
             {
                 if ((gChangedInput & gButtonAssignments.pause || gPauseScreenFlag != PAUSE_SCREEN_NONE) && ProcessPauseButtonPress())
+                {
+#ifdef NDS
+                    if (!gDemoState)
+                    {
+                        nds_sub_map_enter_pause();
+                        return FALSE;
+                    }
+#endif
                     gSubGameMode1++;
+                }
     
                 if (gSubGameMode1 == SUB_GAME_MODE_PLAYING)
                 {
@@ -482,12 +491,12 @@ void InitAndLoadGenerics(void)
     SamusInit();
 
     do {
-    } while ((u16)(READ_16(REG_VCOUNT) - 21) < 140); // READ_16(REG_VCOUNT) <= SCREEN_SIZE_Y
+    } while ((u16)(READ_16(REG_VCOUNT) - 21) < (VIEWPORT_SIZE_Y - 20)); // READ_16(REG_VCOUNT) <= VIEWPORT_SIZE_Y
 
     RoomLoad();
 
     do {
-    } while ((u16)(READ_16(REG_VCOUNT) - 21) < 140); // READ_16(REG_VCOUNT) <= SCREEN_SIZE_Y
+    } while ((u16)(READ_16(REG_VCOUNT) - 21) < (VIEWPORT_SIZE_Y - 20)); // READ_16(REG_VCOUNT) <= VIEWPORT_SIZE_Y
 
     if (gPauseScreenFlag == PAUSE_SCREEN_NONE && gSubGameMode3 != 0)
     {
@@ -501,7 +510,7 @@ void InitAndLoadGenerics(void)
     TransferSamusAndBgGraphics();
 
     do {
-    } while ((u16)(READ_16(REG_VCOUNT) - 21) < 140); // READ_16(REG_VCOUNT) <= SCREEN_SIZE_Y
+    } while ((u16)(READ_16(REG_VCOUNT) - 21) < (VIEWPORT_SIZE_Y - 20)); // READ_16(REG_VCOUNT) <= VIEWPORT_SIZE_Y
 
     HudGenericResetHudData();
     SpriteLoadAllData();
@@ -521,12 +530,15 @@ void InitAndLoadGenerics(void)
         SpriteUpdate();
         gSubGameMode3 = 1;
         gPreventMovementTimer = 0;
+#ifdef NDS
+        nds_sub_map_invalidate();
+#endif
     }
 
     gWrittenToBldy_NonGameplay = BLDY_MAX_VALUE - 1;
 
     do {
-    } while ((u16)(READ_16(REG_VCOUNT) - 21) < 140); // READ_16(REG_VCOUNT) <= SCREEN_SIZE_Y
+    } while ((u16)(READ_16(REG_VCOUNT) - 21) < (VIEWPORT_SIZE_Y - 20)); // READ_16(REG_VCOUNT) <= VIEWPORT_SIZE_Y
 
 
 #ifdef REGION_EU_BETA

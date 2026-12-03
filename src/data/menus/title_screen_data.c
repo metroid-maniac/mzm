@@ -155,13 +155,25 @@ const u32 sTitleScreenTitleGfx[1095] = {
 const u32 sTitleScreenSparklesGfx[256] = {
     #include "extracted/data/menus/title_screen/sparkles.gfx.lz.inc"
 };
+#ifdef NDS
+const u32 sTitleScreenSpaceBackgroundGfx[] = {
+#else
 const u32 sTitleScreenSpaceBackgroundGfx[3203] = {
+#endif
     #include "extracted/data/menus/title_screen/space_background.gfx.lz.inc"
 };
+#ifdef NDS
+const u32 sTitleScreenSpaceBackgroundDecorationGfx[] = {
+#else
 const u32 sTitleScreenSpaceBackgroundDecorationGfx[797] = {
+#endif
     #include "extracted/data/menus/title_screen/space_background_decoration.gfx.lz.inc"
 };
+#ifdef NDS
+const u32 sTitleScreenSpaceAndGroundBackgroundGfx[] = {
+#else
 const u32 sTitleScreenSpaceAndGroundBackgroundGfx[1920] = {
+#endif
     #include "extracted/data/menus/title_screen/space_and_ground_background.gfx.lz.inc"
 };
 
@@ -201,7 +213,11 @@ const u32 sTitleScreenSpanishMenuGfx_Bottom[45] = {
 const u32 sTitleScreenTitleTileTable[] = {
     #include "extracted/data/menus/title_screen/title.tt.inc"
 };
+#ifdef NDS
+const u32 sTitleScreenSpaceBackgroundTileTable[] = {
+#else
 const u32 sTitleScreenSpaceBackgroundTileTable[702] = {
+#endif
     #include "extracted/data/menus/title_screen/space_background.tt.inc"
 };
 

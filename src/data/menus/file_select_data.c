@@ -1866,7 +1866,11 @@ static const struct FrameData sOptionsOam_SmallPanel[5] = {
     [4] = FRAME_DATA_TERMINATOR
 };
 
+#ifdef NDS
+const u32 sFileSelectChozoBackgroundGfx[] = {
+#else
 const u32 sFileSelectChozoBackgroundGfx[2985] = {
+#endif
     #include "extracted/data/menus/file_select/chozo_background.gfx.lz.inc"
 };
 #ifdef REGION_EU
@@ -1935,7 +1939,11 @@ const u32 sFileSelectDifficultyTextSpanishGfx[70] = {
 const u32 sFileSelectObjIconsGfx[1722] = {
     #include "extracted/data/menus/file_select/obj_icons.gfx.lz.inc"
 };
+#ifdef NDS
+const u32 sFileSelectChozoBackgroundTileTable[] = {
+#else
 const u32 sFileSelectChozoBackgroundTileTable[368] = {
+#endif
     #include "extracted/data/menus/file_select/chozo_background.tt.inc"
 };
 const u32 sFileSelectMenuTileTable[] = {

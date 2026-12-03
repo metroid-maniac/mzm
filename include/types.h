@@ -80,6 +80,20 @@ typedef s32 bools32;
 #define SCREEN_X_MIDDLE (SCREEN_SIZE_X / 2)
 #define SCREEN_Y_MIDDLE (SCREEN_SIZE_Y / 2)
 
+// Gameplay viewport dimensions (256x192 native on NDS, 240x160 on GBA)
+#ifdef NDS
+#define VIEWPORT_SIZE_X 256
+#define VIEWPORT_SIZE_Y 192
+#else
+#define VIEWPORT_SIZE_X SCREEN_SIZE_X
+#define VIEWPORT_SIZE_Y SCREEN_SIZE_Y
+#endif
+
+#define VIEWPORT_X_MIDDLE (VIEWPORT_SIZE_X / 2)
+#define VIEWPORT_Y_MIDDLE (VIEWPORT_SIZE_Y / 2)
+#define VIEWPORT_OFFSET_X ((VIEWPORT_SIZE_X - SCREEN_SIZE_X) / 2)
+#define VIEWPORT_OFFSET_Y ((VIEWPORT_SIZE_Y - SCREEN_SIZE_Y) / 2)
+
 // Target FPS
 #define FRAMES_PER_SECOND 60
 // The amount of frames the games considers 1 second internally (used by detailed timers)

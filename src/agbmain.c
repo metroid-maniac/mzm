@@ -37,6 +37,10 @@ void agbmain(void)
         APPLY_DELTA_TIME_INC(gFrameCounter8Bit);
         APPLY_DELTA_TIME_INC(gFrameCounter16Bit);
 
+#ifdef NDS
+        nds_sub_map_on_mode_change(gMainGameMode);
+#endif
+
         switch (gMainGameMode)
         {
             case GM_SOFT_RESET:
@@ -160,9 +164,61 @@ void agbmain(void)
                         gMainGameMode = GM_MAP_SCREEN;
                     }
                 }
+#ifdef NDS
+                else if (gMainGameMode == GM_INGAME)
+                {
+                    nds_sub_map_update_live();
+                }
+#endif
                 break;
 
             case GM_MAP_SCREEN:
+#ifdef NDS
+                nds_hal_set_engine(NDS_ENGINE_SUB);
+                if (PauseScreenHandler())
+                {
+                    nds_hal_set_engine(NDS_ENGINE_MAIN);
+                    if (nds_sub_map_is_seamless_pause())
+                    {
+                        u8 prevFlag = gPauseScreenFlag;
+                        gSubGameMode2 = 0;
+                        nds_sub_map_exit_pause(prevFlag);
+                    }
+                    else
+                    {
+                        gMainGameMode = gSubGameMode2;
+                        gSubGameMode2 = 0;
+
+                        switch (gPauseScreenFlag)
+                        {
+                            case PAUSE_SCREEN_UNKNOWN_1:
+                                gSubGameMode3 = 0;
+
+                            case PAUSE_SCREEN_SUITLESS_ITEMS:
+                                gPauseScreenFlag = PAUSE_SCREEN_NONE;
+                                break;
+
+                            case PAUSE_SCREEN_UNKNOWN_9:
+                                gPauseScreenFlag = PAUSE_SCREEN_NONE;
+                                gSubGameMode2 = 1;
+                                break;
+
+                            case PAUSE_SCREEN_PAUSE_OR_CUTSCENE:
+                            case PAUSE_SCREEN_UNKNOWN_3:
+                            case PAUSE_SCREEN_CHOZO_HINT:
+                            case PAUSE_SCREEN_MAP_DOWNLOAD:
+                            case PAUSE_SCREEN_FULLY_POWERED_SUIT_ITEMS:
+                                break;
+                        }
+
+                        gSubGameMode1 = 0;
+                    }
+                }
+                else
+                {
+                    nds_hal_set_engine(NDS_ENGINE_MAIN);
+                }
+#else
                 if (PauseScreenHandler())
                 {
                     gMainGameMode = gSubGameMode2;
@@ -192,6 +248,7 @@ void agbmain(void)
 
                     gSubGameMode1 = 0;
                 }
+#endif
                 break;
 
             case GM_GAMEOVER:
@@ -276,6 +333,12 @@ void agbmain(void)
                     else
                         gMainGameMode = GM_MAP_SCREEN;
                 }
+#ifdef NDS
+                else if (gMainGameMode == GM_DEMO)
+                {
+                    nds_sub_map_update_live();
+                }
+#endif
                 break;
 
             case GM_GALLERY:

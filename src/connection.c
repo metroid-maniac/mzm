@@ -331,7 +331,7 @@ boolu32 ConnectionCheckEnterDoor(u16 yPosition, u16 xPosition)
             // The last check decides if a door transition should happen
             if (doorType != DOOR_TYPE_NONE && doorType != DOOR_TYPE_AREA_CONNECTION && doorType != DOOR_TYPE_NO_HATCH)
             {
-                if (pDoor->xStart > SUB_PIXEL_TO_BLOCK(gBg1XPosition) + CEIL(SCREEN_SIZE_X_BLOCKS / 2))
+                if (pDoor->xStart > SUB_PIXEL_TO_BLOCK(gBg1XPosition) + CEIL(VIEWPORT_SIZE_X_BLOCKS / 2))
                 {
                     // Mark that the transition should happen from a door to the right, since the default is from the left
                     gDoorPositionStart.x = 1;

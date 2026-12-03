@@ -592,9 +592,9 @@ u8 ColorFadingProcess_DoorTransition(void)
             DmaTransfer(3, gDecompBg3Map, VRAM_BASE + 0x3000, sizeof(gDecompBg3Map), 16);
             
             if (gDoorPositionStart.x != 0)
-                gBackgroundPositions.doorTransition.x = BLOCK_SIZE * 5 - QUARTER_BLOCK_SIZE;
+                gBackgroundPositions.doorTransition.x = BLOCK_SIZE * 5 - QUARTER_BLOCK_SIZE - VIEWPORT_OFFSET_X;
             else
-                gBackgroundPositions.doorTransition.x = BLOCK_SIZE * 9 - QUARTER_BLOCK_SIZE;
+                gBackgroundPositions.doorTransition.x = BLOCK_SIZE * 9 - QUARTER_BLOCK_SIZE - VIEWPORT_OFFSET_X;
 
             offset = BLOCK_TO_SUB_PIXEL(gDoorPositionStart.y) - gBg1YPosition;
             gBackgroundPositions.doorTransition.y = SUB_PIXEL_TO_PIXEL_(BLOCK_SIZE * 16 - offset);
@@ -1153,10 +1153,10 @@ u8 ColorFadingUpdate_DoorTransition(void)
     switch (gColorFading.stage)
     {
         case 0:
-            if (gBackgroundPositions.doorTransition.x == BLOCK_SIZE * 9 - QUARTER_BLOCK_SIZE)
-                gDoorPositionStart.x = BLOCK_SIZE * 5 - QUARTER_BLOCK_SIZE;
+            if (gBackgroundPositions.doorTransition.x == BLOCK_SIZE * 9 - QUARTER_BLOCK_SIZE - VIEWPORT_OFFSET_X)
+                gDoorPositionStart.x = BLOCK_SIZE * 5 - QUARTER_BLOCK_SIZE - VIEWPORT_OFFSET_X;
             else
-                gDoorPositionStart.x = BLOCK_SIZE * 9 - QUARTER_BLOCK_SIZE;
+                gDoorPositionStart.x = BLOCK_SIZE * 9 - QUARTER_BLOCK_SIZE - VIEWPORT_OFFSET_X;
 
             gDoorPositionStart.y = BLOCK_SIZE * 4 - ((gDoorPositionStart.y * BLOCK_SIZE - gBg1YPosition) >> 2);
 

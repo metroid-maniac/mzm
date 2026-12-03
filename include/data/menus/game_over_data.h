@@ -18,7 +18,11 @@ extern const u32 sGameOverTextPromptGermanGfx[];
 extern const u32 sGameOverTextPromptFrenchGfx[];
 extern const u32 sGameOverTextPromptItalianGfx[];
 extern const u32 sGameOverTextPromptSpanishGfx[];
+#ifdef NDS
+extern const u32 sGameOverBackgroundTileTable[];
+#else
 extern const u32 sGameOverBackgroundTileTable[370];
+#endif
 extern const u32 sGameOverTextTileTable[116];
 extern const u32 sGameOver_454520[160];
 

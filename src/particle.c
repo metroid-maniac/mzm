@@ -109,16 +109,16 @@ void ParticleCheckOnScreen(struct ParticleEffect* pParticle)
         return;
     }
 
-    bgBaseY = gBg1YPosition + (SCREEN_SIZE_Y_SUB_PIXEL - SCREEN_Y_BLOCK_PADDING);
-    particleY = pParticle->yPosition + (SCREEN_SIZE_Y_SUB_PIXEL - SCREEN_Y_BLOCK_PADDING);
+    bgBaseY = gBg1YPosition + (VIEWPORT_SIZE_Y_SUB_PIXEL - SCREEN_Y_BLOCK_PADDING);
+    particleY = pParticle->yPosition + (VIEWPORT_SIZE_Y_SUB_PIXEL - SCREEN_Y_BLOCK_PADDING);
     bgBottomBoundry = bgBaseY - (SCREEN_Y_BLOCK_PADDING);
-    bgTopBoundry = bgBaseY + (SCREEN_SIZE_Y_SUB_PIXEL + SCREEN_Y_BLOCK_PADDING);
+    bgTopBoundry = bgBaseY + (VIEWPORT_SIZE_Y_SUB_PIXEL + SCREEN_Y_BLOCK_PADDING);
 
     // Why 5 block offset?
-    bgBaseX = gBg1XPosition + ((SCREEN_SIZE_X_SUB_PIXEL - SCREEN_X_BLOCK_PADDING - 5 * BLOCK_SIZE));
-    particleX = pParticle->xPosition + ((SCREEN_SIZE_X_SUB_PIXEL - SCREEN_X_BLOCK_PADDING - 5 * BLOCK_SIZE));
+    bgBaseX = gBg1XPosition + ((VIEWPORT_SIZE_X_SUB_PIXEL - SCREEN_X_BLOCK_PADDING - 5 * BLOCK_SIZE));
+    particleX = pParticle->xPosition + ((VIEWPORT_SIZE_X_SUB_PIXEL - SCREEN_X_BLOCK_PADDING - 5 * BLOCK_SIZE));
     bgLeftBoundry = bgBaseX - (SCREEN_X_BLOCK_PADDING);
-    bgRightBoundry = bgBaseX + (SCREEN_SIZE_X_SUB_PIXEL + SCREEN_X_BLOCK_PADDING);
+    bgRightBoundry = bgBaseX + (VIEWPORT_SIZE_X_SUB_PIXEL + SCREEN_X_BLOCK_PADDING);
 
     if (bgLeftBoundry < particleX && particleX < bgRightBoundry &&
         bgBottomBoundry < particleY && particleY < bgTopBoundry)

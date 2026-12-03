@@ -1425,7 +1425,12 @@ static u32 FileSelectCopyFileHandler(void)
                     gSaveFilesInfo[FILE_SELECT_DATA.currentFile].completedGame ? OAM_ID_CHANGED_FLAG : FALSE;
             
                 FileScreenSetEnabledMenuFlags();
-                DmaTransfer(3, (void*)sEwramPointer + 0x800, VRAM_BASE + 0xD800, 0x800, 16);
+    #ifdef NDS
+            DmaTransfer(3, (void*)sEwramPointer + 0x800, VRAM_BASE + 0xD800, 0x500, 16);
+            BitFill(3, 0, VRAM_BASE + 0xD800 + 0x500, 0x300, 16);
+#else
+            DmaTransfer(3, (void*)sEwramPointer + 0x800, VRAM_BASE + 0xD800, 0x800, 16);
+#endif
             }
 
             FileSelectUpdateCopyCursor(CURSOR_COPY_POSE_COPIED, FILE_SELECT_DATA.copySourceFile);
@@ -2297,7 +2302,12 @@ static u32 FileSelectEraseFileHandler(void)
                     FILE_SELECT_DATA.fileScreenOam[sFileSelectFileOamOffsets[FILE_SELECT_DATA.eraseFile][1]].exists = FALSE;
             
                 FileScreenSetEnabledMenuFlags();
-                DmaTransfer(3, (void*)sEwramPointer + 0x800, VRAM_BASE + 0xD800, 0x800, 16);
+    #ifdef NDS
+            DmaTransfer(3, (void*)sEwramPointer + 0x800, VRAM_BASE + 0xD800, 0x500, 16);
+            BitFill(3, 0, VRAM_BASE + 0xD800 + 0x500, 0x300, 16);
+#else
+            DmaTransfer(3, (void*)sEwramPointer + 0x800, VRAM_BASE + 0xD800, 0x800, 16);
+#endif
             }
 
             FileSelectUpdateEraseCursor(CURSOR_ERASE_POSE_ERASED, FILE_SELECT_DATA.eraseFile);
@@ -2460,7 +2470,12 @@ static u32 FileSelectCorruptedFileHandler(void)
             else
                 FILE_SELECT_DATA.corruptMessageFileC = 0;
 
+#ifdef NDS
+            DmaTransfer(3, (void*)sEwramPointer + 0x800, VRAM_BASE + 0xD800, 0x500, 16);
+            BitFill(3, 0, VRAM_BASE + 0xD800 + 0x500, 0x300, 16);
+#else
             DmaTransfer(3, (void*)sEwramPointer + 0x800, VRAM_BASE + 0xD800, 0x800, 16);
+#endif
             FILE_SELECT_DATA.fileScreenOam[FILE_SELECT_DATA.corruptFile + FILE_SELECT_OAM_FILE_A_LOGO].notDrawn = FALSE;
 
             FILE_SELECT_DATA.subMenuStage++;
@@ -2502,7 +2517,12 @@ static u32 FileSelectCorruptedFileHandler(void)
  */
 static void unk_79ecc(void)
 {
+#ifdef NDS
+    DmaTransfer(3, (void*)sEwramPointer + 0x5100, VRAM_BASE + 0xF000, 0x500, 16);
+    BitFill(3, 0, VRAM_BASE + 0xF000 + 0x500, 0x300, 16);
+#else
     DmaTransfer(3, (void*)sEwramPointer + 0x5100, VRAM_BASE + 0xF000, 0x800, 16);
+#endif
 
     FILE_SELECT_DATA.bg2cnt = FILE_SELECT_DATA.unk_20;
     FILE_SELECT_DATA.dispcnt |= (DCNT_BG2 | DCNT_OBJ);
@@ -4270,7 +4290,12 @@ static u8 OptionsMetroidFusionLinkHandler(void)
             if (FILE_SELECT_DATA.subMenuTimer > CONVERT_SECONDS(.5f))
             {
                 OptionsSetupTiletable();
-                DmaTransfer(3, (void*)sEwramPointer + 0x5100, VRAM_BASE + 0xF000, 0x800, 16);
+            #ifdef NDS
+    DmaTransfer(3, (void*)sEwramPointer + 0x5100, VRAM_BASE + 0xF000, 0x500, 16);
+    BitFill(3, 0, VRAM_BASE + 0xF000 + 0x500, 0x300, 16);
+#else
+    DmaTransfer(3, (void*)sEwramPointer + 0x5100, VRAM_BASE + 0xF000, 0x800, 16);
+#endif
                 FILE_SELECT_DATA.subMenuStage = 23;
             }
             break;
@@ -4751,7 +4776,12 @@ static void FileSelectInit(void)
     OptionsSetupTiletable();
     FileSelectCopyTimeAttackTime();
     FileSelectDisplaySaveFileInfo();
+#ifdef NDS
+    DmaTransfer(3, (void*)sEwramPointer + 0x800, VRAM_BASE + 0xD800, 0x500, 16);
+    BitFill(3, 0, VRAM_BASE + 0xD800 + 0x500, 0x300, 16);
+#else
     DmaTransfer(3, (void*)sEwramPointer + 0x800, VRAM_BASE + 0xD800, 0x800, 16);
+#endif
 #ifndef BUGFIX
     SramRead_SoundMode();
     FileSelectApplyStereo();

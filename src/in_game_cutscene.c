@@ -378,12 +378,12 @@ u32 InGameCutsceneUpgradingSuit(InGameCutsceneScene cutsceneNumber, InGameCutsce
             else
                 changeStage++;
 
-            if (gSuitFlashEffect.bottom < SCREEN_SIZE_Y)
+            if (gSuitFlashEffect.bottom < VIEWPORT_SIZE_Y)
             {
                 gSuitFlashEffect.bottom += increment; 
                 
-                if (gSuitFlashEffect.bottom > SCREEN_SIZE_Y)
-                    gSuitFlashEffect.bottom = SCREEN_SIZE_Y;
+                if (gSuitFlashEffect.bottom > VIEWPORT_SIZE_Y)
+                    gSuitFlashEffect.bottom = VIEWPORT_SIZE_Y;
             }
             else
                 changeStage++;
@@ -404,12 +404,12 @@ u32 InGameCutsceneUpgradingSuit(InGameCutsceneScene cutsceneNumber, InGameCutsce
             else
                 changeStage++;
 
-            if (gSuitFlashEffect.right < SCREEN_SIZE_X)
+            if (gSuitFlashEffect.right < VIEWPORT_SIZE_X - 1)
             {
                 gSuitFlashEffect.right += increment; 
                 
-                if (gSuitFlashEffect.right > SCREEN_SIZE_X)
-                    gSuitFlashEffect.right = SCREEN_SIZE_X;
+                if (gSuitFlashEffect.right > VIEWPORT_SIZE_X - 1)
+                    gSuitFlashEffect.right = VIEWPORT_SIZE_X - 1;
             }
             else
                 changeStage++;
@@ -499,9 +499,9 @@ u32 InGameCutsceneUpgradingSuit(InGameCutsceneScene cutsceneNumber, InGameCutsce
             gWrittenToBldcnt = gIoRegistersBackup.Bldcnt_NonGameplay;
 
             gSuitFlashEffect.left = 0;
-            gSuitFlashEffect.right = SCREEN_SIZE_X;
+            gSuitFlashEffect.right = VIEWPORT_SIZE_X - 1;
             gSuitFlashEffect.top = 0;
-            gSuitFlashEffect.bottom = SCREEN_SIZE_Y;
+            gSuitFlashEffect.bottom = VIEWPORT_SIZE_Y;
 
             changeStage = TRUE;
             break;

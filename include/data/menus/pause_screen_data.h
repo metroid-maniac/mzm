@@ -35,7 +35,11 @@ extern const u32 sMapScreenAreaNamesEnglishGfx[216];
 extern const u32 sMapScreenUnknownItemsNamesJapaneseGfx[65];
 extern const u32 sMapScreenChozoStatueAreaNamesEnglishGfx[152];
 
+#ifdef NDS
+extern const u32 sChozoHintBackgroundGfx[];
+#else
 extern const u32 sChozoHintBackgroundGfx[3618];
+#endif
 
 extern const u32 sBrinstarMinimap[133];
 extern const u32 sKraidMinimap[121];
@@ -49,12 +53,20 @@ extern const u32 sTestMinimap[78];
 extern const u32 sDebugMenuTileParts[175];
 extern const u32 sMapScreenVisorOverlayTilemap[122];
 extern const u32 sMapScreenOverlayTilemap[125];
+#ifdef NDS
+extern const u32 sWorldMapOverlayTilemap[];
+#else
 extern const u32 sWorldMapOverlayTilemap[206];
+#endif
 extern const u32 sStatusScreenTilemap[264];
 extern const u32 sEasySleepTilemap[196];
 extern const u32 sStatusScreenBackgroundTilemap[169];
 extern const u32 sMapScreenTextBg0TileTable[92];
+#ifdef NDS
+extern const u32 sChozoHintBackgroundTileTable[];
+#else
 extern const u32 sChozoHintBackgroundTileTable[577];
+#endif
 
 extern const u32 sEquipmentNamesHiraganaGfx[411];
 extern const u32 sEquipmentNamesEnglishGfx[380];

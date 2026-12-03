@@ -11,7 +11,11 @@ extern const u8 sMapRoom_Bg3[988];
 extern const u8 sChozodia_5_Bg3[988];
 
 extern const u8 sWater_Bg0[548];
+#ifdef NDS
+extern const u8 sSaveRoom_Bg3[];
+#else
 extern const u8 sSaveRoom_Bg3[1132];
+#endif
 
 extern const u32 sTileset_8_Gfx[2752];
 extern const u32 sTileset_17_Gfx[];

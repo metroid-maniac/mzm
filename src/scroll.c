@@ -355,22 +355,27 @@ void ScrollScreen(u16 screenX, u16 screenY)
  */
 s32 ScrollProcessX(struct Scroll* pScroll, struct Coordinates* pCoords)
 {
+    s32 x;
+
     // Check is on the far left of the scroll, i.e. if the distance between the start and the coords X is smaller than the anchor
     if (pCoords->x < pScroll->xStart + SCROLL_X_ANCHOR)
     {
         // Screen should be at the left limit of the scroll then
-        return pScroll->xStart;
+        x = pScroll->xStart;
     }
-
     // Check isn't on the far right of the scroll, i.e. if the distance between the end and the coords X is smaller than the anchor
-    if (pCoords->x <= pScroll->xEnd - SCROLL_X_ANCHOR)
+    else if (pCoords->x <= pScroll->xEnd - SCROLL_X_ANCHOR)
     {
         // In the middle of the scroll otherwhise, set the position to the coords - anchor
-        return pCoords->x - SCROLL_X_ANCHOR;
+        x = pCoords->x - SCROLL_X_ANCHOR;
+    }
+    else
+    {
+        // Screen should "stop" before the right limit, so set it to right - screen size
+        x = pScroll->xEnd - SCREEN_SIZE_X_SUB_PIXEL;
     }
 
-    // Screen should "stop" before the right limit, so set it to right - screen size
-    return pScroll->xEnd - SCREEN_SIZE_X_SUB_PIXEL;
+    return x - VIEWPORT_OFFSET_X_SUB_PIXEL;
 }
 
 /**
@@ -382,30 +387,37 @@ s32 ScrollProcessX(struct Scroll* pScroll, struct Coordinates* pCoords)
  */
 s32 ScrollProcessY(struct Scroll* pScroll, struct Coordinates* pCoords)
 {
+    s32 y;
+
     if (pScroll->within == SCROLL_WITHIN_FLAG)
     {
         // Check is above the scroll Y anchor, i.e. the distance between the start and the coords Y is smaller than the anchor
         if (pCoords->y < pScroll->yStart + SCROLL_Y_ANCHOR)
         {
             // Stop the screen at the top of the scroll
-            return pScroll->yStart;
+            y = pScroll->yStart;
         }
-
         // Check is below the scroll Y anchor, i.e. the distance between the end and the coords Y is smaller than the difference between the total size and the anchor
-        if (pCoords->y > pScroll->yEnd - (SCREEN_SIZE_Y_SUB_PIXEL - SCROLL_Y_ANCHOR))
+        else if (pCoords->y > pScroll->yEnd - (SCREEN_SIZE_Y_SUB_PIXEL - SCROLL_Y_ANCHOR))
         {
             if (pScroll->yEnd - SCREEN_SIZE_Y_SUB_PIXEL < pScroll->yStart)
-                return pScroll->yStart;
-
-            // Stop the screen at the bottom of the scroll
-            return pScroll->yEnd - SCREEN_SIZE_Y_SUB_PIXEL;
+                y = pScroll->yStart;
+            else
+                // Stop the screen at the bottom of the scroll
+                y = pScroll->yEnd - SCREEN_SIZE_Y_SUB_PIXEL;
         }
-
-        // In the middle of the scroll otherwhise, set the position to the coords - anchor
-        return pCoords->y - SCROLL_Y_ANCHOR;
+        else
+        {
+            // In the middle of the scroll otherwhise, set the position to the coords - anchor
+            y = pCoords->y - SCROLL_Y_ANCHOR;
+        }
+    }
+    else
+    {
+        y = pScroll->yEnd - SCREEN_SIZE_Y_SUB_PIXEL;
     }
 
-    return pScroll->yEnd - SCREEN_SIZE_Y_SUB_PIXEL;
+    return y - VIEWPORT_OFFSET_Y_SUB_PIXEL;
 }
 
 /**
@@ -777,6 +789,7 @@ void ScrollWithNoScrollsY(struct Coordinates* pCoords)
         yOffset = clipPosition + offsetY;
     }
 
+    yOffset -= VIEWPORT_OFFSET_Y_SUB_PIXEL;
     gCamera.yPosition = yOffset;
 
     yOffset -= gBg1YPosition;
@@ -837,6 +850,7 @@ void ScrollWithNoScrollsX(struct Coordinates* pCoords)
         xOffset = clipPosition + offsetX;
     }
 
+    xOffset -= VIEWPORT_OFFSET_X_SUB_PIXEL;
     gCamera.xPosition = xOffset;
 
     xOffset -= gBg1XPosition;
@@ -1106,18 +1120,25 @@ void ScrollBg3(void)
     xScrolling = LOW_BYTE(yScrolling);
     yScrolling = HIGH_SHORT(yScrolling);
 
-    if (xScrolling != BG3_SCROLLING_TYPE_NONE)
+    if (xScrolling == BG3_SCROLLING_TYPE_NONE)
     {
+        gBg3XPosition = (u16)(-VIEWPORT_OFFSET_X_SUB_PIXEL);
+    }
+    else
+    {
+        s32 bg1X = gBg1XPosition + VIEWPORT_OFFSET_X_SUB_PIXEL;
         if (xScrolling == BG3_SCROLLING_TYPE_NORMAL)
-            gBg3XPosition = gBg1XPosition - SCREEN_X_BLOCK_PADDING;
+            gBg3XPosition = bg1X - SCREEN_X_BLOCK_PADDING;
         else if (xScrolling == BG3_SCROLLING_TYPE_HALVED)
-            gBg3XPosition = DIV_SHIFT(gBg1XPosition - SCREEN_X_BLOCK_PADDING, 2);
+            gBg3XPosition = DIV_SHIFT(bg1X - SCREEN_X_BLOCK_PADDING, 2);
         else if (xScrolling == BG3_SCROLLING_TYPE_QUARTERED)
-            gBg3XPosition = DIV_SHIFT(gBg1XPosition - SCREEN_X_BLOCK_PADDING, 4);
+            gBg3XPosition = DIV_SHIFT(bg1X - SCREEN_X_BLOCK_PADDING, 4);
+        gBg3XPosition -= VIEWPORT_OFFSET_X_SUB_PIXEL;
     }
 
     if (gCurrentRoomEntry.bg3FromBottomFlag)
     {
+        s32 bg1Y = gBg1YPosition + VIEWPORT_OFFSET_Y_SUB_PIXEL;
         size = BLOCK_TO_SUB_PIXEL(gBgPointersAndDimensions.clipdataHeight - (SCREEN_SIZE_Y_BLOCKS + SCREEN_Y_PADDING));
 
         if (gCurrentRoomEntry.bg3Size & 2)
@@ -1133,9 +1154,9 @@ void ScrollBg3(void)
             size = 0;
         }
         else if (yScrolling == BG3_SCROLLING_TYPE_NORMAL)
-            size -= gBg1YPosition;
+            size -= bg1Y;
         else
-            size = DIV_SHIFT(size - gBg1YPosition, 4);
+            size = DIV_SHIFT(size - bg1Y, 4);
         
         if (offset - size > 0)
             gBg3YPosition = offset - size;
@@ -1144,15 +1165,17 @@ void ScrollBg3(void)
     }
     else
     {
+        s32 bg1Y = gBg1YPosition + VIEWPORT_OFFSET_Y_SUB_PIXEL;
         if (yScrolling == BG3_SCROLLING_TYPE_NONE)
             gBg3YPosition = 0;
         else if (yScrolling == BG3_SCROLLING_TYPE_NORMAL)
-            gBg3YPosition = gBg1YPosition - SCREEN_Y_BLOCK_PADDING;
+            gBg3YPosition = bg1Y - SCREEN_Y_BLOCK_PADDING;
         else if (yScrolling == BG3_SCROLLING_TYPE_HALVED)
-            gBg3YPosition = DIV_SHIFT(gBg1YPosition - SCREEN_Y_BLOCK_PADDING, 2);
+            gBg3YPosition = DIV_SHIFT(bg1Y - SCREEN_Y_BLOCK_PADDING, 2);
         else
-            gBg3YPosition = DIV_SHIFT(gBg1YPosition - SCREEN_Y_BLOCK_PADDING, 4);
+            gBg3YPosition = DIV_SHIFT(bg1Y - SCREEN_Y_BLOCK_PADDING, 4);
     }
+    gBg3YPosition -= VIEWPORT_OFFSET_Y_SUB_PIXEL;
 }
 
 /**
@@ -1162,15 +1185,18 @@ void ScrollBg3(void)
 void ScrollBg3Related(void)
 {
     u32 xScroll;
+    s32 bg1X = gBg1XPosition + VIEWPORT_OFFSET_X_SUB_PIXEL;
 
     xScroll = LOW_BYTE(ScrollGetBg3Scroll());
 
     if (xScroll == BG3_SCROLLING_TYPE_NONE)
         gBg3XPosition = 0;
     else if (xScroll == BG3_SCROLLING_TYPE_HALVED)
-        gBg3XPosition = DIV_SHIFT(gBg1XPosition - SCREEN_X_BLOCK_PADDING, 2);
+        gBg3XPosition = DIV_SHIFT(bg1X - SCREEN_X_BLOCK_PADDING, 2);
     else if (xScroll == BG3_SCROLLING_TYPE_QUARTERED)
-        gBg3XPosition = DIV_SHIFT(gBg1XPosition - SCREEN_X_BLOCK_PADDING, 4);
+        gBg3XPosition = DIV_SHIFT(bg1X - SCREEN_X_BLOCK_PADDING, 4);
+
+    gBg3XPosition -= VIEWPORT_OFFSET_X_SUB_PIXEL;
 }
 
 /**
@@ -1214,7 +1240,7 @@ void ScrollBg2(struct Coordinates* pCoords)
                 }
                 else
                 {
-                    size = (gBgPointersAndDimensions.backgrounds[2].width - SCREEN_SIZE_X_BLOCKS) * BLOCK_SIZE;
+                    size = (gBgPointersAndDimensions.backgrounds[2].width - VIEWPORT_SIZE_X_BLOCKS) * BLOCK_SIZE;
                     if (size < position)
                         position = size;
                 }
@@ -1228,7 +1254,7 @@ void ScrollBg2(struct Coordinates* pCoords)
                 }
                 else
                 {
-                    size = (gBgPointersAndDimensions.backgrounds[2].height - SCREEN_SIZE_Y_BLOCKS) * BLOCK_SIZE;
+                    size = (gBgPointersAndDimensions.backgrounds[2].height - VIEWPORT_SIZE_Y_BLOCKS) * BLOCK_SIZE;
                     if (size < position)
                         position = size;
                 }
