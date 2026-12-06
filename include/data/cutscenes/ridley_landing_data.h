@@ -42,11 +42,11 @@ extern const u32 sCutsceneZebesGroundGfx[477];
 extern const u32 sCutsceneZebesRockyBackgroundGfx[1514];
 extern const u32 sCutsceneMotherShipEscapeShipParticlesGfx[2955];
 extern const u32 sRidleyLandingRidleyAndRockShadowGfx[2788];
-extern const u32 sRidleyLandingRidleyFlyingBackgroundGfx[2970];
+extern const u32 sRidleyLandingRidleyFlyingBackgroundGfx[];
 extern const u32 sRidleyLandingZebesBackgroundTileTable[545];
 extern const u32 sCutsceneZebesMotherShipBackgroundTileTable[640];
 extern const u32 sCutscene_3b5168_TileTable[261];
 extern const u32 sCutsceneZebesGroundTileTable[111];
-extern const u32 sRidleyLandingRidleyFlyingBackgroundTileTable[368];
+extern const u32 sRidleyLandingRidleyFlyingBackgroundTileTable[];
 
 #endif /* RIDLEY_LANDING_DATA_H */

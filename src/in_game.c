@@ -59,7 +59,15 @@ u32 InGameHandler(void)
             if (gDemoState == DEMO_STATE_PLAYING)
                 CopyDemoInput();
 
+#if NDS_DIAGNOSTIC
+            if (gMainGameMode == GM_DEMO)
+                nds_diagnostic_checkpoint(0xD200u);
+#endif
             InitAndLoadGenerics();
+#if NDS_DIAGNOSTIC
+            if (gMainGameMode == GM_DEMO)
+                nds_diagnostic_checkpoint(0xD201u);
+#endif
             gSubGameMode1++;
             break;
 
@@ -473,8 +481,16 @@ void InitAndLoadGenerics(void)
 
     if (gSubGameMode3 == 0 || gTourianEscapeCutsceneStage != 0)
     {
+#if NDS_DIAGNOSTIC
+        if (gMainGameMode == GM_DEMO)
+            nds_diagnostic_checkpoint(0xD210u);
+#endif
         ClearGfxRam();
         HudGenericLoadCommonSpriteGfx();
+#if NDS_DIAGNOSTIC
+        if (gMainGameMode == GM_DEMO)
+            nds_diagnostic_checkpoint(0xD211u);
+#endif
     }
 
     gWrittenToBldy_NonGameplay = BLDY_MAX_VALUE;
@@ -493,7 +509,15 @@ void InitAndLoadGenerics(void)
     do {
     } while ((u16)(READ_16(REG_VCOUNT) - 21) < (VIEWPORT_SIZE_Y - 20)); // READ_16(REG_VCOUNT) <= VIEWPORT_SIZE_Y
 
+#if NDS_DIAGNOSTIC
+    if (gMainGameMode == GM_DEMO)
+        nds_diagnostic_checkpoint(0xD220u);
+#endif
     RoomLoad();
+#if NDS_DIAGNOSTIC
+    if (gMainGameMode == GM_DEMO)
+        nds_diagnostic_checkpoint(0xD221u);
+#endif
 
     do {
     } while ((u16)(READ_16(REG_VCOUNT) - 21) < (VIEWPORT_SIZE_Y - 20)); // READ_16(REG_VCOUNT) <= VIEWPORT_SIZE_Y
@@ -507,7 +531,15 @@ void InitAndLoadGenerics(void)
     SamusCallGfxFunctions();
     DMA3_COPY_16(gSamusPalette, PALRAM_OBJ, gSamusPaletteSize / sizeof(u16));
 
+#if NDS_DIAGNOSTIC
+    if (gMainGameMode == GM_DEMO)
+        nds_diagnostic_checkpoint(0xD230u);
+#endif
     TransferSamusAndBgGraphics();
+#if NDS_DIAGNOSTIC
+    if (gMainGameMode == GM_DEMO)
+        nds_diagnostic_checkpoint(0xD231u);
+#endif
 
     do {
     } while ((u16)(READ_16(REG_VCOUNT) - 21) < (VIEWPORT_SIZE_Y - 20)); // READ_16(REG_VCOUNT) <= VIEWPORT_SIZE_Y

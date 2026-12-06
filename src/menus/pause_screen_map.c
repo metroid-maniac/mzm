@@ -1136,8 +1136,16 @@ void MapScreenToggleWorldMap(u8 forceOff)
     if (PAUSE_SCREEN_DATA.onWorldMap)
     {
         // Apply world map overlay tilemap
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS())
+            nds_upload_visor_bg2_32x24(PAUSE_SCREEN_EWRAM.worldMapOverlayTilemap, 1u);
+        else
+            DmaTransfer(3, PAUSE_SCREEN_EWRAM.worldMapOverlayTilemap, VRAM_BASE + 0xD000,
+                sizeof(PAUSE_SCREEN_EWRAM.worldMapOverlayTilemap), 16);
+#else
         DmaTransfer(3, PAUSE_SCREEN_EWRAM.worldMapOverlayTilemap, VRAM_BASE + 0xD000,
             sizeof(PAUSE_SCREEN_EWRAM.worldMapOverlayTilemap), 16);
+#endif
 
         // Don't overwrite first color in PALRAM
         DmaTransfer(3, sPauseScreen_3fd250 + 1, PALRAM_BASE + 2, sizeof(sPauseScreen_3fd250) - 2, 16);
@@ -1150,8 +1158,11 @@ void MapScreenToggleWorldMap(u8 forceOff)
     {
         // Apply map screen tilemap
 #if defined(NDS) || defined(DUAL_MODE)
-        DmaTransfer(3, PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000, 0x500, 16);
-        BitFill(3, 0, VRAM_BASE + 0xD500, 0x300, 16);
+        if (IS_NDS())
+            nds_upload_visor_bg2_32x24(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, 0u);
+        else
+            DmaTransfer(3, PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000,
+                sizeof(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap), 16);
 #else
         DmaTransfer(3, PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000,
             sizeof(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap), 16);

@@ -459,7 +459,7 @@ const u32 sCutsceneMotherShipEscapeShipParticlesGfx[2955] = {
 const u32 sRidleyLandingRidleyAndRockShadowGfx[2788] = {
     #include "extracted/data/cutscenes/ridley_landing/ridley_and_rock.gfx.lz.inc"
 };
-const u32 sRidleyLandingRidleyFlyingBackgroundGfx[2970] = {
+const u32 sRidleyLandingRidleyFlyingBackgroundGfx[] = {
     #include "extracted/data/cutscenes/ridley_landing/ridley_flying_background.gfx.lz.inc"
 };
 const u32 sRidleyLandingZebesBackgroundTileTable[545] = {
@@ -474,6 +474,6 @@ const u32 sCutscene_3b5168_TileTable[261] = {
 const u32 sCutsceneZebesGroundTileTable[111] = {
     #include "extracted/data/cutscenes/ridley_landing/cutscene_zebes_ground.tt.inc"
 };
-const u32 sRidleyLandingRidleyFlyingBackgroundTileTable[368] = {
+const u32 sRidleyLandingRidleyFlyingBackgroundTileTable[] = {
     #include "extracted/data/cutscenes/ridley_landing/ridley_flying_background.tt.inc"
 };

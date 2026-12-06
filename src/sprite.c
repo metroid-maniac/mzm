@@ -1523,6 +1523,32 @@ void SpriteDraw(struct SpriteData* pSprite, s32 slot)
                 gOamData[prevSlot + i].split.objMode = OAM_OBJ_MODE_SEMI_TRANSPARENT;
             }
 
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS() && !(pSprite->properties & SP_ABSOLUTE_POSITION))
+            {
+                s32 partY;
+                s32 boxHeight;
+                s32 screenY;
+
+                shape = gOamData[prevSlot + i].split.shape;
+                size = gOamData[prevSlot + i].split.size;
+                partY = (s8)(part1 & 0xFF);
+                boxHeight = sOamYFlipOffsets[shape][size] * 8;
+                if (yFlip)
+                    screenY = (s16)yPosition - (partY + boxHeight);
+                else
+                    screenY = (s16)yPosition + partY;
+                if (rotationScalingSingle && doubleSize)
+                    boxHeight *= 2;
+
+                if (screenY + boxHeight <= 0 || screenY >= VIEWPORT_SIZE_Y)
+                {
+                    gOamData[prevSlot + i].split.affineMode = OAM_AFFINE_MODE_DISABLE_RENDERING;
+                    gOamData[prevSlot + i].split.y = VIEWPORT_SIZE_Y;
+                }
+            }
+#endif
+
             dst++;
         }
 
@@ -1679,6 +1705,20 @@ void SpriteDraw(struct SpriteData* pSprite, s32 slot)
                 // Semi transparent
                 gOamData[prevSlot + i].split.objMode = OAM_OBJ_MODE_SEMI_TRANSPARENT;
             }
+
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS() && !(pSprite->properties & SP_ABSOLUTE_POSITION))
+            {
+                s32 screenY = (s32)y + (s16)(yPosition - BLOCK_SIZE);
+                s32 boxHeight = sOamYFlipOffsets[shape][size] * (doubleSize ? 16 : 8);
+
+                if (screenY + boxHeight <= 0 || screenY >= VIEWPORT_SIZE_Y)
+                {
+                    gOamData[prevSlot + i].split.affineMode = OAM_AFFINE_MODE_DISABLE_RENDERING;
+                    gOamData[prevSlot + i].split.y = VIEWPORT_SIZE_Y;
+                }
+            }
+#endif
 
             dst++;
         }

@@ -42,15 +42,15 @@ extern const IntroTextAction sIntroExterminateAllActions[52];
 extern const IntroTextAction sIntroDefeatTheActions[50];
 
 extern const u32 sIntroTextAndShipFlyingInGfx[1310];
-extern const u32 sIntroSpaceBackgroundGfx[3181];
-extern const u32 sIntroSpaceBackgroundTileTable[577];
-extern const u32 sIntroSamusInHerShipGfx[4800];
-extern const u32 sIntroSamusInHerShipTileTable[418];
+extern const u32 sIntroSpaceBackgroundGfx[];
+extern const u32 sIntroSpaceBackgroundTileTable[];
+extern const u32 sIntroSamusInHerShipGfx[];
+extern const u32 sIntroSamusInHerShipTileTable[];
 extern const u32 sIntroSamusShipViewOfZebesGfx[1224];
-extern const u32 sIntroViewOfZebesGfx[2986];
-extern const u32 sIntroViewOfZebesTileTable[577];
-extern const u32 sIntroMotherBrainGfx[5004];
-extern const u32 sIntroMotherBrainTileTable[577];
+extern const u32 sIntroViewOfZebesGfx[];
+extern const u32 sIntroViewOfZebesTileTable[];
+extern const u32 sIntroMotherBrainGfx[];
+extern const u32 sIntroMotherBrainTileTable[];
 extern const u32 sIntroFuzzGfx[5224];
 extern const u32 sIntro_47920c[125];
 

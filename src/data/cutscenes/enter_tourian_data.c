@@ -79,10 +79,10 @@ const u16 sEnterTourianBackgroundPal[10 * 16] = {
 const u16 sEnterTourianMetroidPal[6 * 16] = {
     #include "extracted/data/cutscenes/enter_tourian/metroid.pal.inc"
 };
-const u32 sEnterTourianBackgroundGfx[3110] = {
+const u32 sEnterTourianBackgroundGfx[] = {
     #include "extracted/data/cutscenes/enter_tourian/background.gfx.lz.inc"
 };
-const u32 sEnterTourianForegroundGfx[2483] = {
+const u32 sEnterTourianForegroundGfx[] = {
     #include "extracted/data/cutscenes/enter_tourian/foreground.gfx.lz.inc"
 };
 const u32 sEnterTourianDeadSpacePirateGfx_1[55] = {
@@ -94,9 +94,9 @@ const u32 sEnterTourianDeadSpacePirateGfx_2[77] = {
 const u32 sEnterTourianDeadSpacePirateGfx_3[32] = {
     #include "extracted/data/cutscenes/enter_tourian/dead_space_pirate_3.gfx.lz.inc"
 };
-const u32 sEnterTourianBackgroundTileTable[385] = {
+const u32 sEnterTourianBackgroundTileTable[] = {
     #include "extracted/data/cutscenes/enter_tourian/background.tt.inc"
 };
-const u32 sEnterTourianForegroundTileTable[385] = {
+const u32 sEnterTourianForegroundTileTable[] = {
     #include "extracted/data/cutscenes/enter_tourian/foreground.tt.inc"
 };

@@ -4,6 +4,7 @@
 
 #include "gba.h"
 #include "audio/track_internal.h"
+#include "constants/demo.h"
 #include "constants/game_state.h"
 
 #include "structs/cutscene.h"
@@ -90,7 +91,13 @@ void agbmain(void)
                     }
                     else if (gSubGameMode2 == 2)
                     {
+#if NDS_DIAGNOSTIC
+                        nds_diagnostic_checkpoint(0xD100u);
+#endif
                         DemoStart();
+#if NDS_DIAGNOSTIC
+                        nds_diagnostic_checkpoint(0xD101u);
+#endif
                         gMainGameMode = GM_DEMO;
                     }
 #ifdef REGION_EU
@@ -175,7 +182,7 @@ void agbmain(void)
 
             case GM_MAP_SCREEN:
 #if defined(NDS) || defined(DUAL_MODE)
-                if (IS_NDS())
+                if (IS_NDS() && gDemoState == DEMO_STATE_NONE && gPauseScreenFlag != PAUSE_SCREEN_UNKNOWN_9)
                     nds_hal_set_engine(NDS_ENGINE_SUB);
                 if (PauseScreenHandler())
                 {
@@ -337,12 +344,6 @@ void agbmain(void)
                     else
                         gMainGameMode = GM_MAP_SCREEN;
                 }
-#if defined(NDS) || defined(DUAL_MODE)
-                else if (IS_NDS() && gMainGameMode == GM_DEMO)
-                {
-                    nds_sub_map_update_live();
-                }
-#endif
                 break;
 
             case GM_GALLERY:

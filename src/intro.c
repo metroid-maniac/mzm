@@ -579,6 +579,14 @@ static u8 IntroExterminate(void)
     switch (INTRO_DATA.timer++)
     {
         case 0:
+#if defined(NDS) || defined(DUAL_MODE)
+            /* Clear tile 0 and story-text tile region (0x7000..0x7FFF) so expanded intro BG tiles never leak onto BG1 */
+            if (IS_NDS())
+            {
+                BitFill(3, 0, VRAM_BASE, 0x20, 32);
+                BitFill(3, 0, VRAM_BASE + 0x7000, 0x1000, 32);
+            }
+#endif
             INTRO_DATA.dispcnt = DCNT_OBJ;
             if (gLanguage != LANGUAGE_ENGLISH)
                 TextStartStory(STORY_TEXT_EXTERMINATE);
@@ -691,6 +699,25 @@ static void IntroViewOfZebesProcessOam(void)
     }
 
     gNextOamSlot = i;
+#if defined(NDS) || defined(DUAL_MODE)
+    /* Extend the top of the diagonal comet-like heat trail into the upper 16px NDS margin (y = -16..0 GBA = 0..16 NDS) */
+    if (IS_NDS())
+    {
+        u16 topTile0 = (MOD_AND(INTRO_DATA.unk_3d, 8) < 4) ? 0x50 : 0x210;
+        u16 topTile1 = (MOD_AND(INTRO_DATA.unk_3d, 8) < 4) ? 0x58 : 0x218;
+        u16 shapeSize = (MOD_AND(INTRO_DATA.unk_3d, 8) < 4) ? 0x0000 : 0x4000; /* 64x64 vs 64x32 */
+        u16 sizeBits = 0xC000; /* size 3 */
+        u16 k;
+        for (k = 0; k < 2; k++)
+        {
+            gOamData[i].all.attr0 = (u16)((yPosition - 112) & 0xFF) | shapeSize | (1 << 10);
+            gOamData[i].all.attr1 = (u16)((xPosition + 16 + k * 64) & 0x1FF) | sizeBits;
+            gOamData[i].all.attr2 = (u16)((k == 0 ? topTile0 : topTile1) | (4 << 12));
+            i++;
+        }
+        gNextOamSlot = i;
+    }
+#endif
     INTRO_DATA.unk_3d++;
 }
 
@@ -724,7 +751,12 @@ static u8 IntroViewOfZebes(void)
             DMA3_COPY_16(sIntroViewOfZebesPal, PALRAM_BASE, ARRAY_SIZE(sIntroViewOfZebesPal));
             DMA3_COPY_16(sIntroViewOfZebesPal, PALRAM_OBJ, ARRAY_SIZE(sIntroViewOfZebesPal));
 #endif // REGION_EU
+#if defined(NDS) || defined(DUAL_MODE)
+            /* Keep 256px-wide Zebes tilemap aligned to x=0..255 on NDS (HOFS = 8 - 8 = 0) with no left/right wrap */
+            gBg0XPosition = IS_NDS() ? 8 : QUARTER_BLOCK_SIZE;
+#else
             gBg0XPosition = QUARTER_BLOCK_SIZE;
+#endif
             break;
 
         case DELTA_TIME * 3:
@@ -742,7 +774,11 @@ static u8 IntroViewOfZebes(void)
             ended = TRUE;
     }
 
+#if defined(NDS) || defined(DUAL_MODE)
+    if (!IS_NDS() && INTRO_DATA.unk_A++ > 4)
+#else
     if (INTRO_DATA.unk_A++ > 4)
+#endif
     {
         INTRO_DATA.unk_A = 0;
         gBg0XPosition--;
@@ -773,6 +809,13 @@ static u8 IntroDefeat(void)
     switch (INTRO_DATA.timer++)
     {
         case 0:
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS())
+            {
+                BitFill(3, 0, VRAM_BASE, 0x20, 32);
+                BitFill(3, 0, VRAM_BASE + 0x7000, 0x1000, 32);
+            }
+#endif
             LZ77UncompVram(sIntroTextAndShipFlyingInGfx, VRAM_OBJ);
             if (gLanguage != LANGUAGE_ENGLISH)
                 TextStartStory(STORY_TEXT_DEFEAT);
@@ -838,7 +881,12 @@ static u8 IntroMotherBrain(void)
         case 2 * DELTA_TIME:
             LZ77UncompVram(sIntroMotherBrainTileTable, VRAM_BASE + 0x8000);
             gBg0XPosition = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+            /* 256px tall Mother Brain on 192px NDS screen: scroll VOFS 64->0 (gBg0YPosition 0x50->0x10) with zero wrap */
+            gBg0YPosition = IS_NDS() ? 0x50 : 0x60;
+#else
             gBg0YPosition = 0x60;
+#endif
             break;
 
         case 3 * DELTA_TIME:
@@ -863,7 +911,11 @@ static u8 IntroMotherBrain(void)
             ended = TRUE;
     }
 
+#if defined(NDS) || defined(DUAL_MODE)
+    if (INTRO_DATA.timer > TWO_THIRD_SECOND && gBg0YPosition > (IS_NDS() ? 0x10 : 0))
+#else
     if (INTRO_DATA.timer > TWO_THIRD_SECOND && gBg0YPosition != 0)
+#endif
         gBg0YPosition--;
 
     if (ended)
@@ -880,34 +932,66 @@ static u8 IntroMotherBrain(void)
  */
 static void IntroFuzzProcessOam(void)
 {
-    u16* dst;
-    const u16* src;
-    u16 partCount;
-    u16 i;
-    u16 part;
-    u16 offset;
-
-    dst = (u16*)gOamData;
-    src = sIntroFuzzOam;
-    partCount = *src++;
-
-    offset = BLOCK_SIZE * 2;
-
-    for (i = 0; i < partCount; i++)
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
     {
-        part = *src++;
-        *dst++ = part;
-        gOamData[i].split.y = part - BLOCK_SIZE * 2;
-
-        part = *src++;
-        *dst++ = part;
-        gOamData[i].split.x = MOD_AND(part + offset, 512);
-
-        *dst++ = *src++;
-        dst++;
+        /* Fill entire 256x192 NDS screen with a 4x3 grid of 64x64 fuzz OAM sprites (GBA x=-8..184, y=-16..112 -> NDS 0..255 x 0..191) */
+        static const u16 sFuzzTiles[12] = {
+            0x000, 0x008, 0x010, 0x000,
+            0x100, 0x108, 0x110, 0x108,
+            0x008, 0x110, 0x100, 0x010,
+        };
+        u16 i = 0;
+        u16 r, c;
+        for (r = 0; r < 3; r++)
+        {
+            for (c = 0; c < 4; c++)
+            {
+                u16 y = (u16)((-16 + (s16)(r * 64)) & 0xFF);
+                u16 x = (u16)((-8 + (s16)(c * 64)) & 0x1FF);
+                u16 flip = ((r + c) & 1) ? (1 << 12) : 0; /* alternate HFLIP on extra tiles */
+                if (r == 2)
+                    flip |= (1 << 13); /* VFLIP bottom row for non-repeating static */
+                gOamData[i].all.attr0 = y; /* Square (0), 4bpp */
+                gOamData[i].all.attr1 = x | 0xC000 | flip; /* 64x64 */
+                gOamData[i].all.attr2 = sFuzzTiles[i];
+                i++;
+            }
+        }
+        gNextOamSlot = i;
+        return;
     }
+#endif
+    {
+        u16* dst;
+        const u16* src;
+        u16 partCount;
+        u16 i;
+        u16 part;
+        u16 offset;
 
-    gNextOamSlot = i;
+        dst = (u16*)gOamData;
+        src = sIntroFuzzOam;
+        partCount = *src++;
+
+        offset = BLOCK_SIZE * 2;
+
+        for (i = 0; i < partCount; i++)
+        {
+            part = *src++;
+            *dst++ = part;
+            gOamData[i].split.y = part - BLOCK_SIZE * 2;
+
+            part = *src++;
+            *dst++ = part;
+            gOamData[i].split.x = MOD_AND(part + offset, 512);
+
+            *dst++ = *src++;
+            dst++;
+        }
+
+        gNextOamSlot = i;
+    }
 }
 
 /**

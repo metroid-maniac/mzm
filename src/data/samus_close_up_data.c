@@ -4,7 +4,7 @@
 const u16 sSamusCloseUpPal[6 * 16] = {
     #include "extracted/data/close_up/palette.pal.inc"
 };
-const u32 sSamusCloseUpGfx[2319] = {
+const u32 sSamusCloseUpGfx[] = {
     #include "extracted/data/close_up/close_up.gfx.lz.inc"
 };
 
@@ -18,7 +18,7 @@ const u32 sSamusCloseUpEyesGfx_3[1376] = {
     #include "extracted/data/close_up/eyes_3.gfx.inc"
 };
 
-const u32 sSamusCloseUpBackgroundMap[385] = {
+const u32 sSamusCloseUpBackgroundMap[] = {
     #include "extracted/data/close_up/background.tt.inc"
 };
 const u32 sSamusCloseUpEyesTiletable[98] = {

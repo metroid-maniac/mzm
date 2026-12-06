@@ -953,8 +953,13 @@ void ScrollUpdateEffectAndHazePosition(struct Coordinates* pCoords)
             switch (gCurrentRoomEntry.bg0Prop)
             {
                 case BG_PROP_CLOSE_UP:
+#if defined(NDS) || defined(DUAL_MODE)
+                    gBg0XPosition = IS_NDS() ? (248 * PIXEL_SIZE) : 0;
+                    gBg0YPosition = IS_NDS() ? (240 * PIXEL_SIZE) : 0;
+#else
                     gBg0XPosition = 0;
                     gBg0YPosition = 0;
+#endif
                     break;
 
                 case BG_PROP_43:

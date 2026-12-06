@@ -21,6 +21,7 @@
 #include "constants/audio.h"
 #include "constants/color_fading.h"
 #include "constants/connection.h"
+#include "constants/demo.h"
 #include "constants/event.h"
 #include "constants/game_state.h"
 #include "constants/samus.h"
@@ -912,8 +913,18 @@ void PauseScreenUpdateWorldMapHighlight(Area area)
     UpdateMenuOamDataId(&PAUSE_SCREEN_DATA.overlayOam[2], sPauseScreenAreaIconsData[area].outlineOamId);
 
     // Update hightlight border position
-    PAUSE_SCREEN_DATA.overlayOam[2].xPosition = sPauseScreenAreaIconsData[area].xPosition;
-    PAUSE_SCREEN_DATA.overlayOam[2].yPosition = sPauseScreenAreaIconsData[area].yPosition;
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        PAUSE_SCREEN_DATA.overlayOam[2].xPosition = sPauseScreenAreaIconsData[area].xPosition + 8 * PIXEL_SIZE;
+        PAUSE_SCREEN_DATA.overlayOam[2].yPosition = sPauseScreenAreaIconsData[area].yPosition + 16 * PIXEL_SIZE;
+    }
+    else
+#endif
+    {
+        PAUSE_SCREEN_DATA.overlayOam[2].xPosition = sPauseScreenAreaIconsData[area].xPosition;
+        PAUSE_SCREEN_DATA.overlayOam[2].yPosition = sPauseScreenAreaIconsData[area].yPosition;
+    }
 }
 
 /**
@@ -1091,7 +1102,7 @@ void PauseScreenLoadAreaNamesAndIcons(void)
         {
             Area persArea = (gCurrentArea < MAX_AMOUNT_OF_AREAS - 1) ? gCurrentArea : AREA_TEST;
             PAUSE_SCREEN_DATA.overlayOam[0].oamId = sPauseScreenAreaIconsData[persArea].nameOamId;
-            PAUSE_SCREEN_DATA.overlayOam[0].yPosition = 12;
+            PAUSE_SCREEN_DATA.overlayOam[0].yPosition = (u16)(s16)(12 - 16 * PIXEL_SIZE);
             PAUSE_SCREEN_DATA.overlayOam[0].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE;
             PAUSE_SCREEN_DATA.overlayOam[0].priority = 1;
             PAUSE_SCREEN_DATA.overlayOam[0].boundBackground = 4;
@@ -1123,7 +1134,11 @@ void PauseScreenLoadAreaNamesAndIcons(void)
             i = AREA_TEST;
 
         UpdateMenuOamDataId(&PAUSE_SCREEN_DATA.overlayOam[0], sPauseScreenAreaIconsData[i].nameOamId);
+#if defined(NDS) || defined(DUAL_MODE)
+        PAUSE_SCREEN_DATA.overlayOam[0].yPosition = IS_NDS() ? (u16)(s16)(12 - 16 * PIXEL_SIZE) : 12;
+#else
         PAUSE_SCREEN_DATA.overlayOam[0].yPosition = 12;
+#endif
         PAUSE_SCREEN_DATA.overlayOam[0].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE;
 #if defined(NDS) || defined(DUAL_MODE)
         PAUSE_SCREEN_DATA.overlayOam[0].priority = nds_sub_map_is_seamless_pause() ? 1 : 0;
@@ -1135,7 +1150,11 @@ void PauseScreenLoadAreaNamesAndIcons(void)
     else
     {
         PAUSE_SCREEN_DATA.overlayOam[1].oamId = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+        PAUSE_SCREEN_DATA.overlayOam[1].yPosition = IS_NDS() ? (u16)(s16)(QUARTER_BLOCK_SIZE + 8 - 16 * PIXEL_SIZE) : (QUARTER_BLOCK_SIZE + 8);
+#else
         PAUSE_SCREEN_DATA.overlayOam[1].yPosition = QUARTER_BLOCK_SIZE + 8;
+#endif
         PAUSE_SCREEN_DATA.overlayOam[1].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE;
         PAUSE_SCREEN_DATA.overlayOam[1].priority = 1;
         PauseScreenUpdateWorldMapHighlight(gCurrentArea);
@@ -1152,7 +1171,11 @@ void PauseScreenLoadAreaNamesAndIcons(void)
         }
 #endif
 
+#if defined(NDS) || defined(DUAL_MODE)
+        PAUSE_SCREEN_DATA.overlayOam[0].yPosition = IS_NDS() ? (u16)(s16)(12 - 16 * PIXEL_SIZE) : 12;
+#else
         PAUSE_SCREEN_DATA.overlayOam[0].yPosition = 12;
+#endif
         PAUSE_SCREEN_DATA.overlayOam[0].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE;
         PAUSE_SCREEN_DATA.overlayOam[0].priority = 1;
 
@@ -2237,7 +2260,7 @@ u32 PauseScreenHandler(void)
 void PauseScreenVBlank(void)
 {
 #if defined(NDS) || defined(DUAL_MODE)
-    if (IS_NDS())
+    if (IS_NDS() && gDemoState == DEMO_STATE_NONE && gPauseScreenFlag != PAUSE_SCREEN_UNKNOWN_9)
         nds_hal_set_engine(NDS_ENGINE_SUB);
 #endif
     DMA3_COPY_32(gOamData, OAM_BASE, OAM_SIZE / sizeof(u32));
@@ -2391,9 +2414,7 @@ static void NdsRestoreLiveMapVramAndRegs(void)
     nds_sub_map_mark_vram_loaded();
 
     CallLZ77UncompWram(sMapScreenVisorOverlayTilemap, PAUSE_SCREEN_EWRAM.visorOverlayTilemap);
-    DmaTransfer(3, &PAUSE_SCREEN_EWRAM.visorOverlayTilemap[0x2C0], PAUSE_SCREEN_EWRAM.visorOverlayTilemap, 0x80, 16);
-    DmaTransfer(3, PAUSE_SCREEN_EWRAM.visorOverlayTilemap, VRAM_BASE + 0xC800, 0x500, 16);
-    BitFill(3, 0, VRAM_BASE + 0xCD00, 0x300, 16);
+    nds_upload_visor_bg1_32x24(PAUSE_SCREEN_EWRAM.visorOverlayTilemap, &PAUSE_SCREEN_EWRAM.visorOverlayTilemap[0x2C0]);
 
     CallLZ77UncompWram(sMapScreenOverlayTilemap, PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap);
     for (i = 0x24C; i < 0x252; i++)
@@ -2408,8 +2429,7 @@ static void NdsRestoreLiveMapVramAndRegs(void)
     LoadPauseScreenBgPalette();
     PauseScreenUpdateBottomVisorOverlay(2, 2);
 
-    DmaTransfer(3, PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000, 0x500, 16);
-    BitFill(3, 0, VRAM_BASE + 0xD500, 0x300, 16);
+    nds_upload_visor_bg2_32x24(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, 0u);
 
     PAUSE_SCREEN_DATA.bg0cnt = 0;
     PAUSE_SCREEN_DATA.bg1cnt = CREATE_BGCNT(0, 25, sPauseScreen_BgCntPriority[BGCNT_HIGH_MID_PRIORITY], BGCNT_SIZE_256x256);
@@ -2650,8 +2670,13 @@ void PauseScreenInit(void)
     PAUSE_SCREEN_DATA.bldcnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
     PAUSE_SCREEN_DATA.dispcnt = 0;
 
-#ifndef NDS
-    if (!IS_NDS() && gCurrentCutscene == 0)
+#if defined(NDS) || defined(DUAL_MODE)
+    if ((!IS_NDS() || gDemoState != DEMO_STATE_NONE) && gCurrentCutscene == 0)
+    {
+        DmaTransfer(3, VRAM_OBJ, EWRAM_BASE + 0x1E000, 0x8000, 16);
+    }
+#else
+    if (gCurrentCutscene == 0)
     {
         DmaTransfer(3, VRAM_OBJ, EWRAM_BASE + 0x1E000, 0x8000, 16);
     }
@@ -2816,9 +2841,10 @@ void PauseScreenInit(void)
 #if defined(NDS) || defined(DUAL_MODE)
         if (!ndsMapDownloadSeamless)
         {
-            DmaTransfer(3, &PAUSE_SCREEN_EWRAM.visorOverlayTilemap[0x2C0], PAUSE_SCREEN_EWRAM.visorOverlayTilemap, 0x80, 16);
-            DmaTransfer(3, PAUSE_SCREEN_EWRAM.visorOverlayTilemap, VRAM_BASE + 0xC800, 0x500, 16);
-            BitFill(3, 0, VRAM_BASE + 0xCD00, 0x300, 16);
+            if (IS_NDS())
+                nds_upload_visor_bg1_32x24(PAUSE_SCREEN_EWRAM.visorOverlayTilemap, &PAUSE_SCREEN_EWRAM.visorOverlayTilemap[0x2C0]);
+            else
+                DmaTransfer(3, PAUSE_SCREEN_EWRAM.visorOverlayTilemap, VRAM_BASE + 0xC800, sizeof(PAUSE_SCREEN_EWRAM.visorOverlayTilemap), 16);
             PauseScreenUpdateBottomVisorOverlay(2, 2);
         }
 #else
@@ -2962,8 +2988,10 @@ void PauseScreenInit(void)
             }
             PauseScreenUpdateBottomVisorOverlay(2, 2);
         }
-        DmaTransfer(3, PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000, 0x500, 16);
-        BitFill(3, 0, VRAM_BASE + 0xD500, 0x300, 16);
+        if (IS_NDS())
+            nds_upload_visor_bg2_32x24(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, 0u);
+        else
+            DmaTransfer(3, PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000, sizeof(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap), 16);
 #else
         DmaTransfer(3, PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000,
             sizeof(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap), 16);
@@ -3314,7 +3342,8 @@ void PauseScreenUpdateBottomVisorOverlay(u8 param_1, u8 param_2)
     u16* src;
 
 #if defined(NDS) || defined(DUAL_MODE)
-    dst = IS_NDS() ? (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xCC40) : (u16*)(VRAM_BASE + 0xCC40);
+    /* On NDS 32x24 visor, bottom SELECT/A prompts sit at sy=21..22 -> tm_y=19..20 (VRAM_BASE + 0xCCC0) */
+    dst = IS_NDS() ? (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xCCC0) : (u16*)(VRAM_BASE + 0xCC40);
 #else
     dst = VRAM_BASE + 0xCC40;
 #endif
@@ -3344,10 +3373,18 @@ void PauseScreenUpdateBottomVisorOverlay(u8 param_1, u8 param_2)
 
     if (idx0 >= 0)
     {
+#if defined(NDS) || defined(DUAL_MODE)
+        u32 aCol = IS_NDS() ? 0x17u : 0x16u;
+        dst[aCol] = src[idx0 + 0];
+        dst[aCol + 1] = src[idx0 + 1];
+        dst[aCol + 32] = src[idx0 + 0 + 32];
+        dst[aCol + 1 + 32] = src[idx0 + 1 + 32];
+#else
         dst[0x16] = src[idx0 + 0];
         dst[0x17] = src[idx0 + 1];
         dst[0x16 + 32] = src[idx0 + 0 + 32];
         dst[0x17 + 32] = src[idx0 + 1 + 32];
+#endif
     }
 
     if (idx1 >= 0)
@@ -3938,9 +3975,21 @@ void PauseScreenUpdateTopVisorOverlay(u8 oamId)
     }
 
     if (oamId == OVERLAY_OAM_ID_R_PROMPT_PRESSED)
+    {
         offset = 1;
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS())
+            PAUSE_SCREEN_DATA.overlayOam[1].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE + 8 * PIXEL_SIZE;
+#endif
+    }
     else if (oamId == OVERLAY_OAM_ID_L_PROMPT_PRESSED)
+    {
         offset = 2;
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS())
+            PAUSE_SCREEN_DATA.overlayOam[1].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE - 8 * PIXEL_SIZE;
+#endif
+    }
     else if (oamId == 0)
 #if defined(NDS) || defined(DUAL_MODE)
         offset = IS_NDS() ? 1 : 0;
@@ -3950,6 +3999,11 @@ void PauseScreenUpdateTopVisorOverlay(u8 oamId)
     else
         offset = 3;
 
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+        nds_upload_visor_top_32x24(&PAUSE_SCREEN_EWRAM.visorOverlayTilemap[0x280 + offset * 0x40]);
+    else
+#endif
     DmaTransfer(3, &PAUSE_SCREEN_EWRAM.visorOverlayTilemap[0x280 + offset * 0x40], VRAM_BASE + 0xC800, 0x80, 16);
 }
 
@@ -4468,8 +4522,10 @@ s32 PauseScreenQuitEasySleep(void)
 
         case 3:
 #if defined(NDS) || defined(DUAL_MODE)
-            DMA3_COPY_16(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000, 0x500 / sizeof(u16));
-            BitFill(3, 0, VRAM_BASE + 0xD500, 0x300, 16);
+            if (IS_NDS())
+                nds_upload_visor_bg2_32x24(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, 0u);
+            else
+                DMA3_COPY_16(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000, ARRAY_SIZE(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap));
 #else
             DMA3_COPY_16(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000, ARRAY_SIZE(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap));
 #endif

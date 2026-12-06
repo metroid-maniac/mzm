@@ -459,31 +459,31 @@ const IntroTextAction sIntroDefeatTheActions[50] = {
 const u32 sIntroTextAndShipFlyingInGfx[1310] = {
     #include "extracted/data/intro/text_and_ship.gfx.lz.inc"
 };
-const u32 sIntroSpaceBackgroundGfx[3181] = {
+const u32 sIntroSpaceBackgroundGfx[] = {
     #include "extracted/data/intro/space_background.gfx.lz.inc"
 };
-const u32 sIntroSpaceBackgroundTileTable[577] = {
+const u32 sIntroSpaceBackgroundTileTable[] = {
     #include "extracted/data/intro/space_background.tt.inc"
 };
-const u32 sIntroSamusInHerShipGfx[4800] = {
+const u32 sIntroSamusInHerShipGfx[] = {
     #include "extracted/data/intro/samus_in_her_ship.gfx.lz.inc"
 };
-const u32 sIntroSamusInHerShipTileTable[418] = {
+const u32 sIntroSamusInHerShipTileTable[] = {
     #include "extracted/data/intro/samus_in_her_ship.tt.inc"
 };
 const u32 sIntroSamusShipViewOfZebesGfx[1224] = {
     #include "extracted/data/intro/samus_ship_view_of_zebes.gfx.lz.inc"
 };
-const u32 sIntroViewOfZebesGfx[2986] = {
+const u32 sIntroViewOfZebesGfx[] = {
     #include "extracted/data/intro/view_of_zebes.gfx.lz.inc"
 };
-const u32 sIntroViewOfZebesTileTable[577] = {
+const u32 sIntroViewOfZebesTileTable[] = {
     #include "extracted/data/intro/view_of_zebes.tt.inc"
 };
-const u32 sIntroMotherBrainGfx[5004] = {
+const u32 sIntroMotherBrainGfx[] = {
     #include "extracted/data/intro/mother_brain.gfx.lz.inc"
 };
-const u32 sIntroMotherBrainTileTable[577] = {
+const u32 sIntroMotherBrainTileTable[] = {
     #include "extracted/data/intro/mother_brain.tt.inc"
 };
 const u32 sIntroFuzzGfx[5224] = {

@@ -822,8 +822,13 @@ void InGameCutsceneCheckPlayOnTransition(void)
             gCurrentRoomEntry.bg0Prop = BG_PROP_CLOSE_UP;
             gCurrentRoomEntry.bg0Size = BGCNT_SIZE_256x256;
 
+#if defined(NDS) || defined(DUAL_MODE)
+            gBg0XPosition = IS_NDS() ? (248 * PIXEL_SIZE) : 0;
+            gBg0YPosition = IS_NDS() ? (240 * PIXEL_SIZE) : 0;
+#else
             gBg0XPosition = 0;
             gBg0YPosition = 0;
+#endif
 
             // Setup fade and blending
             gIoRegistersBackup.BLDALPHA_NonGameplay_EVA = gDefaultTransparency.evaCoef = 4;

@@ -690,6 +690,30 @@ void ProjectileDraw(struct ProjectileData* pProj)
                 
                 gOamData[prevSlot + i].split.y = yPosition - (part1 + offset * 8);
             }
+
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS())
+            {
+                s32 partY;
+                s32 boxHeight;
+                s32 screenY;
+
+                shape = gOamData[prevSlot + i].split.shape;
+                size = gOamData[prevSlot + i].split.size;
+                partY = (s8)(part1 & 0xFF);
+                boxHeight = sOamYFlipOffsets[shape][size] * 8;
+                if (yFlip)
+                    screenY = (s16)yPosition - (partY + boxHeight);
+                else
+                    screenY = (s16)yPosition + partY;
+
+                if (screenY + boxHeight <= 0 || screenY >= VIEWPORT_SIZE_Y)
+                {
+                    gOamData[prevSlot + i].split.affineMode = OAM_AFFINE_MODE_DISABLE_RENDERING;
+                    gOamData[prevSlot + i].split.y = VIEWPORT_SIZE_Y;
+                }
+            }
+#endif
             
             dst++;
         }

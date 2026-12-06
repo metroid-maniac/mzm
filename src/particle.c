@@ -191,9 +191,11 @@ void ParticleDraw(struct ParticleEffect* pParticle)
 
         for (i = 0; i < partCount; i++)
         {
-            part = *src++;
-            *dst++ = part;
-            gOamData[prevSlot + i].split.y = part + yPosition;
+            u16 part1;
+
+            part1 = *src++;
+            *dst++ = part1;
+            gOamData[prevSlot + i].split.y = part1 + yPosition;
 
             part = *src++;
             *dst++ = part;
@@ -209,6 +211,24 @@ void ParticleDraw(struct ParticleEffect* pParticle)
                 size = gOamData[prevSlot + i].split.size;
                 gOamData[prevSlot + i].split.x = xPosition - (part + sOamXFlipOffsets[shape][size] * 8);
             }
+
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS() && !(pParticle->status & PARTICLE_STATUS_ABSOLUTE_POSITION))
+            {
+                s32 screenY;
+                s32 boxHeight;
+
+                shape = gOamData[prevSlot + i].split.shape;
+                size = gOamData[prevSlot + i].split.size;
+                boxHeight = sOamYFlipOffsets[shape][size] * 8;
+                screenY = (s16)yPosition + (s8)(part1 & 0xFF);
+                if (screenY + boxHeight <= 0 || screenY >= VIEWPORT_SIZE_Y)
+                {
+                    gOamData[prevSlot + i].split.affineMode = OAM_AFFINE_MODE_DISABLE_RENDERING;
+                    gOamData[prevSlot + i].split.y = VIEWPORT_SIZE_Y;
+                }
+            }
+#endif
             
             dst++;
         }

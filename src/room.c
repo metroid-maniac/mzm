@@ -78,6 +78,10 @@ const struct RoomEntryRom* sAreaRoomEntryPointers[AREA_ENTRY_COUNT] = {
  */
 void RoomLoad(void)
 {
+#if NDS_DIAGNOSTIC
+    if (gMainGameMode == GM_DEMO)
+        nds_diagnostic_checkpoint(0xD300u);
+#endif
     ClipdataSetupCode();
     RoomReset();
 
@@ -130,8 +134,20 @@ void RoomLoad(void)
         PlayMusic(MUSIC_CHOZO_RUINS, 0x10);
 
     // Load graphics
+#if NDS_DIAGNOSTIC
+    if (gMainGameMode == GM_DEMO)
+        nds_diagnostic_checkpoint(0xD310u);
+#endif
     RoomLoadTileset();
+#if NDS_DIAGNOSTIC
+    if (gMainGameMode == GM_DEMO)
+        nds_diagnostic_checkpoint(0xD311u);
+#endif
     RoomLoadBackgrounds();
+#if NDS_DIAGNOSTIC
+    if (gMainGameMode == GM_DEMO)
+        nds_diagnostic_checkpoint(0xD312u);
+#endif
     RoomRemoveNeverReformBlocksAndCollectedTanks();
     gPreviousXPosition = gSamusData.xPosition;
     gPreviousYPosition = gSamusData.yPosition;

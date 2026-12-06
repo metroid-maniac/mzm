@@ -1,4 +1,5 @@
 #include "oam.h"
+#include "data/sprite_data.h"
 #include "sprite_debris.h"
 #include "data/particle_data.h"
 #include "data/spriteset.h"
@@ -332,6 +333,22 @@ void SpriteDebrisDraw(struct SpriteDebris* pDebris)
             gOamData[currSlot].split.y = part1 + yPosition; // Update y position
             gOamData[currSlot].split.x = MOD_AND(part2 + xPosition, 0x200); // Update and wrap x position
             gOamData[currSlot].split.priority = bgPriority;
+
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS())
+            {
+                u32 shape = gOamData[currSlot].split.shape;
+                u32 size = gOamData[currSlot].split.size;
+                s32 boxHeight = sOamYFlipOffsets[shape][size] * 8;
+                s32 screenY = (s16)yPosition + (s8)(part1 & 0xFF);
+
+                if (screenY + boxHeight <= 0 || screenY >= VIEWPORT_SIZE_Y)
+                {
+                    gOamData[currSlot].split.affineMode = OAM_AFFINE_MODE_DISABLE_RENDERING;
+                    gOamData[currSlot].split.y = VIEWPORT_SIZE_Y;
+                }
+            }
+#endif
 
             dst += sizeof(*dst);
         }
