@@ -1,0 +1,2558 @@
+[
+  {
+    "category": "intro",
+    "name": "samus_eye_close_up",
+    "gfx": "close_up/close_up.gfx.lz",
+    "tt": "close_up/background.tt",
+    "pal": "close_up/palette.pal",
+    "scroll": "static (in-game BG0 close-up + animated eyes.tt)",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Samus eye-opening scene at game start (runs during GM_INGAME via BG_PROP_CLOSE_UP; pal bank 7+, tile_offset 128; 256 free slots at 768..1023; needs BG0 offset (-8,-16) or native 256x192 alignment)",
+    "orig_file": "port/assets/viewport_256x192/intro/samus_eye_close_up_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/intro/samus_eye_close_up_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "intro",
+    "name": "space_background",
+    "gfx": "intro/space_background.gfx.lz",
+    "tt": "intro/space_background.tt",
+    "pal": "intro/text_and_ship.pal",
+    "scroll": "static",
+    "gfx_tiles": 1024,
+    "max_cb_tiles": 1024,
+    "free_slots": 0,
+    "margin_tiles": 168,
+    "pal_banks": [
+      5
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Ship flying towards camera; 1024/1024 tiles used -> Mode 3 bitmap or tile deduplication",
+    "orig_file": "port/assets/viewport_256x192/intro/space_background_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/intro/space_background_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "intro",
+    "name": "samus_in_her_ship",
+    "gfx": "intro/samus_in_her_ship.gfx.lz",
+    "tt": "intro/samus_in_her_ship.tt",
+    "pal": "intro/samus_in_her_ship.pal",
+    "scroll": "1px shake",
+    "gfx_tiles": 736,
+    "max_cb_tiles": 1024,
+    "free_slots": 288,
+    "margin_tiles": 168,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "288 free slots for 168 margin tiles -> fits natively in 4bpp!",
+    "orig_file": "port/assets/viewport_256x192/intro/samus_in_her_ship_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/intro/samus_in_her_ship_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "intro",
+    "name": "view_of_zebes",
+    "gfx": "intro/view_of_zebes.gfx.lz",
+    "tt": "intro/view_of_zebes.tt",
+    "pal": "intro/view_of_zebes.pal",
+    "scroll": "horizontal scroll (32 tiles wide)",
+    "gfx_tiles": 672,
+    "max_cb_tiles": 1024,
+    "free_slots": 352,
+    "margin_tiles": 128,
+    "pal_banks": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Already 256px wide (32 tiles) for horizontal scroll; only needs +16px top/bottom (64 margin tiles, 352 free!)",
+    "orig_file": "port/assets/viewport_256x192/intro/view_of_zebes_orig_256x160.png",
+    "canvas_file": "port/assets/viewport_256x192/intro/view_of_zebes_256x192.png",
+    "orig_size": [
+      256,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      0,
+      0,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "intro",
+    "name": "mother_brain",
+    "gfx": "intro/mother_brain.gfx.lz",
+    "tt": "intro/mother_brain.tt",
+    "pal": "intro/mother_brain.pal",
+    "scroll": "vertical scroll (VOFS 96->0, 256px tall)",
+    "gfx_tiles": 1024,
+    "max_cb_tiles": 1024,
+    "free_slots": 0,
+    "margin_tiles": 64,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Full 32-tile tall (256px) vertical scroll! Needs +8px left/right; check if VOFS range needs top/bottom too",
+    "orig_file": "port/assets/viewport_256x192/intro/mother_brain_orig_240x256.png",
+    "canvas_file": "port/assets/viewport_256x192/intro/mother_brain_256x256.png",
+    "orig_size": [
+      240,
+      256
+    ],
+    "target_size": [
+      256,
+      256
+    ],
+    "padding": [
+      8,
+      8,
+      0,
+      0
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "enter_tourian_bg",
+    "gfx": "cutscenes/enter_tourian/background.gfx.lz",
+    "tt": "cutscenes/enter_tourian/background.tt",
+    "pal": "cutscenes/enter_tourian/background.pal",
+    "scroll": "horizontal scroll",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 128,
+    "pal_banks": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "BG3 parallax cave behind Metroid tubes; 32 tiles wide, needs +16px top/bottom (384 free slots)",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/enter_tourian_bg_orig_256x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/enter_tourian_bg_256x192.png",
+    "orig_size": [
+      256,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      0,
+      0,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "enter_tourian_fg",
+    "gfx": "cutscenes/enter_tourian/foreground.gfx.lz",
+    "tt": "cutscenes/enter_tourian/foreground.tt",
+    "pal": "cutscenes/enter_tourian/background.pal",
+    "scroll": "horizontal scroll",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 128,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "BG1 foreground Metroid tubes; 32 tiles wide, needs +16px top/bottom (384 free slots)",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/enter_tourian_fg_orig_256x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/enter_tourian_fg_256x192.png",
+    "orig_size": [
+      256,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      0,
+      0,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "mecha_sees_samus",
+    "gfx": "cutscenes/mecha_sees_samus/metal.gfx.lz",
+    "tt": "cutscenes/mecha_sees_samus/metal.tt",
+    "pal": "cutscenes/mecha_sees_samus/palette.pal",
+    "scroll": "static",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Static 240x160 metal head; 384 free slots for 168 margin tiles -> exact 4bpp!",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/mecha_sees_samus_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/mecha_sees_samus_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "ridley_in_space_space_bg",
+    "gfx": "cutscenes/ridley_in_space/space_background.gfx.lz",
+    "tt": "cutscenes/ridley_in_space/s_pace_background.tt",
+    "pal": "cutscenes/ridley_in_space/space_background.pal",
+    "scroll": "slow V/H scroll",
+    "gfx_tiles": 1024,
+    "max_cb_tiles": 1024,
+    "free_slots": 0,
+    "margin_tiles": 128,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Stage 1 & 4 BG3 deep space behind Mother Ship; 1024/1024 tiles -> Mode 3 bitmap or tile dedup",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/ridley_in_space_space_bg_orig_256x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/ridley_in_space_space_bg_256x192.png",
+    "orig_size": [
+      256,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      0,
+      0,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "ridley_in_space_ship_interior_2",
+    "gfx": "cutscenes/ridley_in_space/ship_interior_2.gfx.lz",
+    "tt": "cutscenes/ridley_in_space/ship_interior_2.tt",
+    "pal": "cutscenes/ridley_in_space/ship_interior.pal",
+    "scroll": "static",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Stage 3 BG3 background behind Ridley suspicious; 384 free slots",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/ridley_in_space_ship_interior_2_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/ridley_in_space_ship_interior_2_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "ridley_in_space_ridley_suspicious",
+    "gfx": "cutscenes/ridley_in_space/ridley_suspicious.gfx.lz",
+    "tt": "cutscenes/ridley_in_space/ridley_suspicious_eyes_open.tt",
+    "pal": "cutscenes/ridley_in_space/ship_interior.pal",
+    "scroll": "static (eyes open/squint crossfade)",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Stage 3 BG1/BG2 shared charblock; 384 free slots for margin tiles shared by both .tt",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/ridley_in_space_ridley_suspicious_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/ridley_in_space_ridley_suspicious_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "ridley_in_space_ship_interior_scroll",
+    "gfx": "cutscenes/ridley_in_space/ship_interior.gfx.lz",
+    "tt": "cutscenes/ridley_in_space/ship_interior.tt",
+    "pal": "cutscenes/ridley_in_space/39d910.pal",
+    "scroll": "vertical scroll (32x64, Y=160->0)",
+    "gfx_tiles": 1024,
+    "max_cb_tiles": 1024,
+    "free_slots": 0,
+    "margin_tiles": 208,
+    "pal_banks": [
+      5
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Stage 2 BG3 red-alert interior; 1024/1024 tiles -> Mode 3 bitmap or margin dedup",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/ridley_in_space_ship_interior_scroll_orig_240x320.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/ridley_in_space_ship_interior_scroll_256x352.png",
+    "orig_size": [
+      240,
+      320
+    ],
+    "target_size": [
+      256,
+      352
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "ridley_in_space_ridley_sitting",
+    "gfx": "cutscenes/ridley_in_space/ridley_sitting.gfx.lz",
+    "tt": "cutscenes/ridley_in_space/ridley_sitting.tt",
+    "pal": "cutscenes/ridley_in_space/39d910.pal",
+    "scroll": "vertical scroll (32x64, Y=160->0)",
+    "gfx_tiles": 768,
+    "max_cb_tiles": 1024,
+    "free_slots": 256,
+    "margin_tiles": 208,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Stage 2 BG1 Ridley on throne; 768/1024 tiles (256 free slots)",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/ridley_in_space_ridley_sitting_orig_240x320.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/ridley_in_space_ridley_sitting_256x352.png",
+    "orig_size": [
+      240,
+      320
+    ],
+    "target_size": [
+      256,
+      352
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "ridley_landing_zebes_space",
+    "gfx": "cutscenes/ridley_landing/zebes_background.gfx.lz",
+    "tt": "cutscenes/ridley_landing/zebes_background.tt",
+    "pal": "cutscenes/ridley_landing/3a09d4.pal",
+    "scroll": "horizontal scroll",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 128,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Stage 1 BG3 Zebes in space; 32 tiles wide, needs +16px top/bottom (384 free slots)",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/ridley_landing_zebes_space_orig_256x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/ridley_landing_zebes_space_256x192.png",
+    "orig_size": [
+      256,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      0,
+      0,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "ridley_landing_mothership_bg",
+    "gfx": "cutscenes/ridley_landing/cutscene_zebes_mother_ship_background.gfx.lz",
+    "tt": "cutscenes/ridley_landing/cutscene_zebes_mother_ship_background.tt",
+    "pal": "cutscenes/ridley_landing/cutscene_zebes.pal",
+    "scroll": "vertical scroll (32x64)",
+    "gfx_tiles": 1024,
+    "max_cb_tiles": 1024,
+    "free_slots": 0,
+    "margin_tiles": 208,
+    "pal_banks": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Stage 2 BG3 sky/mountains during landing; 1024/1024 tiles",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/ridley_landing_mothership_bg_orig_240x320.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/ridley_landing_mothership_bg_256x352.png",
+    "orig_size": [
+      240,
+      320
+    ],
+    "target_size": [
+      256,
+      352
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "ridley_landing_ridley_flying",
+    "gfx": "cutscenes/ridley_landing/ridley_flying_background.gfx.lz",
+    "tt": "cutscenes/ridley_landing/ridley_flying_background.tt",
+    "pal": "cutscenes/ridley_landing/sky_background.pal",
+    "scroll": "static",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Stage 3 BG3 sky behind flying Ridley; 384 free slots -> exact 4bpp!",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/ridley_landing_ridley_flying_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/ridley_landing_ridley_flying_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "ridley_spawn_bg",
+    "gfx": "cutscenes/ridley_spawn/background.gfx.lz",
+    "tt": "cutscenes/ridley_spawn/background.tt",
+    "pal": "cutscenes/ridley_spawn/background.pal",
+    "scroll": "static",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      10,
+      11,
+      12
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Stage 1 & 3 BG3 Ridley lair; 384 free slots -> exact 4bpp!",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/ridley_spawn_bg_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/ridley_spawn_bg_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "ridley_spawn_samus_helmet",
+    "gfx": "cutscenes/ridley_spawn/samus_helmet_face.gfx.lz",
+    "tt": "cutscenes/ridley_spawn/samus_helmet.tt",
+    "pal": "cutscenes/ridley_spawn/background.pal",
+    "scroll": "static",
+    "gfx_tiles": 960,
+    "max_cb_tiles": 1024,
+    "free_slots": 64,
+    "margin_tiles": 168,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Stage 2 BG1 helmet (shares CB0 with BG2 face, 64 free slots -> clustered 4bpp or Mode 3)",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/ridley_spawn_samus_helmet_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/ridley_spawn_samus_helmet_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "kraid_rising_close_up",
+    "gfx": "cutscenes/kraid_rising/close_up.gfx.lz",
+    "tt": "cutscenes/kraid_rising/kraid_close_up_eyes_opened.tt",
+    "pal": "cutscenes/kraid_rising/close_up.pal",
+    "scroll": "static (4 eye frames)",
+    "gfx_tiles": 896,
+    "max_cb_tiles": 1024,
+    "free_slots": 128,
+    "margin_tiles": 168,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pack_mode": "4bpp_tilemap_clustered",
+    "notes": "Stage 1 Kraid face close-up; 128 free slots for 168 margin tiles -> clustered 4bpp (shared by all 4 .tt)",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/kraid_rising_close_up_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/kraid_rising_close_up_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "kraid_rising_cave_bg",
+    "gfx": "cutscenes/kraid_rising/cave_background.gfx.lz",
+    "tt": "cutscenes/kraid_rising/cave_background.tt",
+    "pal": "cutscenes/kraid_rising/rising.pal",
+    "scroll": "vertical shake",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      5
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Stage 2 BG3 cave; 384 free slots -> exact 4bpp!",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/kraid_rising_cave_bg_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/kraid_rising_cave_bg_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "mother_brain_tank_view",
+    "gfx": "cutscenes/mother_brain_close_up/tank_view.gfx.lz",
+    "tt": "cutscenes/mother_brain_close_up/tank_view.tt",
+    "pal": "cutscenes/mother_brain_close_up/tank_view.pal",
+    "scroll": "static",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Stage 1 BG3 tank view; 384 free slots -> exact 4bpp!",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/mother_brain_tank_view_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/mother_brain_tank_view_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "mother_brain_eye_bg",
+    "gfx": "cutscenes/mother_brain_close_up/mother_brain.gfx.lz",
+    "tt": "cutscenes/mother_brain_close_up/mother_brain.tt",
+    "pal": "cutscenes/mother_brain_close_up/palette.pal",
+    "scroll": "static",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Stage 2 BG3 Mother Brain close-up; 384 free slots -> exact 4bpp!",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/mother_brain_eye_bg_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/mother_brain_eye_bg_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "mother_brain_samus_bg",
+    "gfx": "cutscenes/mother_brain_close_up/background.gfx.lz",
+    "tt": "cutscenes/mother_brain_close_up/background.tt",
+    "pal": "cutscenes/mother_brain_close_up/background.pal",
+    "scroll": "static",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Stage 3 BG0 Tourian bg behind Samus; 384 free slots -> exact 4bpp!",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/mother_brain_samus_bg_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/mother_brain_samus_bg_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "samus_in_blue_ship",
+    "gfx": "cutscenes/samus_in_blue_ship/samus.gfx.lz",
+    "tt": "cutscenes/samus_in_blue_ship/ship.tt",
+    "pal": "cutscenes/samus_in_blue_ship/ship.pal",
+    "scroll": "horizontal shake",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "BG3 cockpit; 384 free slots -> exact 4bpp!",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/samus_in_blue_ship_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/samus_in_blue_ship_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "getting_fully_powered_suit_bg",
+    "gfx": "cutscenes/getting_fully_powered_suit/background.gfx.lz",
+    "tt": "cutscenes/getting_fully_powered_suit/background.tt",
+    "pal": "cutscenes/getting_fully_powered_suit/palette.pal",
+    "scroll": "vertical scroll (32x64, Y=160->0)",
+    "gfx_tiles": 768,
+    "max_cb_tiles": 1024,
+    "free_slots": 256,
+    "margin_tiles": 208,
+    "pal_banks": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "BG3 temple bg behind Samus; 256 free slots",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/getting_fully_powered_suit_bg_orig_240x320.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/getting_fully_powered_suit_bg_256x352.png",
+    "orig_size": [
+      240,
+      320
+    ],
+    "target_size": [
+      256,
+      352
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "before_ruins_test_left_wall",
+    "gfx": "cutscenes/before_ruins_test/left_side_chozo_wall.gfx.lz",
+    "tt": "cutscenes/before_ruins_test/left_side_chozo_wall.tt",
+    "pal": "cutscenes/before_ruins_test/chozo_wall_sides.pal",
+    "scroll": "static",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Stage 1 BG3 left Chozo wall; 384 free slots -> exact 4bpp!",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/before_ruins_test_left_wall_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/before_ruins_test_left_wall_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "before_ruins_test_right_wall",
+    "gfx": "cutscenes/before_ruins_test/right_side_chozo_wall.gfx.lz",
+    "tt": "cutscenes/before_ruins_test/right_side_chozo_wall.tt",
+    "pal": "cutscenes/before_ruins_test/chozo_wall_sides.pal",
+    "scroll": "static",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Stage 1 BG2 right Chozo wall; 384 free slots -> exact 4bpp!",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/before_ruins_test_right_wall_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/before_ruins_test_right_wall_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "before_ruins_test_chozo_wall_bg",
+    "gfx": "cutscenes/before_ruins_test/chozo_wall_background.gfx.lz",
+    "tt": "cutscenes/before_ruins_test/chozo_wall_background.tt",
+    "pal": "cutscenes/before_ruins_test/chozo_wall.pal",
+    "scroll": "vertical scroll (Y=0->160)",
+    "gfx_tiles": 1024,
+    "max_cb_tiles": 1024,
+    "free_slots": 0,
+    "margin_tiles": 64,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Stage 2 BG3 Chozo wall; 1024/1024 tiles -> Mode 3 bitmap",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/before_ruins_test_chozo_wall_bg_orig_240x256.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/before_ruins_test_chozo_wall_bg_256x256.png",
+    "orig_size": [
+      240,
+      256
+    ],
+    "target_size": [
+      256,
+      256
+    ],
+    "padding": [
+      8,
+      8,
+      0,
+      0
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "before_ruins_test_young_samus",
+    "gfx": "cutscenes/before_ruins_test/young_samus_close_up.gfx.lz",
+    "tt": "cutscenes/before_ruins_test/young_samus_close_up.tt",
+    "pal": "cutscenes/before_ruins_test/samus_close_up.pal",
+    "scroll": "static",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Stage 3 BG0 young Samus close-up; 384 free slots -> exact 4bpp!",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/before_ruins_test_young_samus_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/before_ruins_test_young_samus_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "before_ruins_test_samus_close_up",
+    "gfx": "cutscenes/before_ruins_test/samus_close_up.gfx.lz",
+    "tt": "cutscenes/before_ruins_test/samus_close_up_eyes_opened.tt",
+    "pal": "cutscenes/before_ruins_test/samus_close_up.pal",
+    "scroll": "static (eyes closed/opened/outline crossfade)",
+    "gfx_tiles": 1024,
+    "max_cb_tiles": 1024,
+    "free_slots": 0,
+    "margin_tiles": 168,
+    "pal_banks": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Stage 3 BG1/2/3 adult Samus close-up; 1024/1024 tiles -> Mode 3 bitmap",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/before_ruins_test_samus_close_up_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/before_ruins_test_samus_close_up_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "cutscenes",
+    "name": "statue_opening_room",
+    "gfx": "cutscenes/statue_opening/room.gfx.lz",
+    "tt": "cutscenes/statue_opening/room.tt",
+    "pal": "cutscenes/statue_opening/palette.pal",
+    "scroll": "vertical scroll (Y=96->0)",
+    "gfx_tiles": 832,
+    "max_cb_tiles": 1024,
+    "free_slots": 192,
+    "margin_tiles": 64,
+    "pal_banks": [
+      4,
+      7
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "BG1 Tourian statue room (gfx loaded at tile 192, 832 tiles -> 191 free slots in 0..191)",
+    "orig_file": "port/assets/viewport_256x192/cutscenes/statue_opening_room_orig_240x256.png",
+    "canvas_file": "port/assets/viewport_256x192/cutscenes/statue_opening_room_256x256.png",
+    "orig_size": [
+      240,
+      256
+    ],
+    "target_size": [
+      256,
+      256
+    ],
+    "padding": [
+      8,
+      8,
+      0,
+      0
+    ]
+  },
+  {
+    "category": "escapes",
+    "name": "chozodia_escape_samus_in_blue_ship",
+    "gfx": "chozodia_escape/samus_in_blue_ship.gfx.lz",
+    "tt": "chozodia_escape/samus_in_blue_ship.tt",
+    "pal": "chozodia_escape/samus_in_blue_ship.pal",
+    "scroll": "static",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Chozodia escape cockpit close-up",
+    "orig_file": "port/assets/viewport_256x192/escapes/chozodia_escape_samus_in_blue_ship_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/escapes/chozodia_escape_samus_in_blue_ship_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "escapes",
+    "name": "chozodia_escape_crater_bg",
+    "gfx": "chozodia_escape/crater_background.gfx.lz",
+    "tt": "chozodia_escape/crater_background.tt",
+    "pal": "chozodia_escape/ship_exploding.pal",
+    "scroll": "static",
+    "gfx_tiles": 736,
+    "max_cb_tiles": 1024,
+    "free_slots": 288,
+    "margin_tiles": 168,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Chozodia escape Mother Ship crater explosion background",
+    "orig_file": "port/assets/viewport_256x192/escapes/chozodia_escape_crater_bg_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/escapes/chozodia_escape_crater_bg_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "escapes",
+    "name": "tourian_escape_samus_in_ship_suit",
+    "gfx": "tourian_escape/samus_in_her_ship_suit.gfx.lz",
+    "tt": "tourian_escape/samus_in_her_ship_suit.tt",
+    "pal": "tourian_escape/samus_in_her_ship_power_suit.pal",
+    "scroll": "static",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Tourian escape Samus in gunship (Power/Varia suit)",
+    "orig_file": "port/assets/viewport_256x192/escapes/tourian_escape_samus_in_ship_suit_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/escapes/tourian_escape_samus_in_ship_suit_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "escapes",
+    "name": "tourian_escape_samus_in_ship_suitless",
+    "gfx": "tourian_escape/samus_in_her_ship_suitless.gfx.lz",
+    "tt": "tourian_escape/samus_in_her_ship_suitless_eyes_opened.tt",
+    "pal": "tourian_escape/samus_in_her_ship_suitless.pal",
+    "scroll": "static",
+    "gfx_tiles": 736,
+    "max_cb_tiles": 1024,
+    "free_slots": 288,
+    "margin_tiles": 168,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Tourian escape Samus suitless in gunship",
+    "orig_file": "port/assets/viewport_256x192/escapes/tourian_escape_samus_in_ship_suitless_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/escapes/tourian_escape_samus_in_ship_suitless_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "escapes",
+    "name": "tourian_escape_samus_surrounded",
+    "gfx": "tourian_escape/samus_surrounded_background.gfx.lz",
+    "tt": "tourian_escape/samus_surrounded_background.tt",
+    "pal": "tourian_escape/samus_surrounded.pal",
+    "scroll": "static",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      0,
+      1,
+      2
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Tourian escape Samus surrounded by Space Pirates",
+    "orig_file": "port/assets/viewport_256x192/escapes/tourian_escape_samus_surrounded_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/escapes/tourian_escape_samus_surrounded_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "escapes",
+    "name": "tourian_escape_samus_looking_at_mothership",
+    "gfx": "tourian_escape/samus_looking_at_mother_ship.gfx.lz",
+    "tt": "tourian_escape/samus_looking_at_mother_ship.tt",
+    "pal": "tourian_escape/samus_looking_at_mother_ship.pal",
+    "scroll": "static",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Tourian escape Samus looking up at Pirate Mother Ship",
+    "orig_file": "port/assets/viewport_256x192/escapes/tourian_escape_samus_looking_at_mothership_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/escapes/tourian_escape_samus_looking_at_mothership_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "menus",
+    "name": "game_over_bg",
+    "gfx": "menus/game_over/text_and_background.gfx.lz",
+    "tt": "menus/game_over/background.tt",
+    "pal": "menus/game_over/palette.pal",
+    "scroll": "static (dynamic palette pulse)",
+    "gfx_tiles": 768,
+    "max_cb_tiles": 1024,
+    "free_slots": 256,
+    "margin_tiles": 168,
+    "pal_banks": [
+      1
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "Game Over background behind Samus; fits directly in 4bpp!",
+    "orig_file": "port/assets/viewport_256x192/menus/game_over_bg_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/menus/game_over_bg_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "ending_cutscene",
+    "name": "credits_chozo_wall_full",
+    "gfx": "ending/credits_chozo_wall_background.gfx.lz + ending/credits_chozo_wall_bottom.gfx.lz",
+    "tt": "ending/credits_chozo_wall_background.tt + ending/credits_chozo_wall_bottom.tt",
+    "pal": "ending/credits_chozo_wall.pal",
+    "scroll": "vertical scroll (VOFS 0->224, 384px tall)",
+    "gfx_tiles": 1536,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "BG2 (top 256px) + BG3 (bottom 128px) scrolling Chozo wall during/after credits",
+    "orig_file": "port/assets/viewport_256x192/ending_cutscene/credits_chozo_wall_full_orig_240x384.png",
+    "canvas_file": "port/assets/viewport_256x192/ending_cutscene/credits_chozo_wall_full_256x416.png",
+    "orig_size": [
+      240,
+      384
+    ],
+    "target_size": [
+      256,
+      416
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "ending_cutscene",
+    "name": "credits_chozo_wall_bottom_zoomed",
+    "gfx": "ending/credits_chozo_wall_bottom_zoomed.gfx.lz",
+    "tt": "ending/credits_chozo_wall_bottom_zoomed.tt",
+    "pal": "ending/credits_chozo_wall.pal",
+    "scroll": "static",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 168,
+    "pal_banks": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "BG0 zoomed wall before drawing reveal; 384 free slots -> exact 4bpp!",
+    "orig_file": "port/assets/viewport_256x192/ending_cutscene/credits_chozo_wall_bottom_zoomed_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/ending_cutscene/credits_chozo_wall_bottom_zoomed_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "ending_cutscene",
+    "name": "credits_chozo_drawing",
+    "gfx": "ending/credits_chozo_drawing.gfx.lz",
+    "tt": "ending/credits_chozo_drawing.tt",
+    "pal": "ending/credits_chozo_wall.pal",
+    "scroll": "static",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 896,
+    "free_slots": 256,
+    "margin_tiles": 168,
+    "pal_banks": [
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "BG1 young Samus Chozo drawing; 256 free slots (before SB26) -> exact 4bpp!",
+    "orig_file": "port/assets/viewport_256x192/ending_cutscene/credits_chozo_drawing_orig_240x160.png",
+    "canvas_file": "port/assets/viewport_256x192/ending_cutscene/credits_chozo_drawing_256x192.png",
+    "orig_size": [
+      240,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "ending_cutscene",
+    "name": "samus_posing_space_bg",
+    "gfx": "ending/samus_posing_space_background.gfx.lz",
+    "tt": "ending/samus_posing_space_background.tt",
+    "pal": "ending/posing.pal",
+    "scroll": "horizontal scroll (32 tiles wide)",
+    "gfx_tiles": 640,
+    "max_cb_tiles": 1024,
+    "free_slots": 384,
+    "margin_tiles": 128,
+    "pal_banks": [
+      10,
+      11
+    ],
+    "pack_mode": "4bpp_tilemap_exact",
+    "notes": "BG3 space bg behind Samus posing (shares CB0..1 with posing_1/3/5 -> 0 free slots, needs Mode 3 or tile dedup)",
+    "orig_file": "port/assets/viewport_256x192/ending_cutscene/samus_posing_space_bg_orig_256x160.png",
+    "canvas_file": "port/assets/viewport_256x192/ending_cutscene/samus_posing_space_bg_256x192.png",
+    "orig_size": [
+      256,
+      160
+    ],
+    "target_size": [
+      256,
+      192
+    ],
+    "padding": [
+      0,
+      0,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "ending_artwork",
+    "name": "ending_image_0",
+    "gfx": "ending/image_top_0.gfx.lz + ending/image_bottom_0.gfx.lz",
+    "tt": "ending/image_top_0.tt + ending/image_bottom_0.tt",
+    "pal": "ending/image_0.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Ending & Gallery illustration #0 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/ending_artwork/ending_image_0_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/ending_artwork/ending_image_0_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "ending_artwork",
+    "name": "ending_image_1",
+    "gfx": "ending/image_top_1.gfx.lz + ending/image_bottom_1.gfx.lz",
+    "tt": "ending/image_top_1.tt + ending/image_bottom_1.tt",
+    "pal": "ending/image_1.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Ending & Gallery illustration #1 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/ending_artwork/ending_image_1_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/ending_artwork/ending_image_1_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "ending_artwork",
+    "name": "ending_image_2",
+    "gfx": "ending/image_top_2.gfx.lz + ending/image_bottom_2.gfx.lz",
+    "tt": "ending/image_top_2.tt + ending/image_bottom_2.tt",
+    "pal": "ending/image_2.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Ending & Gallery illustration #2 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/ending_artwork/ending_image_2_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/ending_artwork/ending_image_2_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "ending_artwork",
+    "name": "ending_image_3",
+    "gfx": "ending/image_top_3.gfx.lz + ending/image_bottom_3.gfx.lz",
+    "tt": "ending/image_top_3.tt + ending/image_bottom_3.tt",
+    "pal": "ending/image_3.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Ending & Gallery illustration #3 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/ending_artwork/ending_image_3_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/ending_artwork/ending_image_3_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "ending_artwork",
+    "name": "ending_image_4",
+    "gfx": "ending/image_top_4.gfx.lz + ending/image_bottom_4.gfx.lz",
+    "tt": "ending/image_top_4.tt + ending/image_bottom_4.tt",
+    "pal": "ending/image_4.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Ending & Gallery illustration #4 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/ending_artwork/ending_image_4_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/ending_artwork/ending_image_4_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "ending_artwork",
+    "name": "ending_image_5",
+    "gfx": "ending/image_top_5.gfx.lz + ending/image_bottom_5.gfx.lz",
+    "tt": "ending/image_top_5.tt + ending/image_bottom_5.tt",
+    "pal": "ending/image_5.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Ending & Gallery illustration #5 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/ending_artwork/ending_image_5_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/ending_artwork/ending_image_5_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "ending_artwork",
+    "name": "ending_image_6",
+    "gfx": "ending/image_top_6.gfx.lz + ending/image_bottom_6.gfx.lz",
+    "tt": "ending/image_top_6.tt + ending/image_bottom_6.tt",
+    "pal": "ending/image_6.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Ending & Gallery illustration #6 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/ending_artwork/ending_image_6_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/ending_artwork/ending_image_6_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "ending_artwork",
+    "name": "ending_image_7",
+    "gfx": "ending/image_top_7.gfx.lz + ending/image_bottom_7.gfx.lz",
+    "tt": "ending/image_top_7.tt + ending/image_bottom_7.tt",
+    "pal": "ending/image_7.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Ending & Gallery illustration #7 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/ending_artwork/ending_image_7_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/ending_artwork/ending_image_7_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "fusion_gallery",
+    "name": "fusion_image_0",
+    "gfx": "fusion_gallery/image_0_top.gfx.lz + fusion_gallery/image_0_bottom.gfx.lz",
+    "tt": "fusion_gallery/image_0_top.tt + fusion_gallery/image_0_bottom.tt",
+    "pal": "fusion_gallery/image_0.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Fusion Gallery illustration #0 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_0_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_0_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "fusion_gallery",
+    "name": "fusion_image_1",
+    "gfx": "fusion_gallery/image_1_top.gfx.lz + fusion_gallery/image_1_bottom.gfx.lz",
+    "tt": "fusion_gallery/image_1_top.tt + fusion_gallery/image_1_bottom.tt",
+    "pal": "fusion_gallery/image_1.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Fusion Gallery illustration #1 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_1_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_1_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "fusion_gallery",
+    "name": "fusion_image_2",
+    "gfx": "fusion_gallery/image_2_top.gfx.lz + fusion_gallery/image_2_bottom.gfx.lz",
+    "tt": "fusion_gallery/image_2_top.tt + fusion_gallery/image_2_bottom.tt",
+    "pal": "fusion_gallery/image_2.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Fusion Gallery illustration #2 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_2_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_2_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "fusion_gallery",
+    "name": "fusion_image_3",
+    "gfx": "fusion_gallery/image_3_top.gfx.lz + fusion_gallery/image_3_bottom.gfx.lz",
+    "tt": "fusion_gallery/image_3_top.tt + fusion_gallery/image_3_bottom.tt",
+    "pal": "fusion_gallery/image_3.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Fusion Gallery illustration #3 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_3_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_3_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "fusion_gallery",
+    "name": "fusion_image_4",
+    "gfx": "fusion_gallery/image_4_top.gfx.lz + fusion_gallery/image_4_bottom.gfx.lz",
+    "tt": "fusion_gallery/image_4_top.tt + fusion_gallery/image_4_bottom.tt",
+    "pal": "fusion_gallery/image_4.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Fusion Gallery illustration #4 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_4_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_4_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "fusion_gallery",
+    "name": "fusion_image_5",
+    "gfx": "fusion_gallery/image_5_top.gfx.lz + fusion_gallery/image_5_bottom.gfx.lz",
+    "tt": "fusion_gallery/image_5_top.tt + fusion_gallery/image_5_bottom.tt",
+    "pal": "fusion_gallery/image_5.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Fusion Gallery illustration #5 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_5_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_5_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "fusion_gallery",
+    "name": "fusion_image_6",
+    "gfx": "fusion_gallery/image_6_top.gfx.lz + fusion_gallery/image_6_bottom.gfx.lz",
+    "tt": "fusion_gallery/image_6_top.tt + fusion_gallery/image_6_bottom.tt",
+    "pal": "fusion_gallery/image_6.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Fusion Gallery illustration #6 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_6_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_6_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "fusion_gallery",
+    "name": "fusion_image_7",
+    "gfx": "fusion_gallery/image_7_top.gfx.lz + fusion_gallery/image_7_bottom.gfx.lz",
+    "tt": "fusion_gallery/image_7_top.tt + fusion_gallery/image_7_bottom.tt",
+    "pal": "fusion_gallery/image_7.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Fusion Gallery illustration #7 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_7_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_7_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "fusion_gallery",
+    "name": "fusion_image_8",
+    "gfx": "fusion_gallery/image_8_top.gfx.lz + fusion_gallery/image_8_bottom.gfx.lz",
+    "tt": "fusion_gallery/image_8_top.tt + fusion_gallery/image_8_bottom.tt",
+    "pal": "fusion_gallery/image_8.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Fusion Gallery illustration #8 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_8_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_8_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "fusion_gallery",
+    "name": "fusion_image_9",
+    "gfx": "fusion_gallery/image_9_top.gfx.lz + fusion_gallery/image_9_bottom.gfx.lz",
+    "tt": "fusion_gallery/image_9_top.tt + fusion_gallery/image_9_bottom.tt",
+    "pal": "fusion_gallery/image_9.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Fusion Gallery illustration #9 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_9_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_9_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "fusion_gallery",
+    "name": "fusion_image_10",
+    "gfx": "fusion_gallery/image_10_top.gfx.lz + fusion_gallery/image_10_bottom.gfx.lz",
+    "tt": "fusion_gallery/image_10_top.tt + fusion_gallery/image_10_bottom.tt",
+    "pal": "fusion_gallery/image_10.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Fusion Gallery illustration #10 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_10_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_10_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "fusion_gallery",
+    "name": "fusion_image_11",
+    "gfx": "fusion_gallery/image_11_top.gfx.lz + fusion_gallery/image_11_bottom.gfx.lz",
+    "tt": "fusion_gallery/image_11_top.tt + fusion_gallery/image_11_bottom.tt",
+    "pal": "fusion_gallery/image_11.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Fusion Gallery illustration #11 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_11_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_11_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  },
+  {
+    "category": "fusion_gallery",
+    "name": "fusion_image_12",
+    "gfx": "fusion_gallery/image_12_top.gfx.lz + fusion_gallery/image_12_bottom.gfx.lz",
+    "tt": "fusion_gallery/image_12_top.tt + fusion_gallery/image_12_bottom.tt",
+    "pal": "fusion_gallery/image_12.pal",
+    "scroll": "vertical scroll (VOFS 256->0, 416px tall)",
+    "gfx_tiles": 1664,
+    "max_cb_tiles": 1664,
+    "free_slots": 0,
+    "margin_tiles": 0,
+    "pal_banks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pack_mode": "nds_mode3_8bpp_bitmap",
+    "notes": "Fusion Gallery illustration #12 (240x416 -> 256x448); uses 1664/1664 split tiles -> NDS Mode 3 8bpp bitmap",
+    "orig_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_12_orig_240x416.png",
+    "canvas_file": "port/assets/viewport_256x192/fusion_gallery/fusion_image_12_256x448.png",
+    "orig_size": [
+      240,
+      416
+    ],
+    "target_size": [
+      256,
+      448
+    ],
+    "padding": [
+      8,
+      8,
+      16,
+      16
+    ]
+  }
+]

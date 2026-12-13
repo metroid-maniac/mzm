@@ -1,8 +1,10 @@
 #include <nds/card.h>
 #include <nds/memory.h>
 #include <fat.h>
+#include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 
 #define MZM_SRAM_SIZE (32 * 1024)
 #define SRAM_SETTLE_FRAMES 2u
@@ -11,10 +13,22 @@
 
 extern u8 gNdsSram[MZM_SRAM_SIZE];
 extern unsigned int nds_audio_pump(void);
+extern volatile u8 gNdsIoBusy;
+
+static inline void sram_io_enter(void)
+{
+    gNdsIoBusy++;
+    __asm__ volatile("" ::: "memory");
+}
+
+static inline void sram_io_leave(void)
+{
+    __asm__ volatile("" ::: "memory");
+    gNdsIoBusy--;
+}
 
 enum SramFlushState {
     SRAM_FLUSH_IDLE = 0,
-    SRAM_FLUSH_FLASH_ERASE_WAIT,
     SRAM_FLUSH_SPI_WRITE,
     SRAM_FLUSH_SPI_FINAL_WAIT,
     SRAM_FLUSH_DLDI_WRITE,
@@ -33,7 +47,31 @@ static u32 sDirtyMax = 0;
 static u8 sFlushState = SRAM_FLUSH_IDLE;
 static u32 sFlushOffset = 0;
 static u32 sFlushEnd = 0;
-static FILE *sSavFp = NULL;
+static int sSavFd = -1;
+
+#if NDS_DIAGNOSTIC && !NDS_DIAGNOSTIC_NO_IO
+void nds_diagnostic_checkpoint(u32 checkpoint)
+{
+    char path[sizeof(sSavPath) + 6];
+    FILE *fp;
+
+    if (!sUseDldiSav)
+        return;
+
+    snprintf(path, sizeof(path), "%s.diag", sSavPath);
+    fp = fopen(path, "wb");
+    if (fp != NULL)
+    {
+        (void)fwrite(&checkpoint, sizeof(checkpoint), 1, fp);
+        fclose(fp);
+    }
+}
+#else
+void nds_diagnostic_checkpoint(u32 checkpoint)
+{
+    (void)checkpoint;
+}
+#endif
 
 int nds_sram_get_type(void) { return sEepromType; }
 unsigned int nds_sram_get_size(void) { return (unsigned int)sEepromSize; }
@@ -51,34 +89,48 @@ static u8 spi_read_status(void)
     REG_AUXSPICNT = CARD_ENABLE | CARD_SPI_ENABLE | CARD_SPI_HOLD;
     REG_AUXSPIDATA = SPI_EEPROM_RDSR;
     eepromWaitBusy();
+    REG_AUXSPICNT = CARD_ENABLE | CARD_SPI_ENABLE;
     REG_AUXSPIDATA = 0;
     eepromWaitBusy();
     status = REG_AUXSPIDATA;
-    REG_AUXSPICNT = CARD_SPI_HOLD;
+    REG_AUXSPICNT = 0;
     return status;
 }
 
 static void spi_send_wren(void)
 {
-    REG_AUXSPICNT = CARD_ENABLE | CARD_SPI_ENABLE | CARD_SPI_HOLD;
+    REG_AUXSPICNT = CARD_ENABLE | CARD_SPI_ENABLE;
     REG_AUXSPIDATA = SPI_EEPROM_WREN;
     eepromWaitBusy();
-    REG_AUXSPICNT = CARD_SPI_HOLD;
+    REG_AUXSPICNT = 0;
 }
 
-static void spi_start_sector_erase(u32 address)
+static int spi_probe_type3_flash(void)
 {
-    spi_send_wren();
+    u8 r[4];
+    u32 i;
+
+    /*
+     * Probe SPI Flash Fast Read (0x0B):
+     * - On melonDS Type 3 Flash (where 0x9F RDID returns 0xFF causing cardEepromGetType()
+     *   to return 2), 0x0B returns 0x00 for the 3 address bytes + 1 dummy byte regardless
+     *   of the data currently stored in Flash.
+     * - On Type 2 EEPROM (which does not support 0x0B), all 4 bytes return 0xFF.
+     */
     REG_AUXSPICNT = CARD_ENABLE | CARD_SPI_ENABLE | CARD_SPI_HOLD;
-    REG_AUXSPIDATA = 0xD8; /* SPI Flash 64 KB Sector Erase */
+    REG_AUXSPIDATA = SPI_EEPROM_FAST;
     eepromWaitBusy();
-    REG_AUXSPIDATA = (u8)((address >> 16) & 0xFFu);
-    eepromWaitBusy();
-    REG_AUXSPIDATA = (u8)((address >> 8) & 0xFFu);
-    eepromWaitBusy();
-    REG_AUXSPIDATA = (u8)(address & 0xFFu);
-    eepromWaitBusy();
-    REG_AUXSPICNT = CARD_SPI_HOLD;
+    for (i = 0; i < 4; i++)
+    {
+        if (i == 3)
+            REG_AUXSPICNT = CARD_ENABLE | CARD_SPI_ENABLE;
+        REG_AUXSPIDATA = 0;
+        eepromWaitBusy();
+        r[i] = REG_AUXSPIDATA;
+    }
+    REG_AUXSPICNT = 0;
+
+    return (r[0] == 0x00 && r[1] == 0x00 && r[2] == 0x00 && r[3] == 0x00) ? 1 : 0;
 }
 
 static u32 spi_start_page_program(u32 address, const u8 *data, u32 maxLen, int type)
@@ -90,6 +142,8 @@ static u32 spi_start_page_program(u32 address, const u8 *data, u32 maxLen, int t
 
     if (len > maxLen)
         len = maxLen;
+    if (len == 0)
+        return 0;
 
     spi_send_wren();
     REG_AUXSPICNT = CARD_ENABLE | CARD_SPI_ENABLE | CARD_SPI_HOLD;
@@ -112,7 +166,13 @@ static u32 spi_start_page_program(u32 address, const u8 *data, u32 maxLen, int t
     }
     else /* type == 3 */
     {
-        REG_AUXSPIDATA = SPI_EEPROM_PP;
+        /*
+         * Use SPI_EEPROM_PW (0x0A, Page Write) for NDS Type 3 Flash (e.g. ST M45PE20):
+         * - Atomically erases and programs a 256-byte page on real NDS Flash chips.
+         * - Works properly in melonDS (whereas 0x02 Page Program writes 0x00 in melonDS)
+         *   and in DeSmuME.
+         */
+        REG_AUXSPIDATA = SPI_EEPROM_PW;
         eepromWaitBusy();
         REG_AUXSPIDATA = (u8)((address >> 16) & 0xFFu);
         eepromWaitBusy();
@@ -124,23 +184,14 @@ static u32 spi_start_page_program(u32 address, const u8 *data, u32 maxLen, int t
 
     for (i = 0; i < len; i++)
     {
+        if (i + 1u == len)
+            REG_AUXSPICNT = CARD_ENABLE | CARD_SPI_ENABLE;
         REG_AUXSPIDATA = data[i];
         eepromWaitBusy();
     }
 
-    REG_AUXSPICNT = CARD_SPI_HOLD;
+    REG_AUXSPICNT = 0;
     return len;
-}
-
-static int page_is_all_ff(const u8 *data, u32 len)
-{
-    u32 i;
-    for (i = 0; i < len; i++)
-    {
-        if (data[i] != 0xFFu)
-            return 0;
-    }
-    return 1;
 }
 
 static void build_sav_path(const char *romPath)
@@ -183,21 +234,30 @@ void nds_sram_init(const char *romPath, u8 useDldi)
     sFlushState = SRAM_FLUSH_IDLE;
     sFlushOffset = 0;
     sFlushEnd = 0;
-    sSavFp = NULL;
+    sSavFd = -1;
 
     if (useDldi)
     {
-        /* Flashcart path (fatInitDefault already succeeded in nds_vrom_init) */
+        /* Flashcart path (fatInit already succeeded in nds_vrom_init) */
         build_sav_path(romPath);
         sUseDldiSav = 1;
         sEepromSize = MZM_SRAM_SIZE;
 
-        FILE *fp = fopen(sSavPath, "rb");
-        if (fp != NULL)
+        sram_io_enter();
+        int fd = open(sSavPath, O_RDONLY);
+        if (fd >= 0)
         {
-            (void)fread(gNdsSram, 1, MZM_SRAM_SIZE, fp);
-            fclose(fp);
+            u32 total = 0;
+            while (total < MZM_SRAM_SIZE)
+            {
+                ssize_t got = read(fd, gNdsSram + total, MZM_SRAM_SIZE - total);
+                if (got <= 0)
+                    break;
+                total += (u32)got;
+            }
+            close(fd);
         }
+        sram_io_leave();
     }
     else
     {
@@ -205,24 +265,16 @@ void nds_sram_init(const char *romPath, u8 useDldi)
         sysSetBusOwners(true, true);
 
         sEepromType = cardEepromGetType();
-        sEepromSize = cardEepromGetSize();
-
-        /*
-         * Probe if the chip is actually a 3-byte-address Type 3 Flash (256KB/512KB):
-         * On Type 3 Flash, a 2-byte Type 2 read at addr 0 returns 0x00 on byte 0 (eaten as 3rd addr byte)
-         * followed by 0xFF, whereas a 3-byte Type 3 read returns 0xFF on byte 0.
-         */
-        if (sEepromType != 3)
+        if (sEepromType == 2 && spi_probe_type3_flash())
         {
-            u8 probe2[2] = { 0xAA, 0xAA };
-            u8 probe3[2] = { 0xAA, 0xAA };
-            cardReadEeprom(0, probe2, 2, 2);
-            cardReadEeprom(0, probe3, 2, 3);
-            if (probe2[0] == 0x00 && probe2[1] == 0xFF && probe3[0] == 0xFF)
-            {
-                sEepromType = 3;
+            sEepromType = 3;
+            sEepromSize = 256 * 1024;
+        }
+        else if (sEepromType > 0)
+        {
+            sEepromSize = cardEepromGetSize();
+            if (sEepromType == 3 && sEepromSize == 0)
                 sEepromSize = 256 * 1024;
-            }
         }
 
         if (sEepromType > 0 && sEepromSize > 0)
@@ -264,9 +316,17 @@ void nds_sram_flush_pending(void)
         {
             sDirtyMin = MZM_SRAM_SIZE;
             sDirtyMax = 0;
-            sSavFp = fopen(sSavPath, "wb");
+            /*
+             * Open in-place without O_TRUNC so existing 32 KB .sav files keep
+             * their FAT cluster chain intact (faster and safer on SD cards) and
+             * avoid stdio heap buffers. Guard with sram_io_enter() so VBlank
+             * VROM reads can never re-enter libfat/DLDI mid-operation.
+             */
+            sram_io_enter();
+            sSavFd = open(sSavPath, O_WRONLY | O_CREAT, 0666);
+            sram_io_leave();
             nds_audio_pump();
-            if (sSavFp != NULL)
+            if (sSavFd >= 0)
             {
                 sFlushOffset = 0;
                 sFlushEnd = MZM_SRAM_SIZE;
@@ -277,45 +337,45 @@ void nds_sram_flush_pending(void)
 
         if (sEepromType > 0 && sEepromSize > 0)
         {
+            u32 start = sDirtyMin;
+            u32 end = sDirtyMax;
+            u8 status;
+
+            sram_io_enter();
             sysSetBusOwners(true, true);
+            status = spi_read_status();
+            sram_io_leave();
 
-            if (sEepromType == 3)
+            if (status & 1u)
             {
-                u32 toWrite = MZM_SRAM_SIZE;
-                if (toWrite > sEepromSize)
-                    toWrite = sEepromSize;
-                sDirtyMin = MZM_SRAM_SIZE;
-                sDirtyMax = 0;
-
-                if (spi_read_status() & 1u)
-                {
-                    /* Chip somehow busy: retry next frame */
-                    sSramDirty = 1;
-                    return;
-                }
-
-                /* Type 3 FLASH: start non-blocking 64 KB sector 0 erase */
-                spi_start_sector_erase(0);
-                sFlushOffset = 0;
-                sFlushEnd = toWrite;
-                sFlushState = SRAM_FLUSH_FLASH_ERASE_WAIT;
+                /* Chip busy: retry next frame */
+                sSramDirty = 1;
+                return;
             }
-            else
-            {
-                /* Type 1 / Type 2 EEPROM: write dirty byte range incrementally */
-                u32 start = sDirtyMin;
-                u32 end = sDirtyMax;
-                sDirtyMin = MZM_SRAM_SIZE;
-                sDirtyMax = 0;
 
-                if (end > sEepromSize)
-                    end = sEepromSize;
-                if (end > start)
-                {
-                    sFlushOffset = start;
-                    sFlushEnd = end;
-                    sFlushState = SRAM_FLUSH_SPI_WRITE;
-                }
+            sDirtyMin = MZM_SRAM_SIZE;
+            sDirtyMax = 0;
+
+            if (sEepromType == 3 && end > start)
+            {
+                /*
+                 * Align dirty range to 256-byte pages so every SPI_EEPROM_PW (0x0A)
+                 * command writes a full page (required on real M45PE Flash chips where
+                 * Page Write erases the entire 256-byte page before programming).
+                 */
+                start &= ~255u;
+                end = (end + 255u) & ~255u;
+                if (end > MZM_SRAM_SIZE)
+                    end = MZM_SRAM_SIZE;
+            }
+
+            if (end > sEepromSize)
+                end = sEepromSize;
+            if (end > start)
+            {
+                sFlushOffset = start;
+                sFlushEnd = end;
+                sFlushState = SRAM_FLUSH_SPI_WRITE;
             }
         }
         else
@@ -328,15 +388,10 @@ void nds_sram_flush_pending(void)
 
     switch (sFlushState)
     {
-        case SRAM_FLUSH_FLASH_ERASE_WAIT:
-            sysSetBusOwners(true, true);
-            if ((spi_read_status() & 1u) == 0u)
-                sFlushState = SRAM_FLUSH_SPI_WRITE;
-            break;
-
         case SRAM_FLUSH_SPI_WRITE:
         {
             u32 pages = 0;
+            sram_io_enter();
             sysSetBusOwners(true, true);
 
             while (sFlushOffset < sFlushEnd && pages < SRAM_SPI_PAGES_PER_FRAME)
@@ -344,25 +399,11 @@ void nds_sram_flush_pending(void)
                 if (spi_read_status() & 1u)
                     break;
 
-                if (sEepromType == 3)
-                {
-                    u32 pageOff = sFlushOffset & 255u;
-                    u32 chunk = 256u - pageOff;
-                    if (chunk > sFlushEnd - sFlushOffset)
-                        chunk = sFlushEnd - sFlushOffset;
-
-                    /* Erased Flash is already 0xFF; skip blank pages */
-                    if (page_is_all_ff(gNdsSram + sFlushOffset, chunk))
-                    {
-                        sFlushOffset += chunk;
-                        continue;
-                    }
-                }
-
                 sFlushOffset += spi_start_page_program(
                     sFlushOffset, gNdsSram + sFlushOffset, sFlushEnd - sFlushOffset, sEepromType);
                 pages++;
             }
+            sram_io_leave();
 
             if (sFlushOffset >= sFlushEnd)
                 sFlushState = SRAM_FLUSH_SPI_FINAL_WAIT;
@@ -370,22 +411,38 @@ void nds_sram_flush_pending(void)
         }
 
         case SRAM_FLUSH_SPI_FINAL_WAIT:
+        {
+            u8 status;
+            sram_io_enter();
             sysSetBusOwners(true, true);
-            if ((spi_read_status() & 1u) == 0u)
+            status = spi_read_status();
+            sram_io_leave();
+            if ((status & 1u) == 0u)
                 sFlushState = SRAM_FLUSH_IDLE;
             break;
+        }
 
         case SRAM_FLUSH_DLDI_WRITE:
-            if (sSavFp != NULL)
+            if (sSavFd >= 0)
             {
                 u32 chunk = sFlushEnd - sFlushOffset;
+                ssize_t written;
                 if (chunk > SRAM_DLDI_CHUNK_SIZE)
                     chunk = SRAM_DLDI_CHUNK_SIZE;
-                (void)fwrite(gNdsSram + sFlushOffset, 1, chunk, sSavFp);
-                sFlushOffset += chunk;
-                nds_audio_pump();
-                if (sFlushOffset >= sFlushEnd)
+                sram_io_enter();
+                written = write(sSavFd, gNdsSram + sFlushOffset, chunk);
+                sram_io_leave();
+                if (written > 0)
+                {
+                    sFlushOffset += (u32)written;
+                    if (sFlushOffset >= sFlushEnd)
+                        sFlushState = SRAM_FLUSH_DLDI_CLOSE;
+                }
+                else
+                {
                     sFlushState = SRAM_FLUSH_DLDI_CLOSE;
+                }
+                nds_audio_pump();
             }
             else
             {
@@ -394,10 +451,12 @@ void nds_sram_flush_pending(void)
             break;
 
         case SRAM_FLUSH_DLDI_CLOSE:
-            if (sSavFp != NULL)
+            if (sSavFd >= 0)
             {
-                fclose(sSavFp);
-                sSavFp = NULL;
+                sram_io_enter();
+                close(sSavFd);
+                sram_io_leave();
+                sSavFd = -1;
                 nds_audio_pump();
             }
             sFlushState = SRAM_FLUSH_IDLE;

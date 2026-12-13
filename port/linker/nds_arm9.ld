@@ -47,6 +47,7 @@ SECTIONS
 		*chozodia_escape_data.o(.rodata.*Gfx .rodata.*Gfx_* .rodata.*TileTable .rodata.*TileTable_*)
 		*sprites/*.o(.rodata.*Gfx .rodata.*Gfx_*)
 		*rooms/*/*.o(.rodata.*_Bg3)
+		*nds_nes_metroid_vrom.o(.vrom .vrom.*)
 		. = ALIGN(4);
 		__vrom_end = ABSOLUTE(.);
 	} >vrom :vrom = 0xff
@@ -69,9 +70,10 @@ SECTIONS
 
 	.text :
 	{
-		*(EXCLUDE_FILE(*.itcm* *.vectors* *.twl* *nds_dma.o *nds_syscalls.o *nds_audio.o *nds_audio_bridge.o *in_game.o *sprite.o *scroll.o *clipdata.o *display.o *complex_oam.o *callbacks.o *oam_id.o *fixed_point.o) .text)
-		*(EXCLUDE_FILE(*.itcm* *.vectors* *.twl* *nds_dma.o *nds_syscalls.o *nds_audio.o *nds_audio_bridge.o *in_game.o *sprite.o *scroll.o *clipdata.o *display.o *complex_oam.o *callbacks.o *oam_id.o *fixed_point.o) .stub)
-		*(EXCLUDE_FILE(*.itcm* *.vectors* *.twl* *nds_dma.o *nds_syscalls.o *nds_audio.o *nds_audio_bridge.o *in_game.o *sprite.o *scroll.o *clipdata.o *display.o *complex_oam.o *callbacks.o *oam_id.o *fixed_point.o) .text.*)
+		KEEP(*(.text.nds_test_text_pad))
+		*(EXCLUDE_FILE(*.itcm* *.vectors* *.twl* *nds_dma.o *nds_syscalls.o *nds_audio.o *nds_audio_bridge.o *in_game.o *sprite.o *scroll.o *clipdata.o *complex_oam.o *callbacks.o *oam_id.o *fixed_point.o) .text)
+		*(EXCLUDE_FILE(*.itcm* *.vectors* *.twl* *nds_dma.o *nds_syscalls.o *nds_audio.o *nds_audio_bridge.o *in_game.o *sprite.o *scroll.o *clipdata.o *complex_oam.o *callbacks.o *oam_id.o *fixed_point.o) .stub)
+		*(EXCLUDE_FILE(*.itcm* *.vectors* *.twl* *nds_dma.o *nds_syscalls.o *nds_audio.o *nds_audio_bridge.o *in_game.o *sprite.o *scroll.o *clipdata.o *complex_oam.o *callbacks.o *oam_id.o *fixed_point.o) .text.*)
 		*(EXCLUDE_FILE(*.twl*) .gnu.warning)
 		*(EXCLUDE_FILE(*.twl*) .gnu.linkonce.t*)
 		*(.glue_7)
@@ -165,6 +167,7 @@ SECTIONS
 	.data ALIGN(4) :
 	{
 		__data_start = ABSOLUTE(.);
+		KEEP(*(.data.nds_test_data_pad))
 		*(EXCLUDE_FILE(*.twl*) .data)
 		*(EXCLUDE_FILE(*.twl*) .data.*)
 		*(EXCLUDE_FILE(*.twl*) .gnu.linkonce.d*)
@@ -200,7 +203,6 @@ SECTIONS
 		*sprite.o(.text .stub .text.*)
 		*scroll.o(.text .stub .text.*)
 		*clipdata.o(.text .stub .text.*)
-		*display.o(.text .stub .text.*)
 		*complex_oam.o(.text .stub .text.*)
 		*callbacks.o(.text .stub .text.*)
 		*oam_id.o(.text .stub .text.*)

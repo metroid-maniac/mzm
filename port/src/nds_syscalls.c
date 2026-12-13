@@ -4,6 +4,21 @@
 #include "dma.h"
 #include "gba/dma.h"
 
+#ifdef DUAL_MODE
+#define VBlankIntrWait  nds_VBlankIntrWait
+#define DivarmDiv       nds_DivarmDiv
+#define DivarmMod       nds_DivarmMod
+#define Sqrt            nds_Sqrt
+#define CpuSet          nds_CpuSet
+#define CpuFastSet      nds_CpuFastSet
+#define LZ77UncompWram  nds_LZ77UncompWram
+#define LZ77UncompVram  nds_LZ77UncompVram
+#define MidiKey2Freq    nds_MidiKey2Freq
+#define Multiboot       nds_Multiboot
+#define SoundBias0      nds_SoundBias0
+#define SoundBias200    nds_SoundBias200
+#endif
+
 void nds_syscall(u32 num)
 {
     if (num == SYSCALL_Halt || num == SYSCALL_VBlankIntrWait)

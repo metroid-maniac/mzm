@@ -32,6 +32,7 @@ err.log
 # --- NDS / Dual-Mode Port ---
 # Build outputs
 build/
+build_dual/
 nitrofiles/
 *.nds
 *.elf
@@ -41,4 +42,15 @@ nitrofiles/
 *.gba
 *.sav
 *.ml*
+*.ss*
 melonDS.ini
+*:Zone.Identifier
+
+# Copyrighted ROM-derived asset artifacts (local build/review only; repo stores *_borders.png)
+port/assets/viewport_256x192/*_orig_*.png
+port/assets/viewport_256x192/*_256x*.png
+port/assets/viewport_256x192/**/*_orig_*.png
+port/assets/viewport_256x192/**/*_256x*.png
+port/assets/viewport_256x192/*.zip
+port/include/nds_*_data.inc
+port/tools/__pycache__/

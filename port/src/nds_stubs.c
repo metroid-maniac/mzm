@@ -5,7 +5,22 @@
 #include "structs/cable_link.h"
 #include "data/nes_metroid.h"
 
-/* Note: Do NOT define IntrMain here — libnds9.a provides the real NDS ARM9 IntrMain! */
+#if NDS_TEST_TEXT_PAD > 0
+#define NDS_STRINGIFY2(x) #x
+#define NDS_STRINGIFY(x) NDS_STRINGIFY2(x)
+__attribute__((used, retain, noinline, section(".text.nds_test_text_pad")))
+void nds_test_text_pad(void)
+{
+    __asm__ volatile(".space " NDS_STRINGIFY(NDS_TEST_TEXT_PAD));
+}
+#endif
+
+#if NDS_TEST_DATA_PAD > 0
+__attribute__((used, section(".data.nds_test_data_pad")))
+u8 nds_test_data_pad[NDS_TEST_DATA_PAD] = { 0 };
+#endif
+
+/* Note: Do NOT define IntrMain here — libnds9 provides the real NDS ARM9 IntrMain! */
 
 /* Stubbed GBA Link Cable / MultiBoot / NES Metroid */
 u8 FusionGalleryConnectProcess(void) { return 0; }
@@ -28,6 +43,6 @@ void MultiBootStartParent(struct MultiBootData* pMultiBoot, const u8* src, s32 l
     (void)pMultiBoot; (void)src; (void)length; (void)paletteColor; (void)paletteSpeed;
 }
 
-const u8 sNesMetroid[16] = { 0 };
+/* sNesMetroid is now provided in .vrom by port/src/nds_nes_metroid_vrom.s */
 
 const struct IoTransferInfo sIoTransferInfo_Empty = { 0 };

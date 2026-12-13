@@ -27,21 +27,22 @@ void nds_hdma_vblank_reset(void)
     /* Nothing extra needed; each scanline indexes directly by gba_line */
 }
 
-void nds_hdma_hblank_step(u16 gba_line)
+void nds_hdma_hblank_step(u16 line)
 {
-    if (!sHdmaActive || !sHdmaSrc || !sHdmaDst || gba_line >= 160u)
+    u16 maxLines = nds_hal_is_native_viewport() ? NDS_SCREEN_HEIGHT : 160u;
+    if (!sHdmaActive || !sHdmaSrc || !sHdmaDst || line >= maxLines)
         return;
 
     if (sHdmaBitSize == 32)
     {
-        const u32 *src32 = (const u32 *)sHdmaSrc + (gba_line * sHdmaCount);
+        const u32 *src32 = (const u32 *)sHdmaSrc + (line * sHdmaCount);
         u32 i;
         for (i = 0; i < sHdmaCount; i++)
             nds_io_write32((u8 *)sHdmaDst + i * 4, src32[i]);
     }
     else
     {
-        const u16 *src16 = (const u16 *)sHdmaSrc + (gba_line * sHdmaCount);
+        const u16 *src16 = (const u16 *)sHdmaSrc + (line * sHdmaCount);
         u32 i;
         for (i = 0; i < sHdmaCount; i++)
             nds_io_write16((u8 *)sHdmaDst + i * 2, src16[i]);
@@ -66,9 +67,11 @@ static const u8 sOamHeight[4][4] = {
 void nds_oam_copy(const void *src, u32 byteLen)
 {
     const u16 *s = (const u16 *)src;
-    vu16 *d = (vu16 *)OAM_BASE;
+    u8 isSub = nds_hal_get_engine();
+    vu16 *d = isSub ? (vu16 *)0x07000400u : (vu16 *)OAM_BASE;
     u32 numEntries = byteLen / 8;
     u32 i;
+    u8 nativeViewport = isSub ? 0u : nds_hal_is_native_viewport();
 
     if (numEntries > 128)
         numEntries = 128;
@@ -86,6 +89,32 @@ void nds_oam_copy(const void *src, u32 byteLen)
         {
             /* Already disabled */
         }
+        else if (nativeViewport)
+        {
+            u16 y = attr0 & 0x00FFu;
+            u16 x = attr1 & 0x01FFu;
+            u32 shape = (attr0 >> 14) & 3u;
+            u32 size  = (attr1 >> 14) & 3u;
+            u32 w = sOamWidth[shape][size];
+            u32 h = sOamHeight[shape][size];
+
+            if (objMode == 0x0300u)
+            {
+                w <<= 1;
+                h <<= 1;
+            }
+
+            /*
+             * Hide unused OAM entries parked by ResetFreeOam() at (x=255, y=255)
+             * as well as sprites completely outside [0, 256) x [0, 192).
+             */
+            if ((x == 255u && y == 255u) ||
+                (y >= 192u && (y + h) <= 256u) ||
+                (x >= 256u && (x + w) <= 512u))
+            {
+                attr0 = (attr0 & ~0x0300u) | 0x0200u;
+            }
+        }
         else
         {
             u16 y = attr0 & 0x00FFu;
@@ -102,11 +131,12 @@ void nds_oam_copy(const void *src, u32 byteLen)
             }
 
             /*
-             * Hide sprites completely outside GBA [0, 240) x [0, 160), including
-             * unused OAM entries parked by ResetFreeOam() at (x=255, y=255), while
-             * preserving sprites wrapping across the top (y + h > 256) or left (x + w > 512) edge.
+             * Hide unused OAM entries parked by ResetFreeOam() at (x=255, y=255),
+             * then offset into NDS [0, 256) x [0, 192) and hide only if completely
+             * outside the NDS screen (so expanded 256x192 visor/intro OAMs in the
+             * outer 8px/16px margins remain visible!).
              */
-            if ((y >= 160u && (y + h) <= 256u) || (x >= 240u && (x + w) <= 512u))
+            if (x == 255u && y == 255u)
             {
                 attr0 = (attr0 & ~0x0300u) | 0x0200u;
             }
@@ -114,8 +144,16 @@ void nds_oam_copy(const void *src, u32 byteLen)
             {
                 u16 newY = (u16)((y + NDS_SCREEN_OFFSET_Y) & 0x00FFu);
                 u16 newX = (u16)((x + NDS_SCREEN_OFFSET_X) & 0x01FFu);
-                attr0 = (attr0 & 0xFF00u) | newY;
-                attr1 = (attr1 & 0xFE00u) | newX;
+                if ((newY >= 192u && (newY + h) <= 256u) ||
+                    (newX >= 256u && (newX + w) <= 512u))
+                {
+                    attr0 = (attr0 & ~0x0300u) | 0x0200u;
+                }
+                else
+                {
+                    attr0 = (attr0 & 0xFF00u) | newY;
+                    attr1 = (attr1 & 0xFE00u) | newX;
+                }
             }
         }
 
@@ -204,7 +242,7 @@ static void copy_chunk(const void *src, void *dst, u32 len, u8 bitSize)
     {
         u32 first = 0x06010000u - dAddr;
         copy_chunk(src, dst, first, bitSize);
-        copy_chunk((const u8 *)src + first, (void *)0x06400000u, len - first, bitSize);
+        copy_chunk((const u8 *)src + first, (void *)0x06010000u, len - first, bitSize);
         return;
     }
 
@@ -277,7 +315,7 @@ static void fill_chunk(u32 value, void *dst, u32 len, u8 bitSize)
     {
         u32 first = 0x06010000u - dAddr;
         fill_chunk(value, dst, first, bitSize);
-        fill_chunk(value, (void *)0x06400000u, len - first, bitSize);
+        fill_chunk(value, (void *)0x06010000u, len - first, bitSize);
         return;
     }
 
@@ -298,7 +336,11 @@ static void fill_chunk(u32 value, void *dst, u32 len, u8 bitSize)
     }
 }
 
+#ifdef DUAL_MODE
+void nds_DmaTransfer(u8 channel, const void *src, void *dst, u32 len, u8 bitSize)
+#else
 void DmaTransfer(u8 channel, const void *src, void *dst, u32 len, u8 bitSize)
+#endif
 {
     (void)channel;
     if (len == 0)
@@ -307,7 +349,11 @@ void DmaTransfer(u8 channel, const void *src, void *dst, u32 len, u8 bitSize)
     nds_audio_pump();
 }
 
+#ifdef DUAL_MODE
+void nds_BitFill(u8 channel, u32 value, void *dst, u32 len, u8 bitSize)
+#else
 void BitFill(u8 channel, u32 value, void *dst, u32 len, u8 bitSize)
+#endif
 {
     (void)channel;
     if (len == 0)

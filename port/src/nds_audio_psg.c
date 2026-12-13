@@ -19,7 +19,14 @@ extern int nds_safe_play_sample(const void *data, SoundFormat format, u32 dataSi
                                 u16 freq, u8 volume, u8 pan, bool loop, u16 loopPoint);
 extern int nds_safe_play_psg(DutyCycle cycle, u16 freq, u8 volume, u8 pan);
 extern int nds_safe_play_noise(u16 freq, u8 volume, u8 pan);
+#ifndef DUAL_MODE
 extern void nds_vrom_read(unsigned int vrom_addr, void *dst, unsigned int len);
+#else
+static inline void nds_vrom_read(unsigned int vrom_addr, void *dst, unsigned int len)
+{
+    memcpy(dst, (const void *)vrom_addr, len);
+}
+#endif
 
 /* Programmable Wave 3 & 7-bit LFSR Noise PCM buffers: MUST reside in Main RAM (not DTCM) for ARM7 DMA */
 static s8 sWavePcm[32] __attribute__((aligned(4)));
@@ -722,7 +729,11 @@ void nds_audio_psg_write(u32 regAddr, u16 val, u8 is8Bit)
 }
 
 /* C replacement for upstream Thumb UploadSampleToWaveRam(const u32 *pSample) */
+#ifdef DUAL_MODE
+void nds_audio_psg_upload_wave(const u32 *pSample)
+#else
 void UploadSampleToWaveRam(const u32 *pSample)
+#endif
 {
     u8 raw[16];
     u32 addr;
@@ -750,7 +761,11 @@ void UploadSampleToWaveRam(const u32 *pSample)
 }
 
 /* C replacement for upstream Thumb unk_5104(struct PsgSoundData *pSound) */
+#ifdef DUAL_MODE
+void nds_audio_psg_unk_5104(void *pSoundVoid)
+#else
 void unk_5104(void *pSoundVoid)
+#endif
 {
     u8 *pSound = (u8 *)pSoundVoid;
     u32 r4;

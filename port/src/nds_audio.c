@@ -1,7 +1,9 @@
 #include <nds/arm9/sound.h>
 #include <nds/arm9/cache.h>
+#ifndef DUAL_MODE
 #include <nds/fifocommon.h>
 #include <nds/fifomessages.h>
+#endif
 #include <string.h>
 
 #ifndef NDS_HIRES_AUDIO
@@ -36,8 +38,23 @@
 
 extern volatile u8 gNdsInIrq;
 extern volatile u8 gNdsInVblankWait;
+#ifndef DUAL_MODE
 extern void nds_vrom_read(unsigned int vrom_addr, void *dst, unsigned int len);
 extern void nds_vrom_read_uncached(unsigned int vrom_addr, void *dst, unsigned int len);
+#else
+static inline void nds_vrom_read(unsigned int vrom_addr, void *dst, unsigned int len)
+{
+    memcpy(dst, (const void *)vrom_addr, len);
+}
+static inline void nds_vrom_read_uncached(unsigned int vrom_addr, void *dst, unsigned int len)
+{
+    memcpy(dst, (const void *)vrom_addr, len);
+}
+extern int dual_play_sample(const void *data, u8 format, u32 dataSize,
+                            u16 freq, u8 volume, u8 pan, bool loop, u16 loopPoint);
+extern int dual_play_psg(u8 cycle, u16 freq, u8 volume, u8 pan);
+extern int dual_play_noise(u16 freq, u8 volume, u8 pan);
+#endif
 
 /* PSG driver hooks implemented in port/src/nds_audio_psg.c */
 extern void nds_audio_psg_init(void);
@@ -166,6 +183,23 @@ void nds_audio_clear_ring(void)
 }
 #endif
 
+#ifdef DUAL_MODE
+int nds_safe_play_sample(const void *data, SoundFormat format, u32 dataSize,
+                         u16 freq, u8 volume, u8 pan, bool loop, u16 loopPoint)
+{
+    return dual_play_sample(data, (u8)format, dataSize, freq, volume, pan, loop, loopPoint);
+}
+
+int nds_safe_play_psg(DutyCycle cycle, u16 freq, u8 volume, u8 pan)
+{
+    return dual_play_psg((u8)cycle, freq, volume, pan);
+}
+
+int nds_safe_play_noise(u16 freq, u8 volume, u8 pan)
+{
+    return dual_play_noise(freq, volume, pan);
+}
+#else
 /* Safe non-deadlocking wrappers around libnds FIFO_SOUND play commands */
 static int nds_fifo_sound_play(FifoMessage *msg)
 {
@@ -235,6 +269,7 @@ int nds_safe_play_noise(u16 freq, u8 volume, u8 pan)
     msg.SoundPsg.pan = pan;
     return nds_fifo_sound_play(&msg);
 }
+#endif
 
 static struct PcmCacheEntry *pcm_cache_get(const void *pSample)
 {
@@ -749,6 +784,7 @@ u32 *nds_sound_code_c(u32 *dst, u32 *rawData, u32 count)
     return (u32 *)in;
 }
 
+#ifndef DUAL_MODE
 /* Exact replacement for GBA soundcode.s CallGetNoteFrequency */
 unsigned int CallGetNoteFrequency(unsigned int freq, unsigned int pitch)
 {
@@ -759,3 +795,4 @@ unsigned int CallGetNoteFrequency(unsigned int freq, unsigned int pitch)
 void CallSoundCodeA(void) {}
 void CallSoundCodeB(void) {}
 void CallSoundCodeC(void) {}
+#endif
