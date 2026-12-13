@@ -39,6 +39,9 @@ void SramRead_MostRecentSaveFile(void);
 void SramWrite_SoundMode(void);
 void SramRead_SoundMode(void);
 
+void SramWrite_ControlScheme(void);
+void SramRead_ControlScheme(void);
+
 void SramWrite_Language(void);
 u32 SramRead_Language(void);
 

@@ -35,7 +35,7 @@
 #include "structs/game_state.h"
 #include "structs/text.h"
 
-static struct PauseScreenStateData sPauseScreenStateInfo_Empty = {
+static const struct PauseScreenStateData sPauseScreenStateInfo_Empty = {
     .state = PAUSE_SCREEN_STATE_MAP_SCREEN,
     .padding_1 = { 0, 0, 0 },
     .stage = 0,

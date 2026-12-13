@@ -14,6 +14,10 @@
 #include "structs/fusion_gallery.h"
 #include "structs/game_state.h"
 
+#if defined(NDS) || defined(DUAL_MODE)
+#include "nds_hal.h"
+#endif
+
 #define IMAGE_LENGTH (BLOCK_SIZE * 64)
 
 /**
@@ -31,6 +35,10 @@ static void FusionGalleryVBlank(void)
 
     WRITE_16(REG_BG0VOFS, MOD_AND(gBg0YPosition / 16, 0x200));
     WRITE_16(REG_BG1VOFS, MOD_AND(gBg1YPosition / 16, 0x200));
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+        WRITE_16(REG_BG3VOFS, MOD_AND(gBg0YPosition / 16, 0x200));
+#endif
 }
 
 static void FusionGalleryInit(void)
@@ -56,20 +64,38 @@ static void FusionGalleryInit(void)
     }
 
     image = FUSION_GALLERY_DATA.currentImage;
-    LZ77UncompVram(sFusionGalleryData[image].pTopGfx, VRAM_BASE);
-    LZ77UncompVram(sFusionGalleryData[image].pBottomGfx, VRAM_BASE + 0x8000);
-    LZ77UncompVram(sFusionGalleryData[image].pTopTileTable, VRAM_BASE + 0xE000);
-    LZ77UncompVram(sFusionGalleryData[image].pBottomTileTable, VRAM_BASE + 0xF800);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        nds_fusion_load_image_bitmap(image);
+    }
+    else
+#endif
+    {
+        LZ77UncompVram(sFusionGalleryData[image].pTopGfx, VRAM_BASE);
+        LZ77UncompVram(sFusionGalleryData[image].pBottomGfx, VRAM_BASE + 0x8000);
+        LZ77UncompVram(sFusionGalleryData[image].pTopTileTable, VRAM_BASE + 0xE000);
+        LZ77UncompVram(sFusionGalleryData[image].pBottomTileTable, VRAM_BASE + 0xF800);
 
-    BitFill(3, 0x4FF04FF, VRAM_BASE + 0xE800, 0x800, 32);
+        BitFill(3, 0x4FF04FF, VRAM_BASE + 0xE800, 0x800, 32);
+    }
 #ifdef REGION_EU
     DmaTransfer(3, sFusionGalleryData[image].pPalette, PALRAM_BASE, PAL_SIZE, 16);
 #else // !REGION_EU
     DMA3_COPY_16(sFusionGalleryData[image].pPalette, PALRAM_BASE, 16 * PAL_ROW);
 #endif // REGION_EU
 
-    WRITE_16(REG_BG0CNT, CREATE_BGCNT(0, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x512));
-    WRITE_16(REG_BG1CNT, CREATE_BGCNT(2, 30, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x512));
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        WRITE_16(REG_BG3CNT, 0xE883);
+    }
+    else
+#endif
+    {
+        WRITE_16(REG_BG0CNT, CREATE_BGCNT(0, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x512));
+        WRITE_16(REG_BG1CNT, CREATE_BGCNT(2, 30, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x512));
+    }
 
     gNextOamSlot = 0;
     ResetFreeOam();
@@ -93,6 +119,11 @@ static void FusionGalleryInit(void)
     WRITE_16(REG_BG3VOFS, 0);
 
     FUSION_GALLERY_DATA.finishedInitialScroll = FALSE;
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+        FUSION_GALLERY_DATA.dispcnt = DCNT_BG3 | DCNT_OBJ;
+    else
+#endif
     FUSION_GALLERY_DATA.dispcnt = DCNT_BG0 | DCNT_BG1 | DCNT_OBJ;
     ENDING_DATA.bldcnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
 

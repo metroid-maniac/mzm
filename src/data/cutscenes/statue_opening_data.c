@@ -10,18 +10,34 @@ const struct CutscenePageData sStatueOpeningPageData[3] = {
         .tiletablePage = 0x10,
         .priority = 1,
         .bg = DCNT_BG1,
+#ifdef NDS
+        .screenSize = 0x8000
+#else
         .screenSize = 0
+#endif
     },
     [1] = {
         .graphicsPage = 0,
+#ifdef NDS
+        .tiletablePage = 0x12,
+#else
         .tiletablePage = 0x11,
+#endif
         .priority = 2,
         .bg = DCNT_BG2,
+#ifdef NDS
+        .screenSize = 0x8000
+#else
         .screenSize = 0
+#endif
     },
     [2] = {
         .graphicsPage = 2,
+#ifdef NDS
+        .tiletablePage = 0x14,
+#else
         .tiletablePage = 0x12,
+#endif
         .priority = 3,
         .bg = DCNT_BG3,
         .screenSize = 0
@@ -75,12 +91,12 @@ const struct OamArray sStatueOpeningOam[STATUE_OPENING_OAM_ID_COUNT] = {
 const u16 sStatueOpeningPal[8 * 16] = {
     #include "extracted/data/cutscenes/statue_opening/palette.pal.inc"
 };
-const u32 sStatueOpeningRoomGfx[2357] = {
+const u32 sStatueOpeningRoomGfx[] = {
     #include "extracted/data/cutscenes/statue_opening/room.gfx.lz.inc"
 };
-const u32 sStatueOpeningRoomTileTable[318] = {
+const u32 sStatueOpeningRoomTileTable[] = {
     #include "extracted/data/cutscenes/statue_opening/room.tt.inc"
 };
-const u32 sStatueOpening_3effc8[242] = {
+const u32 sStatueOpening_3effc8[] = {
     #include "extracted/data/cutscenes/statue_opening/3effc8.tt.inc"
 };

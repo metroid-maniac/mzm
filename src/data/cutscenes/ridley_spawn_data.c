@@ -152,21 +152,21 @@ const u16 sRidleySpawnRidleyScreamingPal[1 * 16] = {
 const u32 sRidleySpawnBackgroundGfx[] = {
     #include "extracted/data/cutscenes/ridley_spawn/background.gfx.lz.inc"
 };
-const u32 sRidleySpawnSamusAndRidleyGfx[2215] = {
+const u32 sRidleySpawnSamusAndRidleyGfx[] = {
     #include "extracted/data/cutscenes/ridley_spawn/samus_and_ridley.gfx.lz.inc"
 };
-const u32 sRidleySpawnSamusHelmetFaceGfx[3164] = {
+const u32 sRidleySpawnSamusHelmetFaceGfx[] = {
     #include "extracted/data/cutscenes/ridley_spawn/samus_helmet_face.gfx.lz.inc"
 };
-const u32 sRidleySpawnScreamingGfx[1663] = {
+const u32 sRidleySpawnScreamingGfx[] = {
     #include "extracted/data/cutscenes/ridley_spawn/ridley_screaming.gfx.lz.inc"
 };
 const u32 sRidleySpawnBackgroundTileTable[] = {
     #include "extracted/data/cutscenes/ridley_spawn/background.tt.inc"
 };
-const u32 sRidleySpawnSamusHelmetTileTable[368] = {
+const u32 sRidleySpawnSamusHelmetTileTable[] = {
     #include "extracted/data/cutscenes/ridley_spawn/samus_helmet.tt.inc"
 };
-const u32 sRidleySpawnSamusFaceTileTable[189] = {
+const u32 sRidleySpawnSamusFaceTileTable[] = {
     #include "extracted/data/cutscenes/ridley_spawn/samus_face.tt.inc"
 };

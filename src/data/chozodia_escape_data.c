@@ -462,31 +462,31 @@ const u16 * const sChozodiaEscapeOamPointers_MissionAccomplished[LANGUAGE_COUNT]
 };
 #endif // REGION_EU
 
-const u32 sChozodiaEscapeCraterBackgroundGfx[5227] = {
+const u32 sChozodiaEscapeCraterBackgroundGfx[] = {
     #include "extracted/data/chozodia_escape/crater_background.gfx.lz.inc"
 };
-const u32 sChozodiaEscapeCraterBackgroundTileTable[418] = {
+const u32 sChozodiaEscapeCraterBackgroundTileTable[] = {
     #include "extracted/data/chozodia_escape/crater_background.tt.inc"
 };
 
-const u32 sChozodiaEscapeBlueShipVeryCloseGfx[1079] = {
+const u32 sChozodiaEscapeBlueShipVeryCloseGfx[] = {
     #include "extracted/data/chozodia_escape/blue_ship_very_close.gfx.lz.inc"
 };
 
-const u32 sChozodiaEscapeZebesBackgroundTileTable[176] = {
+const u32 sChozodiaEscapeZebesBackgroundTileTable[] = {
     #include "extracted/data/chozodia_escape/zebes_background.tt.inc"
 };
-const u32 sChozodiaEscapeZebesAndSkyGfx[4574] = {
+const u32 sChozodiaEscapeZebesAndSkyGfx[] = {
     #include "extracted/data/chozodia_escape/zebes_and_sky.gfx.lz.inc"
 };
-const u32 sChozodiaEscapeZebesSkyTileTable[418] = {
+const u32 sChozodiaEscapeZebesSkyTileTable[] = {
     #include "extracted/data/chozodia_escape/zebes_sky.tt.inc"
 };
 
-const u32 sChozodiaEscapeSamusInBlueShipGfx[2699] = {
+const u32 sChozodiaEscapeSamusInBlueShipGfx[] = {
     #include "extracted/data/chozodia_escape/samus_in_blue_ship.gfx.lz.inc"
 };
-const u32 sChozodiaEscapeSamusInBlueShipTileTable[368] = {
+const u32 sChozodiaEscapeSamusInBlueShipTileTable[] = {
     #include "extracted/data/chozodia_escape/samus_in_blue_ship.tt.inc"
 };
 

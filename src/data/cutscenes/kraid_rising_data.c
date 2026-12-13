@@ -227,33 +227,33 @@ const u16 sKraidRisingSamusVariaPal[1 * 16] = {
 const u16 sKraidRisingRisingPal[7 * 16] = {
     #include "extracted/data/cutscenes/kraid_rising/rising.pal.inc"
 };
-const u32 sKraidRisingKraidCloseUpGfx[3087] = {
+const u32 sKraidRisingKraidCloseUpGfx[] = {
     #include "extracted/data/cutscenes/kraid_rising/close_up.gfx.lz.inc"
 };
-const u32 sKraidRisingOamGfx[753] = {
+const u32 sKraidRisingOamGfx[] = {
     #include "extracted/data/cutscenes/kraid_rising/oam.gfx.lz.inc"
 };
-const u32 sKraidRisingKraidRisingGfx[1609] = {
+const u32 sKraidRisingKraidRisingGfx[] = {
     #include "extracted/data/cutscenes/kraid_rising/kraid_rising.gfx.lz.inc"
 };
-const u32 sKraidRisingCaveBackgroundGfx[1327] = {
+const u32 sKraidRisingCaveBackgroundGfx[] = {
     #include "extracted/data/cutscenes/kraid_rising/cave_background.gfx.lz.inc"
 };
-const u32 sKraidRisingKraidCloseUpEyesClosedTileTable[368] = {
+const u32 sKraidRisingKraidCloseUpEyesClosedTileTable[] = {
     #include "extracted/data/cutscenes/kraid_rising/kraid_close_up_eyes_closed.tt.inc"
 };
-const u32 sKraidRisingKraidCloseUpEyesBarelyOpenedTileTable[368] = {
+const u32 sKraidRisingKraidCloseUpEyesBarelyOpenedTileTable[] = {
     #include "extracted/data/cutscenes/kraid_rising/kraid_close_up_eyes_barely_opened.tt.inc"
 };
-const u32 sKraidRisingKraidCloseUpEyesALittleOpenedTileTable[368] = {
+const u32 sKraidRisingKraidCloseUpEyesALittleOpenedTileTable[] = {
     #include "extracted/data/cutscenes/kraid_rising/kraid_close_up_eyes_a_little_opened.tt.inc"
 };
-const u32 sKraidRisingKraidCloseUpEyesOpenedTileTable[368] = {
+const u32 sKraidRisingKraidCloseUpEyesOpenedTileTable[] = {
     #include "extracted/data/cutscenes/kraid_rising/kraid_close_up_eyes_opened.tt.inc"
 };
-const u32 sKraidRisingKraidRisingTileTable[295] = {
+const u32 sKraidRisingKraidRisingTileTable[] = {
     #include "extracted/data/cutscenes/kraid_rising/kraid_rising.tt.inc"
 };
-const u32 sKraidRisingCaveBackgroundTileTable[370] = {
+const u32 sKraidRisingCaveBackgroundTileTable[] = {
     #include "extracted/data/cutscenes/kraid_rising/cave_background.tt.inc"
 };

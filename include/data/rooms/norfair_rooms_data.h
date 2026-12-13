@@ -9,7 +9,7 @@
 extern const u8 sNorfair_0_Scrolls[SCROLL_DATA_SIZE(1)];
 extern const u8 sNorfair_0_Clipdata[238];
 extern const u8 sNorfair_0_Bg2[167];
-extern const u8 sNorfair_0_Bg1[501];
+extern const u8 sNorfair_0_Bg1[517];
 extern const struct SpriteSpawn sNorfair_0_SpriteLayer0[4];
 
 extern const u8 sNorfair_1_Clipdata[310];
@@ -25,14 +25,14 @@ extern const u8 sNorfair_2_Clipdata[285];
 extern const struct SpriteSpawn sNorfair_2_SpriteLayer2[4];
 extern const u8 sNorfair_2_Bg2[193];
 extern const struct SpriteSpawn sNorfair_2_SpriteLayer1[7];
-extern const u8 sNorfair_2_Bg1[659];
+extern const u8 sNorfair_2_Bg1[688];
 extern const struct SpriteSpawn sNorfair_2_SpriteLayer0[6];
 
 extern const u8 sNorfair_3_Clipdata[189];
 extern const struct SpriteSpawn sNorfair_3_SpriteLayer2[9];
 extern const u8 sNorfair_3_Bg2[211];
 extern const struct SpriteSpawn sNorfair_3_SpriteLayer1[11];
-extern const u8 sNorfair_3_Bg1[585];
+extern const u8 sNorfair_3_Bg1[669];
 extern const struct SpriteSpawn sNorfair_3_SpriteLayer0[12];
 extern const u8 sNorfair_3_Bg0[263];
 
@@ -40,7 +40,7 @@ extern const u8 sNorfair_4_Clipdata[507];
 extern const struct SpriteSpawn sNorfair_4_SpriteLayer2[17];
 extern const u8 sNorfair_4_Bg2[63];
 extern const struct SpriteSpawn sNorfair_4_SpriteLayer1[14];
-extern const u8 sNorfair_4_Bg1[1198];
+extern const u8 sNorfair_4_Bg1[1256];
 extern const struct SpriteSpawn sNorfair_4_SpriteLayer0[7];
 extern const u8 sNorfair_4_Bg0[402];
 
@@ -55,21 +55,21 @@ extern const u8 sNorfair_5_Bg0[363];
 extern const u8 sNorfair_6_Clipdata[128];
 extern const u8 sNorfair_6_Bg2[111];
 extern const struct SpriteSpawn sNorfair_6_SpriteLayer1[7];
-extern const u8 sNorfair_6_Bg1[280];
+extern const u8 sNorfair_6_Bg1[397];
 extern const struct SpriteSpawn sNorfair_6_SpriteLayer0[7];
 extern const u8 sNorfair_6_Bg0[175];
 
 extern const u8 sNorfair_7_Clipdata[180];
 extern const u8 sNorfair_7_Bg2[251];
 extern const struct SpriteSpawn sNorfair_7_SpriteLayer1[7];
-extern const u8 sNorfair_7_Bg1[478];
+extern const u8 sNorfair_7_Bg1[479];
 extern const struct SpriteSpawn sNorfair_7_SpriteLayer0[4];
 extern const u8 sNorfair_7_Bg0[82];
 
 extern const u8 sNorfair_3_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sNorfair_8_Clipdata[150];
 extern const u8 sNorfair_8_Bg2[292];
-extern const u8 sNorfair_8_Bg1[347];
+extern const u8 sNorfair_8_Bg1[363];
 extern const struct SpriteSpawn sNorfair_8_SpriteLayer0[3];
 extern const u8 sNorfair_8_Bg0[128];
 
@@ -77,14 +77,14 @@ extern const u8 sNorfair_9_Clipdata[117];
 extern const struct SpriteSpawn sNorfair_9_SpriteLayer2[3];
 extern const u8 sNorfair_9_Bg2[14];
 extern const struct SpriteSpawn sNorfair_9_SpriteLayer1[9];
-extern const u8 sNorfair_9_Bg1[282];
+extern const u8 sNorfair_9_Bg1[333];
 extern const struct SpriteSpawn sNorfair_9_SpriteLayer0[6];
 extern const u8 sNorfair_9_Bg0[265];
 
 extern const u8 sNorfair_10_Clipdata[160];
 extern const u8 sNorfair_10_Bg2[134];
 extern const struct SpriteSpawn sNorfair_10_SpriteLayer1[7];
-extern const u8 sNorfair_10_Bg1[341];
+extern const u8 sNorfair_10_Bg1[434];
 extern const struct SpriteSpawn sNorfair_10_SpriteLayer0[7];
 extern const u8 sNorfair_10_Bg0[659];
 
@@ -92,7 +92,7 @@ extern const u8 sNorfair_11_Clipdata[111];
 extern const struct SpriteSpawn sNorfair_11_SpriteLayer2[4];
 extern const u8 sNorfair_11_Bg2[38];
 extern const struct SpriteSpawn sNorfair_11_SpriteLayer1[6];
-extern const u8 sNorfair_11_Bg1[311];
+extern const u8 sNorfair_11_Bg1[392];
 extern const struct SpriteSpawn sNorfair_11_SpriteLayer0[5];
 extern const u8 sNorfair_11_Bg0[199];
 
@@ -100,7 +100,7 @@ extern const u8 sNorfair_12_Clipdata[110];
 extern const struct SpriteSpawn sNorfair_12_SpriteLayer2[4];
 extern const u8 sNorfair_12_Bg2[48];
 extern const struct SpriteSpawn sNorfair_12_SpriteLayer1[6];
-extern const u8 sNorfair_12_Bg1[269];
+extern const u8 sNorfair_12_Bg1[371];
 extern const struct SpriteSpawn sNorfair_12_SpriteLayer0[6];
 extern const u8 sNorfair_12_Bg0[129];
 
@@ -121,7 +121,7 @@ extern const u8 sNorfair_14_Bg0[1492];
 extern const u8 sNorfair_15_Clipdata[70];
 extern const u8 sNorfair_15_Bg2[14];
 extern const struct SpriteSpawn sNorfair_15_SpriteLayer1[4];
-extern const u8 sNorfair_15_Bg1[210];
+extern const u8 sNorfair_15_Bg1[249];
 extern const struct SpriteSpawn sNorfair_15_SpriteLayer0[2];
 extern const u8 sNorfair_15_Bg0[128];
 
@@ -134,7 +134,7 @@ extern const struct SpriteSpawn sNorfair_16_SpriteLayer0[4];
 extern const u8 sNorfair_17_Clipdata[112];
 extern const u8 sNorfair_17_Bg2[20];
 extern const struct SpriteSpawn sNorfair_17_SpriteLayer1[5];
-extern const u8 sNorfair_17_Bg1[249];
+extern const u8 sNorfair_17_Bg1[265];
 extern const struct SpriteSpawn sNorfair_17_SpriteLayer0[7];
 
 extern const u8 sNorfair_18_Clipdata[56];
@@ -145,7 +145,7 @@ extern const u8 sNorfair_18_Bg0[79];
 
 extern const u8 sNorfair_19_Clipdata[237];
 extern const u8 sNorfair_19_Bg2[14];
-extern const u8 sNorfair_19_Bg1[552];
+extern const u8 sNorfair_19_Bg1[627];
 extern const struct SpriteSpawn sNorfair_19_SpriteLayer0[7];
 extern const u8 sNorfair_19_Bg0[656];
 
@@ -159,7 +159,7 @@ extern const u8 sNorfair_20_Bg0[];
 extern const u8 sNorfair_21_Clipdata[210];
 extern const u8 sNorfair_21_Bg2[28];
 extern const struct SpriteSpawn sNorfair_21_SpriteLayer1[6];
-extern const u8 sNorfair_21_Bg1[452];
+extern const u8 sNorfair_21_Bg1[524];
 extern const struct SpriteSpawn sNorfair_21_SpriteLayer0[6];
 extern const u8 sNorfair_21_Bg0[174];
 
@@ -167,7 +167,7 @@ extern const u8 sNorfair_7_Scrolls[SCROLL_DATA_SIZE(1)];
 extern const u8 sNorfair_22_Clipdata[264];
 extern const u8 sNorfair_22_Bg2[456];
 extern const struct SpriteSpawn sNorfair_22_SpriteLayer1[8];
-extern const u8 sNorfair_22_Bg1[647];
+extern const u8 sNorfair_22_Bg1[680];
 extern const struct SpriteSpawn sNorfair_22_SpriteLayer0[8];
 extern const u8 sNorfair_22_Bg0[175];
 
@@ -187,13 +187,13 @@ extern const u8 sNorfair_9_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sNorfair_25_Clipdata[138];
 extern const u8 sNorfair_25_Bg2[205];
 extern const struct SpriteSpawn sNorfair_25_SpriteLayer1[5];
-extern const u8 sNorfair_25_Bg1[365];
+extern const u8 sNorfair_25_Bg1[381];
 extern const struct SpriteSpawn sNorfair_25_SpriteLayer0[3];
 extern const u8 sNorfair_25_Bg0[214];
 
 extern const u8 sNorfair_26_Clipdata[128];
 extern const u8 sNorfair_26_Bg2[14];
-extern const u8 sNorfair_26_Bg1[364];
+extern const u8 sNorfair_26_Bg1[390];
 extern const struct SpriteSpawn sNorfair_26_SpriteLayer0[2];
 extern const u8 sNorfair_26_Bg0[128];
 
@@ -205,13 +205,13 @@ extern const u8 sNorfair_27_Bg0[79];
 
 extern const u8 sNorfair_28_Clipdata[251];
 extern const u8 sNorfair_28_Bg2[165];
-extern const u8 sNorfair_28_Bg1[724];
+extern const u8 sNorfair_28_Bg1[802];
 extern const struct SpriteSpawn sNorfair_28_SpriteLayer0[12];
 extern const u8 sNorfair_28_Bg0[832];
 
 extern const u8 sNorfair_29_Clipdata[183];
 extern const u8 sNorfair_29_Bg2[231];
-extern const u8 sNorfair_29_Bg1[764];
+extern const u8 sNorfair_29_Bg1[791];
 extern const struct SpriteSpawn sNorfair_29_SpriteLayer0[2];
 extern const u8 sNorfair_29_Bg0[852];
 
@@ -219,7 +219,7 @@ extern const u8 sNorfair_30_Clipdata[420];
 extern const struct SpriteSpawn sNorfair_30_SpriteLayer2[14];
 extern const u8 sNorfair_30_Bg2[14];
 extern const struct SpriteSpawn sNorfair_30_SpriteLayer1[18];
-extern const u8 sNorfair_30_Bg1[1118];
+extern const u8 sNorfair_30_Bg1[1436];
 extern const struct SpriteSpawn sNorfair_30_SpriteLayer0[17];
 extern const u8 sNorfair_30_Bg0[489];
 
@@ -233,7 +233,7 @@ extern const u8 sNorfair_31_Bg0[215];
 extern const u8 sNorfair_11_Scrolls[SCROLL_DATA_SIZE(1)];
 extern const u8 sNorfair_32_Clipdata[193];
 extern const u8 sNorfair_32_Bg2[14];
-extern const u8 sNorfair_32_Bg1[613];
+extern const u8 sNorfair_32_Bg1[692];
 extern const struct SpriteSpawn sNorfair_32_SpriteLayer0[5];
 extern const u8 sNorfair_32_Bg0[263];
 
@@ -263,14 +263,14 @@ extern const u8 sNorfair_37_Clipdata[321];
 extern const struct SpriteSpawn sNorfair_37_SpriteLayer2[6];
 extern const u8 sNorfair_37_Bg2[132];
 extern const struct SpriteSpawn sNorfair_37_SpriteLayer1[13];
-extern const u8 sNorfair_37_Bg1[774];
+extern const u8 sNorfair_37_Bg1[835];
 extern const struct SpriteSpawn sNorfair_37_SpriteLayer0[10];
 extern const u8 sNorfair_37_Bg0[1242];
 
 extern const u8 sNorfair_38_Clipdata[157];
 extern const u8 sNorfair_38_Bg2[14];
 extern const struct SpriteSpawn sNorfair_38_SpriteLayer1[10];
-extern const u8 sNorfair_38_Bg1[462];
+extern const u8 sNorfair_38_Bg1[476];
 extern const struct SpriteSpawn sNorfair_38_SpriteLayer0[3];
 extern const u8 sNorfair_38_Bg0[228];
 
@@ -318,7 +318,7 @@ extern const u8 sNorfair_47_Clipdata[151];
 extern const struct SpriteSpawn sNorfair_47_SpriteLayer2[4];
 extern const u8 sNorfair_47_Bg2[65];
 extern const struct SpriteSpawn sNorfair_47_SpriteLayer1[5];
-extern const u8 sNorfair_47_Bg1[277];
+extern const u8 sNorfair_47_Bg1[338];
 extern const struct SpriteSpawn sNorfair_47_SpriteLayer0[5];
 
 extern const u8 sNorfair_48_Clipdata[220];
@@ -329,7 +329,7 @@ extern const u8 sNorfair_48_Bg0[76];
 
 extern const u8 sNorfair_49_Clipdata[182];
 extern const u8 sNorfair_49_Bg2[98];
-extern const u8 sNorfair_49_Bg1[361];
+extern const u8 sNorfair_49_Bg1[406];
 extern const struct SpriteSpawn sNorfair_49_SpriteLayer0[3];
 extern const u8 sNorfair_49_Bg0[462];
 
@@ -379,9 +379,9 @@ extern const u8 sNorfair_Bg3_1[1308];
 extern const u8 sNorfair_Bg3_2[1308];
 extern const u8 sNorfair_Bg3_3[964];
 extern const u8 sNorfair_Bg3_4[1196];
-extern const u8 sNorfair_Bg3_5[1052];
-extern const u8 sNorfair_Bg3_6[1116];
-extern const u8 sNorfair_Bg3_7[1624];
+extern const u8 sNorfair_Bg3_5[1100];
+extern const u8 sNorfair_Bg3_6[1140];
+extern const u8 sNorfair_Bg3_7[1612];
 extern const u8 sNorfair_Bg3_8[2028];
 extern const u8 sNorfair_Bg3_9[1236];
 extern const u8 sNorfair_Bg3_10[1252];

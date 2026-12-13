@@ -432,7 +432,8 @@ void UpdatePsgSounds(void)
                         }
                     }
 
-                    sPsgSoundCntLHi = newVal;
+                    if (IS_NDS())
+                        sPsgSoundCntLHi = newVal;
                     WRITE_8(REG_SOUNDCNT_L + 1, newVal);
                 }
 #else

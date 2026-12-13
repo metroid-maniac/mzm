@@ -38,6 +38,7 @@ void InitializeGame(void)
     InitializeAudio();
 #ifdef BUGFIX
     SramRead_SoundMode();
+    SramRead_ControlScheme();
     FileSelectApplyStereo();
 #endif // BUGFIX
 
@@ -56,6 +57,9 @@ void InitializeGame(void)
     gButtonInput = KEY_NONE;
     gPreviousButtonInput = KEY_NONE;
     gChangedInput = KEY_NONE;
+    gNdsYButtonInput = 0;
+    gNdsPreviousYButtonInput = 0;
+    gNdsYChangedInput = 0;
 
     UpdateInput();
 
@@ -76,6 +80,9 @@ void InitializeGame(void)
     gButtonInput = KEY_NONE;
     gPreviousButtonInput = KEY_NONE;
     gChangedInput = KEY_NONE;
+    gNdsYButtonInput = 0;
+    gNdsPreviousYButtonInput = 0;
+    gNdsYChangedInput = 0;
 
     gDisableSoftReset = FALSE;
 #ifndef BUGFIX

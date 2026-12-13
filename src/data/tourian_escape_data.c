@@ -566,7 +566,7 @@ const u16 sTourianEscape_47abc8[OAM_DATA_SIZE(2)] = {
     OAM_ENTRY(-40, 16, OAM_DIMS_32x32, OAM_NO_FLIP, 0x10a, 9, 0)
 };
 
-const u32 sTourianEscapeRainGfx[14] = {
+const u32 sTourianEscapeRainGfx[] = {
     #include "extracted/data/tourian_escape/rain.gfx.lz.inc"
 };
 
@@ -2835,7 +2835,7 @@ const struct FrameData sChozodiaEscapeOam_MotherShipDecaying[9] = {
     [8] = FRAME_DATA_TERMINATOR
 };
 
-const u32 sTourianEscapeDebrisGfx[25] = {
+const u32 sTourianEscapeDebrisGfx[] = {
     #include "extracted/data/tourian_escape/debris.gfx.lz.inc"
 };
 
@@ -3269,139 +3269,139 @@ const u16 sTourianEscape_47cffe[TOURIAN_ESCAPE_MAX_OBJECTS] = {
 };
 
 
-const u32 sMotherShipExplodingFlashGfx[2588] = {
+const u32 sMotherShipExplodingFlashGfx[] = {
     #include "extracted/data/tourian_escape/mother_ship_exploding_flash.gfx.lz.inc"
 };
-const u32 sMotherShipExplodingFlashTileTable[561] = {
+const u32 sMotherShipExplodingFlashTileTable[] = {
     #include "extracted/data/tourian_escape/mother_ship_exploding_flash.tt.inc"
 };
-const u32 sMotherShipBlowingUpExplosionsGfx[1761] = {
+const u32 sMotherShipBlowingUpExplosionsGfx[] = {
     #include "extracted/data/tourian_escape/mother_ship_blowing_up_explosions.gfx.lz.inc"
 };
 
-const u32 sTourianEscapeSamusInHerShipSuitGfx[3108] = {
+const u32 sTourianEscapeSamusInHerShipSuitGfx[] = {
     #include "extracted/data/tourian_escape/samus_in_her_ship_suit.gfx.lz.inc"
 };
-const u32 sTourianEscapeSamusInHerShipSuitTileTable[368] = {
+const u32 sTourianEscapeSamusInHerShipSuitTileTable[] = {
     #include "extracted/data/tourian_escape/samus_in_her_ship_suit.tt.inc"
 };
-const u32 sTourianEscapeSamusInHerShipSuitlessGfx[4280] = {
+const u32 sTourianEscapeSamusInHerShipSuitlessGfx[] = {
     #include "extracted/data/tourian_escape/samus_in_her_ship_suitless.gfx.lz.inc"
 };
-const u32 sTourianEscapeSamusInHerShipSuitlessTileTable[368] = {
+const u32 sTourianEscapeSamusInHerShipSuitlessTileTable[] = {
     #include "extracted/data/tourian_escape/samus_in_her_ship_suitless.tt.inc"
 };
-const u32 sTourianEscapeSamusInHerShipSuitlessEyesOpenedTileTable[368] = {
+const u32 sTourianEscapeSamusInHerShipSuitlessEyesOpenedTileTable[] = {
     #include "extracted/data/tourian_escape/samus_in_her_ship_suitless_eyes_opened.tt.inc"
 };
 
-const u32 sTourianEscapeZebesGfx[3442] = {
+const u32 sTourianEscapeZebesGfx[] = {
     #include "extracted/data/tourian_escape/zebes.gfx.lz.inc"
 };
-const u32 sTourianEscapeZebesTileTable[577] = {
+const u32 sTourianEscapeZebesTileTable[] = {
     #include "extracted/data/tourian_escape/zebes.tt.inc"
 };
 
-const u32 sTourianEscapeZebesExplodingShipAndExplosionsGfx[1297] = {
+const u32 sTourianEscapeZebesExplodingShipAndExplosionsGfx[] = {
     #include "extracted/data/tourian_escape/zebes_exploding_ship_and_explosions.gfx.lz.inc"
 };
 
-const u32 sTourianEscapeSamusChasedBackgroundGfx[5470] = {
+const u32 sTourianEscapeSamusChasedBackgroundGfx[] = {
     #include "extracted/data/tourian_escape/samus_chased_background.gfx.lz.inc"
 };
-const u32 sTourianEscapeSamusChasedBackgroundTileTable[577] = {
+const u32 sTourianEscapeSamusChasedBackgroundTileTable[] = {
     #include "extracted/data/tourian_escape/samus_chased_background.tt.inc"
 };
-const u32 sTourianEscapeSamusSurroundedBackgroundGfx[2337] = {
+const u32 sTourianEscapeSamusSurroundedBackgroundGfx[] = {
     #include "extracted/data/tourian_escape/samus_surrounded_background.gfx.lz.inc"
 };
-const u32 sTourianEscapeSamusSurroundedBackgroundTileTable[551] = {
+const u32 sTourianEscapeSamusSurroundedBackgroundTileTable[] = {
     #include "extracted/data/tourian_escape/samus_surrounded_background.tt.inc"
 };
 
-const u32 sTourianEscapeSamusSamusInHerShipLookingGfx[4090] = {
+const u32 sTourianEscapeSamusSamusInHerShipLookingGfx[] = {
     #include "extracted/data/tourian_escape/samus_samus_in_her_ship_looking.gfx.lz.inc"
 };
-const u32 sTourianEscapeSamusSamusInHerShipLookingLeftTileTable[368] = {
+const u32 sTourianEscapeSamusSamusInHerShipLookingLeftTileTable[] = {
     #include "extracted/data/tourian_escape/samus_samus_in_her_ship_looking_left.tt.inc"
 };
-const u32 sTourianEscapeSamusSamusInHerShipLookingRightTileTable[368] = {
+const u32 sTourianEscapeSamusSamusInHerShipLookingRightTileTable[] = {
     #include "extracted/data/tourian_escape/samus_samus_in_her_ship_looking_right.tt.inc"
 };
 
-const u32 sTourianEscape_49cb90[3064] = {
+const u32 sTourianEscape_49cb90[] = {
     #include "extracted/data/tourian_escape/49cb90.gfx.lz.inc"
 };
-const u32 sTourianEscape_49fb70[113] = {
+const u32 sTourianEscape_49fb70[] = {
     #include "extracted/data/tourian_escape/49fb70.tt.inc"
 };
 
-const u32 sTourianEscapeSamusSamusChasedShipsGfx[2507] = {
+const u32 sTourianEscapeSamusSamusChasedShipsGfx[] = {
     #include "extracted/data/tourian_escape/samus_samus_chased_ships.gfx.lz.inc"
 };
-const u32 sTourianEscapeShipsAndProjectilesGfx[1461] = {
+const u32 sTourianEscapeShipsAndProjectilesGfx[] = {
     #include "extracted/data/tourian_escape/ships_and_projectiles.gfx.lz.inc"
 };
 
-const u32 sTourianEscapeSamusGettingShotShipGfx[563] = {
+const u32 sTourianEscapeSamusGettingShotShipGfx[] = {
     #include "extracted/data/tourian_escape/samus_getting_shot_ship.gfx.lz.inc"
 };
-const u32 sTourianEscapeSamusGettingShotGfx[2999] = {
+const u32 sTourianEscapeSamusGettingShotGfx[] = {
     #include "extracted/data/tourian_escape/samus_getting_shot.gfx.lz.inc"
 };
-const u32 sTourianEscapeSamusGettingShotTileTable[566] = {
+const u32 sTourianEscapeSamusGettingShotTileTable[] = {
     #include "extracted/data/tourian_escape/samus_getting_shot.tt.inc"
 };
 
-const u32 sTourianEscapeShipCrashingBackgroundAndShipGfx[3251] = {
+const u32 sTourianEscapeShipCrashingBackgroundAndShipGfx[] = {
     #include "extracted/data/tourian_escape/ship_crashing_background_and_ship.gfx.lz.inc"
 };
-const u32 sTourianEscapeShipCrashingForegroundGfx[1914] = {
+const u32 sTourianEscapeShipCrashingForegroundGfx[] = {
     #include "extracted/data/tourian_escape/ship_crashing_foreground.gfx.lz.inc"
 };
-const u32 sTourianEscapeShipCrashingForegroundTileTable[577] = {
+const u32 sTourianEscapeShipCrashingForegroundTileTable[] = {
     #include "extracted/data/tourian_escape/ship_crashing_foreground.tt.inc"
 };
-const u32 sTourianEscapeShipGoingToCrashGfx[1219] = {
+const u32 sTourianEscapeShipGoingToCrashGfx[] = {
     #include "extracted/data/tourian_escape/ship_going_to_crash.gfx.lz.inc"
 };
 
-const u32 sTourianEscapeShipCrashingExplosionGfx[1826] = {
+const u32 sTourianEscapeShipCrashingExplosionGfx[] = {
     #include "extracted/data/tourian_escape/ship_crashing_explosion.gfx.lz.inc"
 };
-const u32 sTourianEscapeShipCrashingExplosionTileTable[577] = {
+const u32 sTourianEscapeShipCrashingExplosionTileTable[] = {
     #include "extracted/data/tourian_escape/ship_crashing_explosion.tt.inc"
 };
 
-const u32 sTourianEscapeSamusLookingAtSkyPiratesShipGfx[867] = {
+const u32 sTourianEscapeSamusLookingAtSkyPiratesShipGfx[] = {
     #include "extracted/data/tourian_escape/samus_looking_at_sky_pirates_ship.gfx.lz.inc"
 };
-const u32 sTourianEscapeSamusLookingAtSkySkyBackgroundGfx[3056] = {
+const u32 sTourianEscapeSamusLookingAtSkySkyBackgroundGfx[] = {
     #include "extracted/data/tourian_escape/samus_looking_at_sky_sky_background.gfx.lz.inc"
 };
-const u32 sTourianEscapeSamusLookingAtSkySkyBackgroundTileTable[399] = {
+const u32 sTourianEscapeSamusLookingAtSkySkyBackgroundTileTable[] = {
     #include "extracted/data/tourian_escape/samus_looking_at_sky_sky_background.tt.inc"
 };
-const u32 sTourianEscapeSamusLookingAtSkyGfx[4060] = {
+const u32 sTourianEscapeSamusLookingAtSkyGfx[] = {
     #include "extracted/data/tourian_escape/samus_looking_at_sky.gfx.lz.inc"
 };
-const u32 sTourianEscapeSamusLookingAtSkyTopTileTable[430] = {
+const u32 sTourianEscapeSamusLookingAtSkyTopTileTable[] = {
     #include "extracted/data/tourian_escape/samus_looking_at_sky_top.tt.inc"
 };
-const u32 sTourianEscapeSamusLookingAtSkyBottomTileTable[185] = {
+const u32 sTourianEscapeSamusLookingAtSkyBottomTileTable[] = {
     #include "extracted/data/tourian_escape/samus_looking_at_sky_bottom.tt.inc"
 };
 
-const u32 sTourianEscapeSamusLookingAtMotherShipGfx[2153] = {
+const u32 sTourianEscapeSamusLookingAtMotherShipGfx[] = {
     #include "extracted/data/tourian_escape/samus_looking_at_mother_ship.gfx.lz.inc"
 };
-const u32 sTourianEscapeSamusLookingAtMotherShipTileTable[577] = {
+const u32 sTourianEscapeSamusLookingAtMotherShipTileTable[] = {
     #include "extracted/data/tourian_escape/samus_looking_at_mother_ship.tt.inc"
 };
-const u32 sTourianEscapeSamusLookingAtMotherShipMotherShipGfx[3112] = {
+const u32 sTourianEscapeSamusLookingAtMotherShipMotherShipGfx[] = {
     #include "extracted/data/tourian_escape/samus_looking_at_mother_ship_mother_ship.gfx.lz.inc"
 };
-const u32 sTourianEscapeSamusLookingAtMotherShipMotherShipTileTable[577] = {
+const u32 sTourianEscapeSamusLookingAtMotherShipMotherShipTileTable[] = {
     #include "extracted/data/tourian_escape/samus_looking_at_mother_ship_mother_ship.tt.inc"
 };
 

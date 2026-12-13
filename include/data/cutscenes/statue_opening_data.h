@@ -13,9 +13,9 @@ extern const u8 sStatueOpening_Padding3ed4b0[4];
 extern const struct OamArray sStatueOpeningOam[STATUE_OPENING_OAM_ID_COUNT];
 
 extern const u16 sStatueOpeningPal[8 * 16];
-extern const u32 sStatueOpeningRoomGfx[2357];
-extern const u32 sStatueOpeningRoomTileTable[318];
-extern const u32 sStatueOpening_3effc8[242];
+extern const u32 sStatueOpeningRoomGfx[];
+extern const u32 sStatueOpeningRoomTileTable[];
+extern const u32 sStatueOpening_3effc8[];
 
 
 #endif /* STATUE_OPENING_DATA_H */

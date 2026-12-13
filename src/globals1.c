@@ -240,6 +240,10 @@ DTCM_IWRAM_DATA union OamData gOamData[OAM_BUFFER_DATA_SIZE + OAM_BUFFER_AFFINE_
 DTCM_IWRAM_DATA u16 gButtonInput = 0;
 DTCM_IWRAM_DATA u16 gPreviousButtonInput = 0;
 DTCM_IWRAM_DATA u16 gChangedInput = 0;
+DTCM_IWRAM_DATA u8 gNdsControlScheme = 0;
+DTCM_IWRAM_DATA u8 gNdsYButtonInput = 0;
+DTCM_IWRAM_DATA u8 gNdsPreviousYButtonInput = 0;
+DTCM_IWRAM_DATA u8 gNdsYChangedInput = 0;
 DTCM_IWRAM_DATA u8 gNextOamSlot = 0;
 
 #ifdef RAM_PADDING

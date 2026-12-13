@@ -1248,7 +1248,11 @@ static void RidleyIdle(void)
             }
 
             // Update release timer
-            if (gChangedInput & (KEY_A | KEY_B | KEY_ALL_DIRECTIONS))
+            if (gChangedInput & (KEY_A | KEY_B | KEY_ALL_DIRECTIONS)
+#if defined(NDS) || defined(DUAL_MODE)
+                || (IS_NDS() && gNdsControlScheme && gNdsYChangedInput)
+#endif
+            )
                 gSpriteData[clawSlot].work2 += 4;
             else if (gSpriteData[clawSlot].work2 != 0)
                 gSpriteData[clawSlot].work2--;

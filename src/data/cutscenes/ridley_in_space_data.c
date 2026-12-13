@@ -185,25 +185,25 @@ const struct OamArray sRidleyInSpaceCutsceneOam[RIDLEY_IN_SPACE_OAM_ID_COUNT] = 
     }
 };
 
-const u32 sRidleyInSpaceShipsGfx[1565] = {
+const u32 sRidleyInSpaceShipsGfx[] = {
     #include "extracted/data/cutscenes/ridley_in_space/ship.gfx.lz.inc"
 };
-const u32 sRidleyInSpaceRidleySittingGfx[3848] = {
+const u32 sRidleyInSpaceRidleySittingGfx[] = {
     #include "extracted/data/cutscenes/ridley_in_space/ridley_sitting.gfx.lz.inc"
 };
-const u32 sRidleyInSpaceShipInteriorGfx[4391] = {
+const u32 sRidleyInSpaceShipInteriorGfx[] = {
     #include "extracted/data/cutscenes/ridley_in_space/ship_interior.gfx.lz.inc"
 };
-const u32 sRidleyInSpaceRidleySuspiciousGfx[1961] = {
+const u32 sRidleyInSpaceRidleySuspiciousGfx[] = {
     #include "extracted/data/cutscenes/ridley_in_space/ridley_suspicious.gfx.lz.inc"
 };
-const u32 sRidleyInSpaceShipInterior2Gfx[4235] = {
+const u32 sRidleyInSpaceShipInterior2Gfx[] = {
     #include "extracted/data/cutscenes/ridley_in_space/ship_interior_2.gfx.lz.inc"
 };
-const u32 sRidleyInSpaceMotherShipLeavingGfx[1497] = {
+const u32 sRidleyInSpaceMotherShipLeavingGfx[] = {
     #include "extracted/data/cutscenes/ridley_in_space/mother_ship_leaving.gfx.lz.inc"
 };
-const u32 sRidleyInSpaceSpaceBackgroundGfx[5470] = {
+const u32 sRidleyInSpaceSpaceBackgroundGfx[] = {
     #include "extracted/data/cutscenes/ridley_in_space/space_background.gfx.lz.inc"
 };
 
@@ -391,21 +391,21 @@ const u16 sRidleyInSpaceSpaceBackgroundPal[5 * 16] = {
     #include "extracted/data/cutscenes/ridley_in_space/space_background.pal.inc"
 };
 
-const u32 sRidleyInSpaceRidleySittingTileTable[449] = {
+const u32 sRidleyInSpaceRidleySittingTileTable[] = {
     #include "extracted/data/cutscenes/ridley_in_space/ridley_sitting.tt.inc"
 };
-const u32 sRidleyInSpaceShipInteriorTileTable[559] = {
+const u32 sRidleyInSpaceShipInteriorTileTable[] = {
     #include "extracted/data/cutscenes/ridley_in_space/ship_interior.tt.inc"
 };
-const u32 sRidleyInSpaceRidleySuspiciousEyesOpenTileTable[287] = {
+const u32 sRidleyInSpaceRidleySuspiciousEyesOpenTileTable[] = {
     #include "extracted/data/cutscenes/ridley_in_space/ridley_suspicious_eyes_open.tt.inc"
 };
-const u32 sRidleyInSpaceRidleySuspiciousEyesSquintedTileTable[287] = {
+const u32 sRidleyInSpaceRidleySuspiciousEyesSquintedTileTable[] = {
     #include "extracted/data/cutscenes/ridley_in_space/ridley_suspicious_squinted_eyes.tt.inc"
 };
-const u32 sRidleyInSpaceShipInteriorTileTable2[385] = {
+const u32 sRidleyInSpaceShipInteriorTileTable2[] = {
     #include "extracted/data/cutscenes/ridley_in_space/ship_interior_2.tt.inc"
 };
-const u32 sRidleyInSpaceSpaceBackgroundTileTable[577] = {
+const u32 sRidleyInSpaceSpaceBackgroundTileTable[] = {
     #include "extracted/data/cutscenes/ridley_in_space/s_pace_background.tt.inc"
 };

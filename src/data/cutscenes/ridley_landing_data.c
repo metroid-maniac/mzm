@@ -414,64 +414,64 @@ const u16 sRidleyLandingSkyBackgroundPal[5 * 16] = {
     #include "extracted/data/cutscenes/ridley_landing/sky_background.pal.inc"
 };
 
-const u32 sRidleyLandingZebesBackgroundGfx[3167] = {
+const u32 sRidleyLandingZebesBackgroundGfx[] = {
     #include "extracted/data/cutscenes/ridley_landing/zebes_background.gfx.lz.inc"
 };
-const u32 sRidleyLandingMotherShipGfx_1[38] = {
+const u32 sRidleyLandingMotherShipGfx_1[] = {
     #include "extracted/data/cutscenes/ridley_landing/mother_ship_1.gfx.lz.inc"
 };
-const u32 sRidleyLandingMotherShipGfx_2[59] = {
+const u32 sRidleyLandingMotherShipGfx_2[] = {
     #include "extracted/data/cutscenes/ridley_landing/mother_ship_2.gfx.lz.inc"
 };
-const u32 sRidleyLandingMotherShipGfx_3[65] = {
+const u32 sRidleyLandingMotherShipGfx_3[] = {
     #include "extracted/data/cutscenes/ridley_landing/mother_ship_3.gfx.lz.inc"
 };
-const u32 sRidleyLandingMotherShipGfx_4[88] = {
+const u32 sRidleyLandingMotherShipGfx_4[] = {
     #include "extracted/data/cutscenes/ridley_landing/mother_ship_4.gfx.lz.inc"
 };
-const u32 sRidleyLandingMotherShipGfx_5[90] = {
+const u32 sRidleyLandingMotherShipGfx_5[] = {
     #include "extracted/data/cutscenes/ridley_landing/mother_ship_5.gfx.lz.inc"
 };
-const u32 sRidleyLandingMotherShipGfx_6[97] = {
+const u32 sRidleyLandingMotherShipGfx_6[] = {
     #include "extracted/data/cutscenes/ridley_landing/mother_ship_6.gfx.lz.inc"
 };
-const u32 sRidleyLandingMotherShipGfx_7[75] = {
+const u32 sRidleyLandingMotherShipGfx_7[] = {
     #include "extracted/data/cutscenes/ridley_landing/mother_ship_7.gfx.lz.inc"
 };
-const u32 sRidleyLandingMotherShipGfx_8[40] = {
+const u32 sRidleyLandingMotherShipGfx_8[] = {
     #include "extracted/data/cutscenes/ridley_landing/mother_ship_8.gfx.lz.inc"
 };
-const u32 sRidleyLandingMotherShipGfx_9[18] = {
+const u32 sRidleyLandingMotherShipGfx_9[] = {
     #include "extracted/data/cutscenes/ridley_landing/mother_ship_9.gfx.lz.inc"
 };
-const u32 sCutsceneZebesMotherShipBackgroundGfx[5067] = {
+const u32 sCutsceneZebesMotherShipBackgroundGfx[] = {
     #include "extracted/data/cutscenes/ridley_landing/cutscene_zebes_mother_ship_background.gfx.lz.inc"
 };
-const u32 sCutsceneZebesGroundGfx[477] = {
+const u32 sCutsceneZebesGroundGfx[] = {
     #include "extracted/data/cutscenes/ridley_landing/cutscene_zebes_ground.gfx.lz.inc"
 };
-const u32 sCutsceneZebesRockyBackgroundGfx[1514] = {
+const u32 sCutsceneZebesRockyBackgroundGfx[] = {
     #include "extracted/data/cutscenes/ridley_landing/cutscene_zebes_rocky_background.gfx.lz.inc"
 };
-const u32 sCutsceneMotherShipEscapeShipParticlesGfx[2955] = {
+const u32 sCutsceneMotherShipEscapeShipParticlesGfx[] = {
     #include "extracted/data/cutscenes/ridley_landing/cutscene_mother_ship_escape_ship_particles.gfx.lz.inc"
 };
-const u32 sRidleyLandingRidleyAndRockShadowGfx[2788] = {
+const u32 sRidleyLandingRidleyAndRockShadowGfx[] = {
     #include "extracted/data/cutscenes/ridley_landing/ridley_and_rock.gfx.lz.inc"
 };
 const u32 sRidleyLandingRidleyFlyingBackgroundGfx[] = {
     #include "extracted/data/cutscenes/ridley_landing/ridley_flying_background.gfx.lz.inc"
 };
-const u32 sRidleyLandingZebesBackgroundTileTable[545] = {
+const u32 sRidleyLandingZebesBackgroundTileTable[] = {
     #include "extracted/data/cutscenes/ridley_landing/zebes_background.tt.inc"
 };
-const u32 sCutsceneZebesMotherShipBackgroundTileTable[640] = {
+const u32 sCutsceneZebesMotherShipBackgroundTileTable[] = {
     #include "extracted/data/cutscenes/ridley_landing/cutscene_zebes_mother_ship_background.tt.inc"
 };
-const u32 sCutscene_3b5168_TileTable[261] = {
+const u32 sCutscene_3b5168_TileTable[] = {
     #include "extracted/data/cutscenes/ridley_landing/3b5168.tt.inc"
 };
-const u32 sCutsceneZebesGroundTileTable[111] = {
+const u32 sCutsceneZebesGroundTileTable[] = {
     #include "extracted/data/cutscenes/ridley_landing/cutscene_zebes_ground.tt.inc"
 };
 const u32 sRidleyLandingRidleyFlyingBackgroundTileTable[] = {

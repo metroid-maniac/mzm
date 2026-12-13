@@ -42,6 +42,8 @@ static u8 OptionsNesMetroidHandler(void);
 static u8 OptionsSubMenu_Empty(void);
 static u8 OptionsGalleryHandler(void);
 static u8 OptionsStereoHandler(void);
+static u8 OptionsControlsHandler(void);
+static void OptionsDrawControlsText(u8 active);
 static u8 OptionsSoundTestHandler(void);
 static u32 OptionsSoundTestCheckNotAlreadyPlaying(void);
 static void OptionsSoundTestUpdateIdGfx(void);
@@ -2550,7 +2552,8 @@ static u16 sOptionsOptionsTilemapOffsets[OPTION_COUNT] = {
     [OPTION_GALLERY] = BLOCK_SIZE * 12,
     [OPTION_FUSION_GALLERY] = BLOCK_SIZE * 14,
     [OPTION_FUSION_LINK] = BLOCK_SIZE * 13,
-    [OPTION_NES_METROID] = BLOCK_SIZE * 15
+    [OPTION_NES_METROID] = BLOCK_SIZE * 15,
+    [OPTION_CONTROLS] = 0
 };
 
 /**
@@ -2578,8 +2581,12 @@ static void OptionsSetupTiletable(void)
     pOptions = FILE_SELECT_DATA.optionsUnlocked;
     // Allow stereo select by default
     *pOptions++ = OPTION_STEREO_SELECT;
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+        *pOptions++ = OPTION_CONTROLS;
+#endif
 
-    for (i = OPTION_SOUND_TEST; i <= ARRAY_SIZE(FILE_SELECT_DATA.optionsUnlocked); i++)
+    for (i = OPTION_SOUND_TEST; i <= OPTION_NES_METROID; i++)
     {
         switch (i)
         {
@@ -2641,8 +2648,13 @@ static void OptionsSetupTiletable(void)
             case OPTION_FUSION_LINK:
                 if (*pOptions == OPTION_FUSION_GALLERY)
                     pOptions++; // Has the fusion gallery unlocked, don't enable link
+#if defined(NDS) || defined(DUAL_MODE)
+                else if (!IS_NDS())
+                    *pOptions++ = i; // Doesn't have the fusion gallery unlocked, enable link (GBA only)
+#else
                 else
                     *pOptions++ = i; // Doesn't have the fusion gallery unlocked, enable link
+#endif
                 break;
 
             case OPTION_NES_METROID:
@@ -2662,7 +2674,19 @@ static void OptionsSetupTiletable(void)
     // Setup tiletable for the whole screen
     for (i = 0; FILE_SELECT_DATA.optionsUnlocked[i] != OPTION_NONE; i++)
     {
-        if (sOptionsOptionsTilemapOffsets[FILE_SELECT_DATA.optionsUnlocked[i]] != 0)
+        if (FILE_SELECT_DATA.optionsUnlocked[i] == OPTION_CONTROLS)
+        {
+            dst = (u16*)((void*)sEwramPointer + 0x5200 + i * 0x80);
+            for (j = 0; j < 64; j++)
+                dst[j] = 0;
+            for (j = 0; j < 26; j++)
+            {
+                dst[4 + j] = 0xF000 | (0x20 + j);
+                dst[32 + 4 + j] = 0xF000 | (0x40 + j);
+            }
+            OptionsDrawControlsText(FALSE);
+        }
+        else if (sOptionsOptionsTilemapOffsets[FILE_SELECT_DATA.optionsUnlocked[i]] != 0)
         {
             DmaTransfer(3, (u16*)((void*)sEwramPointer + 0x5100) + sOptionsOptionsTilemapOffsets[FILE_SELECT_DATA.optionsUnlocked[i]],
                 (void*)sEwramPointer + 0x5200 + i * 0x80, 0x80, 16);
@@ -3043,7 +3067,11 @@ static struct OptionsSubMenuInfo sOptionsSubMenuInfo[OPTION_COUNT + 1] = {
         .pFunction = OptionsNesMetroidHandler,
         .gameMode = 0
     },
-    [8] = {
+    [OPTION_CONTROLS] = {
+        .pFunction = OptionsControlsHandler,
+        .gameMode = 0
+    },
+    [OPTION_COUNT] = {
         .pFunction = OptionsSubMenu_Empty,
         .gameMode = 0
     }
@@ -3223,12 +3251,14 @@ static u8 OptionsNesMetroidHandler(void)
             break;
 
         case 1:
-            // Verify data integrity
+#if !defined(NDS) || defined(DUAL_MODE)
+            // Verify data integrity (on standalone NDS, sNesMetroid lives in NitroFS .vrom)
             for (i = 0; i < ARRAY_SIZE(sNesMetroidDataCheck); i++)
             {
                 if (((struct NesMetroid *)&sNesMetroid)->data_Text[i] != sNesMetroidDataCheck[i])
                     return TRUE;
             }
+#endif
             FILE_SELECT_DATA.subMenuStage++;
             FILE_SELECT_DATA.subMenuTimer = 0;
             break;
@@ -3263,6 +3293,28 @@ static u8 OptionsNesMetroidHandler(void)
             break;
 
         case 4:
+#if defined(DUAL_MODE)
+            if (gIsNds)
+            {
+                extern void nds_nes_metroid_launch(const void *sNesMetroidPtr);
+                nds_nes_metroid_launch(sNesMetroid);
+                FILE_SELECT_DATA.dispcnt |= (DCNT_BG0 | DCNT_BG1 | DCNT_BG2 | DCNT_BG3 | DCNT_OBJ);
+                FILE_SELECT_DATA.subMenuStage = 0;
+                FILE_SELECT_DATA.subMenuTimer = 0;
+                PlayMusic(MUSIC_FILE_SELECT, 0);
+                return TRUE;
+            }
+#elif defined(NDS)
+            {
+                extern void nds_nes_metroid_launch(const void *sNesMetroidPtr);
+                nds_nes_metroid_launch(sNesMetroid);
+                FILE_SELECT_DATA.dispcnt |= (DCNT_BG0 | DCNT_BG1 | DCNT_BG2 | DCNT_BG3 | DCNT_OBJ);
+                FILE_SELECT_DATA.subMenuStage = 0;
+                FILE_SELECT_DATA.subMenuTimer = 0;
+                PlayMusic(MUSIC_FILE_SELECT, 0);
+                return TRUE;
+            }
+#endif
             WRITE_16(REG_IME, FALSE);
             WRITE_16(REG_IF, USHORT_MAX);
 
@@ -3380,6 +3432,109 @@ static u8 OptionsStereoHandler(void)
             OptionsUpdateStereoOam(STEREO_UPDATE_FLAGS_IDLE);
             // Write to SRAM
             SramWrite_SoundMode();
+            FILE_SELECT_DATA.subMenuStage++;
+            break;
+
+        case 3:
+            FILE_SELECT_DATA.subMenuTimer = 0;
+            FILE_SELECT_DATA.subMenuStage = 0;
+            return TRUE;
+    }
+
+    return FALSE;
+}
+
+static u16 OptionsAsciiToCharId(char c)
+{
+    if (c >= 'A' && c <= 'Z')
+        return 0x0081 + (c - 'A');
+    if (c >= 'a' && c <= 'z')
+        return 0x00C1 + (c - 'a');
+    if (c == ' ')
+        return 0x0040;
+    if (c == '=')
+        return 0x005D;
+    if (c == ':')
+        return 0x005A;
+    if (c == '/')
+        return 0x004F;
+    if (c == '[')
+        return 0x009B;
+    if (c == ']')
+        return 0x009D;
+    return 0x0040;
+}
+
+static u16 OptionsDrawAsciiLine(const char* str, u32* dst, u16 indent, u8 color)
+{
+    u16 charId;
+
+    while (*str != '\0')
+    {
+        charId = OptionsAsciiToCharId(*str++);
+        TextDrawCharacter(charId, dst, indent, color);
+        indent += TextGetCharacterWidth(charId);
+    }
+
+    return indent;
+}
+
+static void OptionsDrawControlsText(u8 active)
+{
+    u32* dst;
+    const char* valueStr;
+    u8 valueColor;
+
+    dst = VRAM_BASE + 0x400;
+    BitFill(3, 0, dst, 0x800, 16);
+
+    OptionsDrawAsciiLine("CONTROLS", dst, 0, 4);
+
+    if (active)
+    {
+        valueStr = gNdsControlScheme ? "[B=JUMP Y=SHOOT]" : "[A=JUMP B=SHOOT]";
+        valueColor = 10;
+    }
+    else
+    {
+        valueStr = gNdsControlScheme ? "B=JUMP Y=SHOOT" : "A=JUMP B=SHOOT";
+        valueColor = 5;
+    }
+
+    OptionsDrawAsciiLine(valueStr, dst, 68, valueColor);
+}
+
+static u8 OptionsControlsHandler(void)
+{
+    switch (FILE_SELECT_DATA.subMenuStage)
+    {
+        case 0:
+            OptionsDrawControlsText(TRUE);
+            FILE_SELECT_DATA.subMenuStage++;
+            break;
+
+        case 1:
+            if (!gChangedInput)
+                break;
+
+            if (gChangedInput & (KEY_A | KEY_B))
+            {
+                SoundPlay(SOUND_ACCEPT_CONFIRM_MENU);
+                FILE_SELECT_DATA.subMenuStage++;
+                break;
+            }
+
+            if (gChangedInput & (KEY_LEFT | KEY_RIGHT))
+            {
+                gNdsControlScheme ^= 1;
+                SoundPlay(SOUND_SUB_MENU_CURSOR);
+                OptionsDrawControlsText(TRUE);
+            }
+            break;
+
+        case 2:
+            OptionsDrawControlsText(FALSE);
+            SramWrite_ControlScheme();
             FILE_SELECT_DATA.subMenuStage++;
             break;
 

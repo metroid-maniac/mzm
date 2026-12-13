@@ -19,11 +19,11 @@ extern const struct FrameData sGettingFullyPoweredSuitOam_RingTop[3];
 extern const struct FrameData sGettingFullyPoweredSuitOam_SparkleAroundRing2[9];
 
 extern const u16 sGettingFullyPoweredSuitPal[19 * 16];
-extern const u32 sGettingFullyPoweredSuitSamusGfx[2608];
-extern const u32 sGettingFullyPoweredSuitRingSparklesGfx[646];
-extern const u32 sGettingFullyPoweredSuitSamusTileTable[387];
+extern const u32 sGettingFullyPoweredSuitSamusGfx[];
+extern const u32 sGettingFullyPoweredSuitRingSparklesGfx[];
+extern const u32 sGettingFullyPoweredSuitSamusTileTable[];
 extern const u8 sGettingFullyPoweredSuitBackgroundGfx[13872];
-extern const u32 sGettingFullyPoweredSuitBackgroundTileTable[734];
+extern const u32 sGettingFullyPoweredSuitBackgroundTileTable[];
 extern const u16 sGettingFullyPoweredSuitRingPal[7 * 16];
 
 #endif /* GETTING_FULLY_POWERED_SUIT_DATA_H */

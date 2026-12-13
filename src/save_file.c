@@ -1435,6 +1435,107 @@ void SramRead_SoundMode(void)
     gStereoFlag = FALSE;
 }
 
+static const u8 sControlSchemeSave_Text[2][SRAM_TEXT_SIZE] = {
+    "NDS_CTRL_SCHEME ",
+    "MZM_NDS_CTRL_END"
+};
+
+void SramWrite_ControlScheme(void)
+{
+    struct SaveValue* pSave;
+    s32 i;
+    u16 checksum;
+    u16* ptr;
+
+    pSave = &sSramEwramPointer->controlSchemeSave;
+    ptr = (u16*)pSave;
+
+    pSave->magicNumber = 0x2A;
+    pSave->counter++;
+    pSave->checksum = 0;
+    pSave->notChecksum = ~0;
+    pSave->value = gNdsControlScheme ? 1 : 0;
+
+    for (i = 0; i < SRAM_TEXT_SIZE; i++)
+    {
+        pSave->startText[i] = sControlSchemeSave_Text[0][i];
+        pSave->endText[i] = sControlSchemeSave_Text[1][i];
+    }
+
+    checksum = 0;
+    for (i = 0; i < SRAM_GET_CHECKSUM_SIZE(struct SaveValue, 4, u16); i++)
+    {
+        checksum += *ptr++;
+        checksum += *ptr++;
+        checksum += *ptr++;
+        checksum += *ptr++;
+    }
+
+    pSave->checksum = checksum;
+    pSave->notChecksum = ~checksum;
+
+    DoSramOperation(SRAM_OPERATION_SAVE_CONTROL_SCHEME);
+}
+
+void SramRead_ControlScheme(void)
+{
+    u32 error;
+    s32 i;
+    u16 checksum;
+    u16 actualChecksum;
+    u16* ptr;
+    struct SaveValue* pSave;
+
+    pSave = &sSramEwramPointer->controlSchemeSave;
+    if (pSave->magicNumber == 0x2A)
+        error = 0;
+    else
+        error = 1;
+
+    if (error == 0)
+    {
+        ptr = (u16*)&sSramEwramPointer->controlSchemeSave;
+        checksum = 0;
+        actualChecksum = pSave->checksum;
+        for (i = 0; i < SRAM_GET_CHECKSUM_SIZE(struct SaveValue, 4, u16); i++)
+        {
+            checksum += *ptr++;
+            checksum += *ptr++;
+            checksum += *ptr++;
+            checksum += *ptr++;
+        }
+
+        if (actualChecksum != checksum)
+            error = 2;
+
+        if (error == 0)
+        {
+            for (i = 0; i < SRAM_TEXT_SIZE; i++)
+            {
+                if (pSave->startText[i] != sControlSchemeSave_Text[0][i])
+                {
+                    error = 3;
+                    break;
+                }
+                if (pSave->endText[i] != sControlSchemeSave_Text[1][i])
+                {
+                    error = 3;
+                    break;
+                }
+            }
+        }
+    }
+
+    if (error == 0)
+    {
+        gNdsControlScheme = pSave->value ? 1 : 0;
+        return;
+    }
+
+    DMA3_FILL_16(USHORT_MAX, &sSramEwramPointer->controlSchemeSave, sizeof(sSramEwramPointer->controlSchemeSave));
+    gNdsControlScheme = 0;
+}
+
 /**
  * @brief 74cf8 | ac | Writes the language to flash sram
  * 

@@ -7460,127 +7460,127 @@ const u32 sCreditsCharactersGfx[] = {
     #include "extracted/data/ending/credits_characters.gfx.lz.inc"
 };
 
-const u32 sEndingImage_TopGfx_0[6186] = {
+const u32 sEndingImage_TopGfx_0[] = {
     #include "extracted/data/ending/image_top_0.gfx.lz.inc"
 };
-const u32 sEndingImage_TopTileTable_0[577] = {
+const u32 sEndingImage_TopTileTable_0[] = {
     #include "extracted/data/ending/image_top_0.tt.inc"
 };
-const u32 sEndingImage_BottomGfx_0[3525] = {
+const u32 sEndingImage_BottomGfx_0[] = {
     #include "extracted/data/ending/image_bottom_0.gfx.lz.inc"
 };
-const u32 sEndingImage_BottomTileTable_0[398] = {
+const u32 sEndingImage_BottomTileTable_0[] = {
     #include "extracted/data/ending/image_bottom_0.tt.inc"
 };
 
-const u32 sEndingImage_TopGfx_1[5578] = {
+const u32 sEndingImage_TopGfx_1[] = {
     #include "extracted/data/ending/image_top_1.gfx.lz.inc"
 };
-const u32 sEndingImage_TopTileTable_1[577] = {
+const u32 sEndingImage_TopTileTable_1[] = {
     #include "extracted/data/ending/image_top_1.tt.inc"
 };
-const u32 sEndingImage_BottomGfx_1[3339] = {
+const u32 sEndingImage_BottomGfx_1[] = {
     #include "extracted/data/ending/image_bottom_1.gfx.lz.inc"
 };
-const u32 sEndingImage_BottomTileTable_1[577] = {
+const u32 sEndingImage_BottomTileTable_1[] = {
     #include "extracted/data/ending/image_bottom_1.tt.inc"
 };
 
-const u32 sEndingImage_TopGfx_2[6259] = {
+const u32 sEndingImage_TopGfx_2[] = {
     #include "extracted/data/ending/image_top_2.gfx.lz.inc"
 };
-const u32 sEndingImage_TopTileTable_2[577] = {
+const u32 sEndingImage_TopTileTable_2[] = {
     #include "extracted/data/ending/image_top_2.tt.inc"
 };
-const u32 sEndingImage_BottomGfx_2[3178] = {
+const u32 sEndingImage_BottomGfx_2[] = {
     #include "extracted/data/ending/image_bottom_2.gfx.lz.inc"
 };
-const u32 sEndingImage_BottomTileTable_2[577] = {
+const u32 sEndingImage_BottomTileTable_2[] = {
     #include "extracted/data/ending/image_bottom_2.tt.inc"
 };
 
-const u32 sEndingImage_TopGfx_3[5289] = {
+const u32 sEndingImage_TopGfx_3[] = {
     #include "extracted/data/ending/image_top_3.gfx.lz.inc"
 };
-const u32 sEndingImage_TopTileTable_3[577] = {
+const u32 sEndingImage_TopTileTable_3[] = {
     #include "extracted/data/ending/image_top_3.tt.inc"
 };
-const u32 sEndingImage_BottomGfx_3[2789] = {
+const u32 sEndingImage_BottomGfx_3[] = {
     #include "extracted/data/ending/image_bottom_3.gfx.lz.inc"
 };
-const u32 sEndingImage_BottomTileTable_3[577] = {
+const u32 sEndingImage_BottomTileTable_3[] = {
     #include "extracted/data/ending/image_bottom_3.tt.inc"
 };
 
-const u32 sEndingImage_TopGfx_4[5900] = {
+const u32 sEndingImage_TopGfx_4[] = {
     #include "extracted/data/ending/image_top_4.gfx.lz.inc"
 };
-const u32 sEndingImage_TopTileTable_4[577] = {
+const u32 sEndingImage_TopTileTable_4[] = {
     #include "extracted/data/ending/image_top_4.tt.inc"
 };
-const u32 sEndingImage_BottomGfx_4[3029] = {
+const u32 sEndingImage_BottomGfx_4[] = {
     #include "extracted/data/ending/image_bottom_4.gfx.lz.inc"
 };
-const u32 sEndingImage_BottomTileTable_4[577] = {
+const u32 sEndingImage_BottomTileTable_4[] = {
     #include "extracted/data/ending/image_bottom_4.tt.inc"
 };
 
-const u32 sEndingImage_TopGfx_5[5080] = {
+const u32 sEndingImage_TopGfx_5[] = {
     #include "extracted/data/ending/image_top_5.gfx.lz.inc"
 };
-const u32 sEndingImage_TopTileTable_5[577] = {
+const u32 sEndingImage_TopTileTable_5[] = {
     #include "extracted/data/ending/image_top_5.tt.inc"
 };
-const u32 sEndingImage_BottomGfx_5[3899] = {
+const u32 sEndingImage_BottomGfx_5[] = {
     #include "extracted/data/ending/image_bottom_5.gfx.lz.inc"
 };
-const u32 sEndingImage_BottomTileTable_5[577] = {
+const u32 sEndingImage_BottomTileTable_5[] = {
     #include "extracted/data/ending/image_bottom_5.tt.inc"
 };
 
-const u32 sEndingImage_TopGfx_6[5748] = {
+const u32 sEndingImage_TopGfx_6[] = {
     #include "extracted/data/ending/image_top_6.gfx.lz.inc"
 };
-const u32 sEndingImage_TopTileTable_6[577] = {
+const u32 sEndingImage_TopTileTable_6[] = {
     #include "extracted/data/ending/image_top_6.tt.inc"
 };
-const u32 sEndingImage_BottomGfx_6[2932] = {
+const u32 sEndingImage_BottomGfx_6[] = {
     #include "extracted/data/ending/image_bottom_6.gfx.lz.inc"
 };
-const u32 sEndingImage_BottomTileTable_6[577] = {
+const u32 sEndingImage_BottomTileTable_6[] = {
     #include "extracted/data/ending/image_bottom_6.tt.inc"
 };
 
-const u32 sEndingImage_TopGfx_7[6818] = {
+const u32 sEndingImage_TopGfx_7[] = {
     #include "extracted/data/ending/image_top_7.gfx.lz.inc"
 };
-const u32 sEndingImage_TopTileTable_7[577] = {
+const u32 sEndingImage_TopTileTable_7[] = {
     #include "extracted/data/ending/image_top_7.tt.inc"
 };
-const u32 sEndingImage_BottomGfx_7[3901] = {
+const u32 sEndingImage_BottomGfx_7[] = {
     #include "extracted/data/ending/image_bottom_7.gfx.lz.inc"
 };
-const u32 sEndingImage_BottomTileTable_7[577] = {
+const u32 sEndingImage_BottomTileTable_7[] = {
     #include "extracted/data/ending/image_bottom_7.tt.inc"
 };
 
-const u32 sEndingImageTextEnglishGfx[803] = {
+const u32 sEndingImageTextEnglishGfx[] = {
     #include "extracted/data/ending/text_english.gfx.lz.inc"
 };
-const u32 sEndingImageTextHiraganaGfx[511] = {
+const u32 sEndingImageTextHiraganaGfx[] = {
     #include "extracted/data/ending/text_hiragana.gfx.lz.inc"
 };
 #ifdef REGION_EU
-const u32 sEndingImageTextFrenchGfx[759] = {
+const u32 sEndingImageTextFrenchGfx[] = {
     #include "extracted/data/ending/text_french.gfx.lz.inc"
 };
-const u32 sEndingImageTextGermanGfx[726] = {
+const u32 sEndingImageTextGermanGfx[] = {
     #include "extracted/data/ending/text_german.gfx.lz.inc"
 };
-const u32 sEndingImageTextItalianGfx[883] = {
+const u32 sEndingImageTextItalianGfx[] = {
     #include "extracted/data/ending/text_italian.gfx.lz.inc"
 };
-const u32 sEndingImageTextSpanishGfx[773] = {
+const u32 sEndingImageTextSpanishGfx[] = {
     #include "extracted/data/ending/text_spanish.gfx.lz.inc"
 };
 #endif // REGION_EU
@@ -7592,112 +7592,112 @@ const u8 sEndingImageNumbersGfx_Lower[10 * 64] = {
     #include "extracted/data/ending/numbers_lower.gfx.inc"
 };
 
-const u32 sEndingImageNumbersMiscEnglishGfx[218] = {
+const u32 sEndingImageNumbersMiscEnglishGfx[] = {
     #include "extracted/data/ending/numbers_misc_english.gfx.lz.inc"
 };
 #ifdef REGION_EU
-const u32 sEndingImageNumbersMiscGermanGfx[209] = {
+const u32 sEndingImageNumbersMiscGermanGfx[] = {
     #include "extracted/data/ending/numbers_misc_german.gfx.lz.inc"
 };
-const u32 sEndingImageNumbersMiscFrenchGfx[217] = {
+const u32 sEndingImageNumbersMiscFrenchGfx[] = {
     #include "extracted/data/ending/numbers_misc_french.gfx.lz.inc"
 };
-const u32 sEndingImageNumbersMiscItalianGfx[208] = {
+const u32 sEndingImageNumbersMiscItalianGfx[] = {
     #include "extracted/data/ending/numbers_misc_italian.gfx.lz.inc"
 };
-const u32 sEndingImageNumbersMiscSpanishGfx[225] = {
+const u32 sEndingImageNumbersMiscSpanishGfx[] = {
     #include "extracted/data/ending/numbers_misc_spanish.gfx.lz.inc"
 };
 #endif // REGION_EU
 
-const u32 sEndingSamusPosingSpaceBackgroundGfx[2938] = {
+const u32 sEndingSamusPosingSpaceBackgroundGfx[] = {
     #include "extracted/data/ending/samus_posing_space_background.gfx.lz.inc"
 };
-const u32 sEndingSamusPosingSpaceBackgroundTileTable[412] = {
+const u32 sEndingSamusPosingSpaceBackgroundTileTable[] = {
     #include "extracted/data/ending/samus_posing_space_background.tt.inc"
 };
-const u32 sEndingLightGfx[743] = {
+const u32 sEndingLightGfx[] = {
     #include "extracted/data/ending/ending_light.gfx.lz.inc"
 };
-const u32 sEndingLightTileTable[145] = {
+const u32 sEndingLightTileTable[] = {
     #include "extracted/data/ending/ending_light.tt.inc"
 };
 
-const u32 sEndingSamusPosingGfx_1[1481] = {
+const u32 sEndingSamusPosingGfx_1[] = {
     #include "extracted/data/ending/samus_posing_1.gfx.lz.inc"
 };
-const u32 sEndingSamusPosingTileTable_1[209] = {
+const u32 sEndingSamusPosingTileTable_1[] = {
     #include "extracted/data/ending/samus_posing_1.tt.inc"
 };
-const u32 sEndingSamusPosingGfx_2[1562] = {
+const u32 sEndingSamusPosingGfx_2[] = {
     #include "extracted/data/ending/samus_posing_2.gfx.lz.inc"
 };
-const u32 sEndingSamusPosingTileTable_2[230] = {
+const u32 sEndingSamusPosingTileTable_2[] = {
     #include "extracted/data/ending/samus_posing_2.tt.inc"
 };
-const u32 sEndingSamusPosingGfx_3[1712] = {
+const u32 sEndingSamusPosingGfx_3[] = {
     #include "extracted/data/ending/samus_posing_3.gfx.lz.inc"
 };
-const u32 sEndingSamusPosingTileTable_3[238] = {
+const u32 sEndingSamusPosingTileTable_3[] = {
     #include "extracted/data/ending/samus_posing_3.tt.inc"
 };
-const u32 sEndingSamusPosingGfx_4[1692] = {
+const u32 sEndingSamusPosingGfx_4[] = {
     #include "extracted/data/ending/samus_posing_4.gfx.lz.inc"
 };
-const u32 sEndingSamusPosingTileTable_4[221] = {
+const u32 sEndingSamusPosingTileTable_4[] = {
     #include "extracted/data/ending/samus_posing_4.tt.inc"
 };
-const u32 sEndingSamusPosingGfx_5[1279] = {
+const u32 sEndingSamusPosingGfx_5[] = {
     #include "extracted/data/ending/samus_posing_5.gfx.lz.inc"
 };
-const u32 sEndingSamusPosingTileTable_5[181] = {
+const u32 sEndingSamusPosingTileTable_5[] = {
     #include "extracted/data/ending/samus_posing_5.tt.inc"
 };
 
-const u32 sEndingSamusPosingSuitlessGfx[1167] = {
+const u32 sEndingSamusPosingSuitlessGfx[] = {
     #include "extracted/data/ending/samus_posing_suitless.gfx.lz.inc"
 };
-const u32 sEndingSamusPosingSuitlessTileTable[135] = {
+const u32 sEndingSamusPosingSuitlessTileTable[] = {
     #include "extracted/data/ending/samus_posing_suitless.tt.inc"
 };
-const u32 sEndingSamusPosingFullSuitGfx[1557] = {
+const u32 sEndingSamusPosingFullSuitGfx[] = {
     #include "extracted/data/ending/samus_posing_full_suit.gfx.lz.inc"
 };
-const u32 sEndingSamusPosingFullSuitTileTable[226] = {
+const u32 sEndingSamusPosingFullSuitTileTable[] = {
     #include "extracted/data/ending/samus_posing_full_suit.tt.inc"
 };
-const u32 sEndingSamusPosingHelmetOffGfx[1568] = {
+const u32 sEndingSamusPosingHelmetOffGfx[] = {
     #include "extracted/data/ending/samus_posing_helmet_off.gfx.lz.inc"
 };
-const u32 sEndingSamusPosingHelmetOffTileTable[226] = {
+const u32 sEndingSamusPosingHelmetOffTileTable[] = {
     #include "extracted/data/ending/samus_posing_helmet_off.tt.inc"
 };
 
-const u32 sCreditsChozoWallBackgroundGfx[7710] = {
+const u32 sCreditsChozoWallBackgroundGfx[] = {
     #include "extracted/data/ending/credits_chozo_wall_background.gfx.lz.inc"
 };
-const u32 sCreditsChozoWallBackgroundTileTable[551] = {
+const u32 sCreditsChozoWallBackgroundTileTable[] = {
     #include "extracted/data/ending/credits_chozo_wall_background.tt.inc"
 };
-const u32 sCreditsChozoWallBottomGfx[3909] = {
+const u32 sCreditsChozoWallBottomGfx[] = {
     #include "extracted/data/ending/credits_chozo_wall_bottom.gfx.lz.inc"
 };
-const u32 sCreditsChozoWallBottomTileTable[307] = {
+const u32 sCreditsChozoWallBottomTileTable[] = {
     #include "extracted/data/ending/credits_chozo_wall_bottom.tt.inc"
 };
-const u32 sCreditsChozoWallBottomZoomedGfx[5160] = {
+const u32 sCreditsChozoWallBottomZoomedGfx[] = {
     #include "extracted/data/ending/credits_chozo_wall_bottom_zoomed.gfx.lz.inc"
 };
-const u32 sCreditsChozoWallBottomZoomedTileTable[368] = {
+const u32 sCreditsChozoWallBottomZoomedTileTable[] = {
     #include "extracted/data/ending/credits_chozo_wall_bottom_zoomed.tt.inc"
 };
-const u32 sCreditsChozoDrawingGfx[4770] = {
+const u32 sCreditsChozoDrawingGfx[] = {
     #include "extracted/data/ending/credits_chozo_drawing.gfx.lz.inc"
 };
-const u32 sCreditsChozoDrawingTileTable[368] = {
+const u32 sCreditsChozoDrawingTileTable[] = {
     #include "extracted/data/ending/credits_chozo_drawing.tt.inc"
 };
 
-const u32 sUnlockedOptionsTileTable[127] = {
+const u32 sUnlockedOptionsTileTable[] = {
     #include "extracted/data/ending/unlocked_options.tt.inc"
 };

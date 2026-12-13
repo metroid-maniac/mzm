@@ -12,12 +12,12 @@ const struct CutscenePageData sStoryTextCutscenePagesData[1] = {
     }
 };
 
-const u32 sStoryTextCutsceneGfx_Unused[645] = {
+const u32 sStoryTextCutsceneGfx_Unused[] = {
     #include "extracted/data/cutscenes/story_text/unused_letters.gfx.lz.inc"
 };
 const u16 sStoryTextCutscenePal[1 * 16] = {
     #include "extracted/data/cutscenes/story_text/palette.pal.inc"
 };
-const u32 sStoryTextCutsceneTileTable[347] = {
+const u32 sStoryTextCutsceneTileTable[] = {
     #include "extracted/data/cutscenes/story_text/text.tt.inc"
 };

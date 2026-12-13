@@ -143,10 +143,33 @@ static u8 StatueOpeningInit(void)
     CallLZ77UncompVram(sStatueOpeningRoomGfx, BGCNT_TO_VRAM_CHAR_BASE(sStatueOpeningPageData[0].graphicsPage) + 0x1800);
 
     ptr = (const u8*)sTileset_65_Bg_Gfx;
+#ifdef NDS
+    CallLZ77UncompVram(ptr, VRAM_BASE + 0xFDE0 - C_16_2_8(nds_read_rom_u8(ptr, 2), nds_read_rom_u8(ptr, 1)));
+#else
     CallLZ77UncompVram(ptr, VRAM_BASE + 0xFDE0 - C_16_2_8(ptr[2], ptr[1])); 
+#endif
     CallLZ77UncompVram(sStatueOpeningRoomTileTable, BGCNT_TO_VRAM_TILE_BASE(sStatueOpeningPageData[0].tiletablePage));
     CallLZ77UncompVram(sStatueOpening_3effc8, BGCNT_TO_VRAM_TILE_BASE(sStatueOpeningPageData[1].tiletablePage));
     CallLZ77UncompVram(&sBrinstar_Bg3_9[4], BGCNT_TO_VRAM_TILE_BASE(sStatueOpeningPageData[2].tiletablePage));
+#ifdef NDS
+    {
+        u16* bg1Sb1 = (u16*)BGCNT_TO_VRAM_TILE_BASE(sStatueOpeningPageData[0].tiletablePage + 1);
+        u16* bg2Sb1 = (u16*)BGCNT_TO_VRAM_TILE_BASE(sStatueOpeningPageData[1].tiletablePage + 1);
+        s32 i;
+        for (i = 0; i < 32 * 32; i++)
+        {
+            bg1Sb1[i] = 0x415F;
+            bg2Sb1[i] = 0x0040;
+        }
+        for (i = 0; i < 2; i++)
+        {
+            bg1Sb1[i * 32 + 22] = 0x0040;
+            bg1Sb1[i * 32 + 23] = 0x0040;
+            bg1Sb1[i * 32 + 24] = 0x0040;
+            bg1Sb1[i * 32 + 25] = 0x0040;
+        }
+    }
+#endif
 
     CallLZ77UncompVram(sBossStatuesGfx, VRAM_OBJ + 0x4000);
     BitFill(3, 0, BGCNT_TO_VRAM_TILE_BASE(1), 32, 32);

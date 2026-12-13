@@ -21,11 +21,11 @@ extern const u16 sRidleySpawnSamusVariaPal[3 * 16];
 extern const u16 sRidleySpawnBackgroundPal[13 * 16];
 extern const u16 sRidleySpawnRidleyScreamingPal[1 * 16];
 extern const u32 sRidleySpawnBackgroundGfx[];
-extern const u32 sRidleySpawnSamusAndRidleyGfx[2215];
-extern const u32 sRidleySpawnSamusHelmetFaceGfx[3164];
-extern const u32 sRidleySpawnScreamingGfx[1663];
+extern const u32 sRidleySpawnSamusAndRidleyGfx[];
+extern const u32 sRidleySpawnSamusHelmetFaceGfx[];
+extern const u32 sRidleySpawnScreamingGfx[];
 extern const u32 sRidleySpawnBackgroundTileTable[];
-extern const u32 sRidleySpawnSamusHelmetTileTable[368];
-extern const u32 sRidleySpawnSamusFaceTileTable[189];
+extern const u32 sRidleySpawnSamusHelmetTileTable[];
+extern const u32 sRidleySpawnSamusFaceTileTable[];
 
 #endif /* RIDLEY_SPAWN_DATA_H */

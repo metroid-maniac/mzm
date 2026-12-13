@@ -119,7 +119,37 @@ u32 InGameHandler(void)
                         APPLY_DELTA_TIME_DEC(gPreventMovementTimer);
                     else
                     {
+#if defined(NDS) || defined(DUAL_MODE)
+                        if (IS_NDS() && gNdsControlScheme && gDemoState == DEMO_STATE_NONE)
+                        {
+                            u16 origButton = gButtonInput;
+                            u16 origChanged = gChangedInput;
+                            u16 mappedButton = origButton & ~(KEY_A | KEY_B);
+                            u16 mappedChanged = origChanged & ~(KEY_A | KEY_B);
+
+                            if (origButton & KEY_B)
+                                mappedButton |= KEY_A;
+                            if (gNdsYButtonInput)
+                                mappedButton |= KEY_B;
+
+                            if (origChanged & KEY_B)
+                                mappedChanged |= KEY_A;
+                            if (gNdsYChangedInput)
+                                mappedChanged |= KEY_B;
+
+                            gButtonInput = mappedButton;
+                            gChangedInput = mappedChanged;
+                            SamusUpdate();
+                            gButtonInput = origButton;
+                            gChangedInput = origChanged;
+                        }
+                        else
+                        {
+                            SamusUpdate();
+                        }
+#else
                         SamusUpdate();
+#endif
                         SamusUpdateHitboxMovingDirection();
                     }
     

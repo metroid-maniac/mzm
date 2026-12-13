@@ -29,13 +29,13 @@ extern const struct FrameData sRidleyInSpaceOam_ShipLeavingParticleSecond[5];
 
 extern const struct OamArray sRidleyInSpaceCutsceneOam[RIDLEY_IN_SPACE_OAM_ID_COUNT];
 
-extern const u32 sRidleyInSpaceShipsGfx[1565];
-extern const u32 sRidleyInSpaceRidleySittingGfx[3848];
-extern const u32 sRidleyInSpaceShipInteriorGfx[4391];
-extern const u32 sRidleyInSpaceRidleySuspiciousGfx[1961];
-extern const u32 sRidleyInSpaceShipInterior2Gfx[4235];
-extern const u32 sRidleyInSpaceMotherShipLeavingGfx[1497];
-extern const u32 sRidleyInSpaceSpaceBackgroundGfx[5470];
+extern const u32 sRidleyInSpaceShipsGfx[];
+extern const u32 sRidleyInSpaceRidleySittingGfx[];
+extern const u32 sRidleyInSpaceShipInteriorGfx[];
+extern const u32 sRidleyInSpaceRidleySuspiciousGfx[];
+extern const u32 sRidleyInSpaceShipInterior2Gfx[];
+extern const u32 sRidleyInSpaceMotherShipLeavingGfx[];
+extern const u32 sRidleyInSpaceSpaceBackgroundGfx[];
 
 extern const u16 sRidleyInSpaceShipsPal[3 * 16];
 extern const u16 sRidleyInSpace_39d910_Pal[6 * 16];
@@ -44,11 +44,11 @@ extern const u16 sRidleyInSpaceShipInteriorPal[15 * 16];
 extern const u16 sRidleyInSpace_39dc70_Pal[3 * 16];
 extern const u16 sRidleyInSpaceSpaceBackgroundPal[5 * 16];
 
-extern const u32 sRidleyInSpaceRidleySittingTileTable[449];
-extern const u32 sRidleyInSpaceShipInteriorTileTable[559];
-extern const u32 sRidleyInSpaceRidleySuspiciousEyesOpenTileTable[287];
-extern const u32 sRidleyInSpaceRidleySuspiciousEyesSquintedTileTable[287];
-extern const u32 sRidleyInSpaceShipInteriorTileTable2[385];
-extern const u32 sRidleyInSpaceSpaceBackgroundTileTable[577];
+extern const u32 sRidleyInSpaceRidleySittingTileTable[];
+extern const u32 sRidleyInSpaceShipInteriorTileTable[];
+extern const u32 sRidleyInSpaceRidleySuspiciousEyesOpenTileTable[];
+extern const u32 sRidleyInSpaceRidleySuspiciousEyesSquintedTileTable[];
+extern const u32 sRidleyInSpaceShipInteriorTileTable2[];
+extern const u32 sRidleyInSpaceSpaceBackgroundTileTable[];
 
 #endif /* RIDLEY_IN_SPACE_DATA_H */

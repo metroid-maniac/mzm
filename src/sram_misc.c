@@ -103,6 +103,11 @@ u8* DoSramOperation(SramOperation operation)
                     (u8*)&sSramFlashPointer->soundModeSave, sizeof(struct SaveValue));
                 break;
 
+            case SRAM_OPERATION_SAVE_CONTROL_SCHEME:
+                diff = SramWriteChecked((u8*)&sSramEwramPointer->controlSchemeSave,
+                    (u8*)&sSramFlashPointer->controlSchemeSave, sizeof(struct SaveValue));
+                break;
+
             case SRAM_OPERATION_SAVE_TIME_ATTACK:
                 diff = SramWriteChecked((u8*)&sSramEwramPointer->timeAttackSaves[0],
                     (u8*)&sSramFlashPointer->timeAttackSaves[0], sizeof(struct SaveTimeAttack));

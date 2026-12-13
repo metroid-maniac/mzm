@@ -21,15 +21,15 @@ const u8 sNorfair_Bg3_4[1196] = {
     #include "extracted/data/rooms/norfair/norfair_bg3_4.gfx.inc"
 };
 
-const u8 sNorfair_Bg3_5[1052] = {
+const u8 sNorfair_Bg3_5[1100] = {
     #include "extracted/data/rooms/norfair/norfair_bg3_5.gfx.inc"
 };
 
-const u8 sNorfair_Bg3_6[1116] = {
+const u8 sNorfair_Bg3_6[1140] = {
     #include "extracted/data/rooms/norfair/norfair_bg3_6.gfx.inc"
 };
 
-const u8 sNorfair_Bg3_7[1624] = {
+const u8 sNorfair_Bg3_7[1612] = {
     #include "extracted/data/rooms/norfair/norfair_bg3_7.gfx.inc"
 };
 

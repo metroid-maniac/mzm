@@ -276,7 +276,7 @@ const struct FrameData sMechaSeesSamusOam_OpeningEye[4] = {
 const u32 sMechaSeesSamusMetalGfx[] = {
     #include "extracted/data/cutscenes/mecha_sees_samus/metal.gfx.lz.inc"
 };
-const u32 sMechaSeesSamusCoverEyeGfx[2671] = {
+const u32 sMechaSeesSamusCoverEyeGfx[] = {
     #include "extracted/data/cutscenes/mecha_sees_samus/eye_cover.gfx.lz.inc"
 };
 const u16 sMechaSeesSamusPal[10 * 16] = {

@@ -347,19 +347,19 @@ const struct FrameData sGettingFullyPoweredSuitOam_SparkleAroundRing2[9] = {
 const u16 sGettingFullyPoweredSuitPal[19 * 16] = {
     #include "extracted/data/cutscenes/getting_fully_powered_suit/palette.pal.inc"
 };
-const u32 sGettingFullyPoweredSuitSamusGfx[2608] = {
+const u32 sGettingFullyPoweredSuitSamusGfx[] = {
     #include "extracted/data/cutscenes/getting_fully_powered_suit/samus.gfx.lz.inc"
 };
-const u32 sGettingFullyPoweredSuitRingSparklesGfx[646] = {
+const u32 sGettingFullyPoweredSuitRingSparklesGfx[] = {
     #include "extracted/data/cutscenes/getting_fully_powered_suit/ring_sparkles.gfx.lz.inc"
 };
-const u32 sGettingFullyPoweredSuitSamusTileTable[387] = {
+const u32 sGettingFullyPoweredSuitSamusTileTable[] = {
     #include "extracted/data/cutscenes/getting_fully_powered_suit/samus.tt.inc"
 };
 const u8 sGettingFullyPoweredSuitBackgroundGfx[13872] = {
     #include "extracted/data/cutscenes/getting_fully_powered_suit/background.gfx.lz.inc"
 };
-const u32 sGettingFullyPoweredSuitBackgroundTileTable[734] = {
+const u32 sGettingFullyPoweredSuitBackgroundTileTable[] = {
     #include "extracted/data/cutscenes/getting_fully_powered_suit/background.tt.inc"
 };
 const u16 sGettingFullyPoweredSuitRingPal[7 * 16] = {

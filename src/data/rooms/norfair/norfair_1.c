@@ -100,7 +100,7 @@ const struct SpriteSpawn sNorfair_2_SpriteLayer1[7] = {
     SPRITE_SPAWN_TERMINATOR
 };
 
-const u8 sNorfair_2_Bg1[659] = {
+const u8 sNorfair_2_Bg1[688] = {
     #include "extracted/data/rooms/norfair/norfair_2_bg1.gfx.inc"
 };
 

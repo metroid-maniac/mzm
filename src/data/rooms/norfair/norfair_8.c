@@ -28,7 +28,7 @@ const u8 sNorfair_8_Bg2[292] = {
     #include "extracted/data/rooms/norfair/norfair_8_bg2.gfx.inc"
 };
 
-const u8 sNorfair_8_Bg1[347] = {
+const u8 sNorfair_8_Bg1[363] = {
     #include "extracted/data/rooms/norfair/norfair_8_bg1.gfx.inc"
 };
 

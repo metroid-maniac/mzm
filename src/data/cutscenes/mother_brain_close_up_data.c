@@ -385,39 +385,39 @@ const u16 sMotherBrainCloseUpBigEyePal[2 * 16] = {
     #include "extracted/data/cutscenes/mother_brain_close_up/big_eye.pal.inc"
 };
 
-const u32 sMotherBrainCloseUpMotherBrainGfx[2722] = {
+const u32 sMotherBrainCloseUpMotherBrainGfx[] = {
     #include "extracted/data/cutscenes/mother_brain_close_up/mother_brain.gfx.lz.inc"
 };
-const u32 sMotherBrainCloseUpBackgroundGfx[2422] = {
+const u32 sMotherBrainCloseUpBackgroundGfx[] = {
     #include "extracted/data/cutscenes/mother_brain_close_up/background.gfx.lz.inc"
 };
-const u32 sMotherBrainCloseUpSamusGfx[2999] = {
+const u32 sMotherBrainCloseUpSamusGfx[] = {
     #include "extracted/data/cutscenes/mother_brain_close_up/samus.gfx.lz.inc"
 };
-const u32 sMotherBrainCloseUpEyeGfx[1134] = {
+const u32 sMotherBrainCloseUpEyeGfx[] = {
     #include "extracted/data/cutscenes/mother_brain_close_up/eye.gfx.lz.inc"
 };
-const u32 sMotherBrainCloseUpBigEyeGfx[2309] = {
+const u32 sMotherBrainCloseUpBigEyeGfx[] = {
     #include "extracted/data/cutscenes/mother_brain_close_up/big_eye.gfx.lz.inc"
 };
 
-const u32 sMotherBrainCloseUpMotherBrainTileTable[369] = {
+const u32 sMotherBrainCloseUpMotherBrainTileTable[] = {
     #include "extracted/data/cutscenes/mother_brain_close_up/mother_brain.tt.inc"
 };
-const u32 sMotherBrainCloseUpBackgroundTileTable[369] = {
+const u32 sMotherBrainCloseUpBackgroundTileTable[] = {
     #include "extracted/data/cutscenes/mother_brain_close_up/background.tt.inc"
 };
-const u32 sMotherBrainCloseUpSamusTileTable[368] = {
+const u32 sMotherBrainCloseUpSamusTileTable[] = {
     #include "extracted/data/cutscenes/mother_brain_close_up/samus.tt.inc"
 };
-const u32 sMotherBrainCloseUpGlassTileTable[67] = {
+const u32 sMotherBrainCloseUpGlassTileTable[] = {
     #include "extracted/data/cutscenes/mother_brain_close_up/glass.tt.inc"
 };
 
-const u32 sMotherBrainCloseUpTankViewGfx[3944] = {
+const u32 sMotherBrainCloseUpTankViewGfx[] = {
     #include "extracted/data/cutscenes/mother_brain_close_up/tank_view.gfx.lz.inc"
 };
-const u32 sMotherBrainCloseUpTankViewTileTable[368] = {
+const u32 sMotherBrainCloseUpTankViewTileTable[] = {
     #include "extracted/data/cutscenes/mother_brain_close_up/tank_view.tt.inc"
 };
 const u16 sMotherBrainCloseUpTankViewPal[8 * 16] = {

@@ -15,7 +15,7 @@ extern const struct FrameData sMechaSeesSamusOam_FocusingEye[4];
 extern const struct FrameData sMechaSeesSamusOam_OpeningEye[4];
 
 extern const u32 sMechaSeesSamusMetalGfx[];
-extern const u32 sMechaSeesSamusCoverEyeGfx[2671];
+extern const u32 sMechaSeesSamusCoverEyeGfx[];
 extern const u16 sMechaSeesSamusPal[10 * 16];
 extern const u32 sMechaSeesSamusCoverMetalTileTable[];
 

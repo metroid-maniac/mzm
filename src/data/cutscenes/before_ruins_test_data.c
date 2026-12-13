@@ -78,52 +78,52 @@ const u16 sBeforeRuinsTestSamusCloseUpPal[16 * 16] = {
     #include "extracted/data/cutscenes/before_ruins_test/samus_close_up.pal.inc"
 };
 
-const u32 sBeforeRuinsTestLeftSideOfChozoWallGfx[4049] = {
+const u32 sBeforeRuinsTestLeftSideOfChozoWallGfx[] = {
     #include "extracted/data/cutscenes/before_ruins_test/left_side_chozo_wall.gfx.lz.inc"
 };
-const u32 sBeforeRuinsTestRightSideOfChozoWallGfx[3987] = {
+const u32 sBeforeRuinsTestRightSideOfChozoWallGfx[] = {
     #include "extracted/data/cutscenes/before_ruins_test/right_side_chozo_wall.gfx.lz.inc"
 };
-const u32 sBeforeRuinsTestChozoWallBackgroundGfx[6446] = {
+const u32 sBeforeRuinsTestChozoWallBackgroundGfx[] = {
     #include "extracted/data/cutscenes/before_ruins_test/chozo_wall_background.gfx.lz.inc"
 };
-const u32 sBeforeRuinsTestYoungSamusAndGreyVoiceGfx[1792] = {
+const u32 sBeforeRuinsTestYoungSamusAndGreyVoiceGfx[] = {
     #include "extracted/data/cutscenes/before_ruins_test/young_samus_and_grey_voice.gfx.lz.inc"
 };
-const u32 sBeforeRuinsTestYoungSamusAndGreyVoiceCloseUpGfx[3818] = {
+const u32 sBeforeRuinsTestYoungSamusAndGreyVoiceCloseUpGfx[] = {
     #include "extracted/data/cutscenes/before_ruins_test/young_samus_and_grey_voice_close_up.gfx.lz.inc"
 };
-const u32 sBeforeRuinsTestYoungSamusCloseUpGfx[2979] = {
+const u32 sBeforeRuinsTestYoungSamusCloseUpGfx[] = {
     #include "extracted/data/cutscenes/before_ruins_test/young_samus_close_up.gfx.lz.inc"
 };
-const u32 sBeforeRuinsTestSamusCloseUpGfx[5285] = {
+const u32 sBeforeRuinsTestSamusCloseUpGfx[] = {
     #include "extracted/data/cutscenes/before_ruins_test/samus_close_up.gfx.lz.inc"
 };
 
-const u32 sBeforeRuinsTestLeftSideOfChozoWallTileTable[368] = {
+const u32 sBeforeRuinsTestLeftSideOfChozoWallTileTable[] = {
     #include "extracted/data/cutscenes/before_ruins_test/left_side_chozo_wall.tt.inc"
 };
-const u32 sBeforeRuinsTestRightSideOfChozoWallTileTable[369] = {
+const u32 sBeforeRuinsTestRightSideOfChozoWallTileTable[] = {
     #include "extracted/data/cutscenes/before_ruins_test/right_side_chozo_wall.tt.inc"
 };
-const u32 sBeforeRuinsTestChozoWallBackgroundTileTable[551] = {
+const u32 sBeforeRuinsTestChozoWallBackgroundTileTable[] = {
     #include "extracted/data/cutscenes/before_ruins_test/chozo_wall_background.tt.inc"
 };
-const u32 sBeforeRuinsTestYoungSamusAndGreyVoiceTileTable[185] = {
+const u32 sBeforeRuinsTestYoungSamusAndGreyVoiceTileTable[] = {
     #include "extracted/data/cutscenes/before_ruins_test/young_samus_and_grey_voice.tt.inc"
 };
-const u32 sBeforeRuinsTestYoungSamusAndGreyVoiceCloseUpTileTable[452] = {
+const u32 sBeforeRuinsTestYoungSamusAndGreyVoiceCloseUpTileTable[] = {
     #include "extracted/data/cutscenes/before_ruins_test/young_samus_and_grey_voice_close_up.tt.inc"
 };
-const u32 sBeforeRuinsTestYoungSamusCloseUpTileTable[368] = {
+const u32 sBeforeRuinsTestYoungSamusCloseUpTileTable[] = {
     #include "extracted/data/cutscenes/before_ruins_test/young_samus_close_up.tt.inc"
 };
-const u32 sBeforeRuinsTestSamusCloseUpEyesClosedTileTable[251] = {
+const u32 sBeforeRuinsTestSamusCloseUpEyesClosedTileTable[] = {
     #include "extracted/data/cutscenes/before_ruins_test/samus_close_up_eyes_closed.tt.inc"
 };
-const u32 sBeforeRuinsTestSamusCloseUpEyesOpenedTileTable[232] = {
+const u32 sBeforeRuinsTestSamusCloseUpEyesOpenedTileTable[] = {
     #include "extracted/data/cutscenes/before_ruins_test/samus_close_up_eyes_opened.tt.inc"
 };
-const u32 sBeforeRuinsTestSamusCloseUpOutlineTileTable[333] = {
+const u32 sBeforeRuinsTestSamusCloseUpOutlineTileTable[] = {
     #include "extracted/data/cutscenes/before_ruins_test/samus_close_up_outline.tt.inc"
 };

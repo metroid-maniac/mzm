@@ -9,22 +9,22 @@ extern const u16 sBeforeRuinsTestChozoWallSidesPal[10 * 16];
 extern const u16 sBeforeRuinsTestChozoWallPal[8 * 16];
 extern const u16 sBeforeRuinsTestSamusCloseUpPal[16 * 16];
 
-extern const u32 sBeforeRuinsTestLeftSideOfChozoWallGfx[4049];
-extern const u32 sBeforeRuinsTestRightSideOfChozoWallGfx[3987];
-extern const u32 sBeforeRuinsTestChozoWallBackgroundGfx[6446];
-extern const u32 sBeforeRuinsTestYoungSamusAndGreyVoiceGfx[1792];
-extern const u32 sBeforeRuinsTestYoungSamusAndGreyVoiceCloseUpGfx[3818];
-extern const u32 sBeforeRuinsTestYoungSamusCloseUpGfx[2979];
-extern const u32 sBeforeRuinsTestSamusCloseUpGfx[5285];
+extern const u32 sBeforeRuinsTestLeftSideOfChozoWallGfx[];
+extern const u32 sBeforeRuinsTestRightSideOfChozoWallGfx[];
+extern const u32 sBeforeRuinsTestChozoWallBackgroundGfx[];
+extern const u32 sBeforeRuinsTestYoungSamusAndGreyVoiceGfx[];
+extern const u32 sBeforeRuinsTestYoungSamusAndGreyVoiceCloseUpGfx[];
+extern const u32 sBeforeRuinsTestYoungSamusCloseUpGfx[];
+extern const u32 sBeforeRuinsTestSamusCloseUpGfx[];
 
-extern const u32 sBeforeRuinsTestLeftSideOfChozoWallTileTable[368];
-extern const u32 sBeforeRuinsTestRightSideOfChozoWallTileTable[369];
-extern const u32 sBeforeRuinsTestChozoWallBackgroundTileTable[551];
-extern const u32 sBeforeRuinsTestYoungSamusAndGreyVoiceTileTable[185];
-extern const u32 sBeforeRuinsTestYoungSamusAndGreyVoiceCloseUpTileTable[452];
-extern const u32 sBeforeRuinsTestYoungSamusCloseUpTileTable[368];
-extern const u32 sBeforeRuinsTestSamusCloseUpEyesClosedTileTable[251];
-extern const u32 sBeforeRuinsTestSamusCloseUpEyesOpenedTileTable[232];
-extern const u32 sBeforeRuinsTestSamusCloseUpOutlineTileTable[333];
+extern const u32 sBeforeRuinsTestLeftSideOfChozoWallTileTable[];
+extern const u32 sBeforeRuinsTestRightSideOfChozoWallTileTable[];
+extern const u32 sBeforeRuinsTestChozoWallBackgroundTileTable[];
+extern const u32 sBeforeRuinsTestYoungSamusAndGreyVoiceTileTable[];
+extern const u32 sBeforeRuinsTestYoungSamusAndGreyVoiceCloseUpTileTable[];
+extern const u32 sBeforeRuinsTestYoungSamusCloseUpTileTable[];
+extern const u32 sBeforeRuinsTestSamusCloseUpEyesClosedTileTable[];
+extern const u32 sBeforeRuinsTestSamusCloseUpEyesOpenedTileTable[];
+extern const u32 sBeforeRuinsTestSamusCloseUpOutlineTileTable[];
 
 #endif /* BEFORE_RUINS_TEST_DATA_H */

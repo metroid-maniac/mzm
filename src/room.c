@@ -355,6 +355,444 @@ void RoomLoadEntry(void)
     }
 }
 
+#if defined(NDS) || defined(DUAL_MODE)
+static u8 RoomIsSolidClip(u16 clip)
+{
+    return clip < CLIPDATA_COUNT && gClipdataCollisionTypes[clip] == CLIPDATA_TYPE_SOLID;
+}
+
+#define NDS_FLOOR_POOL_MAX 16
+
+static u8 RoomIsStrictFlatFloor(const u16* clip, const u16* bg1, u16 w, s32 x, s32 y)
+{
+    return RoomIsSolidClip(clip[y * w + x]) &&
+           clip[(y - 1) * w + x] == 0 &&
+           RoomIsSolidClip(clip[y * w + (x - 1)]) &&
+           RoomIsSolidClip(clip[y * w + (x + 1)]) &&
+           clip[(y - 1) * w + (x - 1)] == 0 &&
+           clip[(y - 1) * w + (x + 1)] == 0 &&
+           bg1[y * w + x] >= 0x60;
+}
+
+static s32 RoomBuildFloorTilePool(const u16* clip, const u16* bg1, u16 w, u16 h, u16* pool)
+{
+    u16 rowIds[16];
+    u16 rowCounts[16];
+    s32 numRows = 0;
+    u16 domRow = 0;
+    u16 bestRowCount = 0;
+    s32 bestLen = 0;
+    s32 bestStartX = 0;
+    s32 bestY = 0;
+    s32 x, y, i;
+
+    // 1. Find the dominant tileset row (tile & 0xFFF0) among strict flat walkable interior floors
+    // (pure air above tile and both horizontal neighbors, excluding slopes and wall corners).
+    for (y = 2; y < h - 2; y++)
+    {
+        for (x = 2; x < w - 2; x++)
+        {
+            u16 rowId;
+
+            if (!RoomIsStrictFlatFloor(clip, bg1, w, x, y))
+                continue;
+
+            rowId = bg1[y * w + x] & 0xFFF0;
+            for (i = 0; i < numRows; i++)
+            {
+                if (rowIds[i] == rowId)
+                {
+                    rowCounts[i]++;
+                    break;
+                }
+            }
+            if (i == numRows && numRows < 16)
+            {
+                rowIds[numRows] = rowId;
+                rowCounts[numRows] = 1;
+                numRows++;
+            }
+        }
+    }
+
+    for (i = 0; i < numRows; i++)
+    {
+        if (rowCounts[i] > bestRowCount)
+        {
+            bestRowCount = rowCounts[i];
+            domRow = rowIds[i];
+        }
+    }
+
+    if (bestRowCount > 0)
+    {
+        // 2. Extract the longest contiguous strict-flat floor run restricted to the dominant row
+        for (y = 2; y < h - 2; y++)
+        {
+            s32 runStart = -1;
+
+            for (x = 2; x <= w - 2; x++)
+            {
+                u8 match = (x < w - 2) &&
+                           RoomIsStrictFlatFloor(clip, bg1, w, x, y) &&
+                           ((bg1[y * w + x] & 0xFFF0) == domRow);
+
+                if (match)
+                {
+                    if (runStart < 0)
+                        runStart = x;
+                }
+                else if (runStart >= 0)
+                {
+                    s32 runLen = x - runStart;
+                    if (runLen > bestLen)
+                    {
+                        bestLen = runLen;
+                        bestStartX = runStart;
+                        bestY = y;
+                    }
+                    runStart = -1;
+                }
+            }
+        }
+
+        if (bestLen >= 2)
+        {
+            s32 startOffset = 0;
+            s32 outLen = bestLen;
+
+            if (outLen > NDS_FLOOR_POOL_MAX)
+            {
+                startOffset = (bestLen - NDS_FLOOR_POOL_MAX) / 2;
+                outLen = NDS_FLOOR_POOL_MAX;
+            }
+
+            for (i = 0; i < outLen; i++)
+                pool[i] = bg1[bestY * w + (bestStartX + startOffset + i)];
+
+            return outLen;
+        }
+
+        // 3. If contiguous runs in domRow are only 1 tile wide, collect distinct domRow flat-floor tiles
+        bestLen = 0;
+        for (y = 2; y < h - 2 && bestLen < 8; y++)
+        {
+            for (x = 2; x < w - 2 && bestLen < 8; x++)
+            {
+                u16 tile;
+
+                if (!RoomIsStrictFlatFloor(clip, bg1, w, x, y))
+                    continue;
+
+                tile = bg1[y * w + x];
+                if ((tile & 0xFFF0) != domRow)
+                    continue;
+
+                for (i = 0; i < bestLen; i++)
+                {
+                    if (pool[i] == tile)
+                        break;
+                }
+                if (i == bestLen)
+                    pool[bestLen++] = tile;
+            }
+        }
+
+        if (bestLen > 0)
+            return bestLen;
+    }
+
+    // 4. Fallback: collect up to 8 distinct walkable interior floor tiles
+    bestLen = 0;
+    for (y = 2; y < h - 2 && bestLen < 8; y++)
+    {
+        for (x = 2; x < w - 2 && bestLen < 8; x++)
+        {
+            u16 tile;
+
+            if (!RoomIsSolidClip(clip[y * w + x]) || clip[(y - 1) * w + x] != 0)
+                continue;
+
+            tile = bg1[y * w + x];
+            if (tile < 0x60)
+                continue;
+
+            for (i = 0; i < bestLen; i++)
+            {
+                if (pool[i] == tile)
+                    break;
+            }
+            if (i == bestLen)
+                pool[bestLen++] = tile;
+        }
+    }
+
+    if (bestLen > 0)
+        return bestLen;
+
+    pool[0] = 0x005F;
+    return 1;
+}
+
+/**
+ * @brief Sanitizes room border padding (x=0..1, w-2..w-1, y=0..1, h-2..h-1)
+ * exposed by the 256x192 NDS viewport.
+ */
+static void RoomSanitizeNdsBorders(void)
+{
+    u16 w = gBgPointersAndDimensions.clipdataWidth;
+    u16 h = gBgPointersAndDimensions.clipdataHeight;
+    u16* clip = gBgPointersAndDimensions.pClipDecomp;
+    u16* bg1 = gBgPointersAndDimensions.backgrounds[1].pDecomp;
+    u16* bg2 = gBgPointersAndDimensions.backgrounds[2].pDecomp;
+    u16* bg0 = gBgPointersAndDimensions.backgrounds[0].pDecomp;
+    u8 hasBg2;
+    u8 canUseBg2;
+    u8 hasBg0;
+    u16 floorPool[NDS_FLOOR_POOL_MAX];
+    s32 floorPoolLen;
+    s32 x, y;
+
+    // Skip the large speed-booster ramp room before Kraid (AREA_KRAID, room 28)
+    if (gCurrentArea == AREA_KRAID && gCurrentRoom == 28)
+        return;
+
+    if (w < 6 || h < 6)
+        return;
+
+    if (gBgPointersAndDimensions.backgrounds[1].width != w ||
+        gBgPointersAndDimensions.backgrounds[1].height != h)
+        return;
+
+    hasBg2 = (gCurrentRoomEntry.bg2Prop & BG_PROP_RLE_COMPRESSED) &&
+             gBgPointersAndDimensions.backgrounds[2].width == w &&
+             gBgPointersAndDimensions.backgrounds[2].height == h;
+    canUseBg2 = hasBg2 && !(gCurrentRoomEntry.bg2Prop & BG_PROP_CAN_SCROLL);
+
+    hasBg0 = (gCurrentRoomEntry.bg0Prop & BG_PROP_RLE_COMPRESSED) &&
+             gBgPointersAndDimensions.backgrounds[0].width == w &&
+             gBgPointersAndDimensions.backgrounds[0].height == h;
+
+    // 1. Extend edge hatch tunnels and open door transitions into x=0..1 and x=w-2..w-1
+    for (y = 1; y < h - 1; y++)
+    {
+        s32 row = y * w;
+
+        // Left edge door transition (x = 2)
+        if (clip[row + 2] == 0x20)
+        {
+            u16 t2 = bg1[row + 2];
+            u16 t1 = bg1[row + 1];
+
+            if ((t2 & 0xFFCF) == 0x0002)
+            {
+                u16 tunnel = t2 + 1; // 0x0003, 0x0013, 0x0023, 0x0033
+                if (t1 != tunnel)
+                {
+                    bg1[row + 1] = tunnel;
+                    bg1[row + 0] = tunnel;
+                }
+            }
+            else if (t1 == 0x005F && t2 != 0x005F)
+            {
+                bg1[row + 1] = t2;
+                bg1[row + 0] = t2;
+            }
+
+            if (hasBg2 && bg2[row + 1] == 0 && bg2[row + 2] != 0)
+            {
+                bg2[row + 1] = bg2[row + 2];
+                if (bg2[row + 0] == 0)
+                    bg2[row + 0] = bg2[row + 2];
+            }
+        }
+
+        // Right edge door transition (x = w - 3)
+        if (clip[row + (w - 3)] == 0x20)
+        {
+            u16 t2 = bg1[row + (w - 3)];
+            u16 t1 = bg1[row + (w - 2)];
+
+            if ((t2 & 0xFFCF) == 0x0001)
+            {
+                u16 tunnel = t2 + 2; // 0x0003, 0x0013, 0x0023, 0x0033
+                if (t1 != tunnel)
+                {
+                    bg1[row + (w - 2)] = tunnel;
+                    bg1[row + (w - 1)] = tunnel;
+                }
+            }
+            else if (t1 == 0x005F && t2 != 0x005F)
+            {
+                bg1[row + (w - 2)] = t2;
+                bg1[row + (w - 1)] = t2;
+            }
+
+            if (hasBg2 && bg2[row + (w - 2)] == 0 && bg2[row + (w - 3)] != 0)
+            {
+                bg2[row + (w - 2)] = bg2[row + (w - 3)];
+                if (bg2[row + (w - 1)] == 0)
+                    bg2[row + (w - 1)] = bg2[row + (w - 3)];
+            }
+        }
+    }
+
+    // 2. Backfill solid border tiles onto BG2 (behind BG1) when available,
+    // so partially transparent BG1 foreground art renders in front with no holes.
+    floorPoolLen = 0;
+
+    // Bottom border row (y = h - 2)
+    for (x = 1; x < w - 1; x++)
+    {
+        s32 idx = (h - 2) * w + x;
+        s32 above = (h - 3) * w + x;
+        s32 below = (h - 1) * w + x;
+        u16 fillTile;
+
+        if (!RoomIsSolidClip(clip[idx]))
+            continue;
+
+        if (!RoomIsSolidClip(clip[above]))
+        {
+            // Walkable bottom floor (e.g. submerged liquid floor)
+            if (floorPoolLen == 0)
+                floorPoolLen = RoomBuildFloorTilePool(clip, bg1, w, h, floorPool);
+            fillTile = floorPool[x % floorPoolLen];
+        }
+        else if (bg1[above] != 0)
+        {
+            // Sub-floor behind visually solid ground (skip open under-bridge chasms/shafts)
+            fillTile = 0x005F;
+        }
+        else
+        {
+            continue;
+        }
+
+        if (canUseBg2)
+        {
+            if (bg2[idx] == 0)
+                bg2[idx] = fillTile;
+            if (bg2[below] == 0)
+                bg2[below] = 0x005F;
+        }
+        else
+        {
+            if (bg1[idx] == 0)
+                bg1[idx] = fillTile;
+            if (bg1[below] == 0)
+                bg1[below] = 0x005F;
+        }
+    }
+
+    // Top border row (y = 1) — only when y = 2 is both solid and visually painted
+    for (x = 1; x < w - 1; x++)
+    {
+        s32 idx = 1 * w + x;
+        s32 below = 2 * w + x;
+        s32 above = 0 * w + x;
+
+        if (!RoomIsSolidClip(clip[idx]) || !RoomIsSolidClip(clip[below]) || bg1[below] == 0)
+            continue;
+
+        if (canUseBg2)
+        {
+            if (bg2[idx] == 0)
+                bg2[idx] = 0x005F;
+            if (bg2[above] == 0)
+                bg2[above] = 0x005F;
+        }
+        else
+        {
+            if (bg1[idx] == 0)
+                bg1[idx] = 0x005F;
+            if (bg1[above] == 0)
+                bg1[above] = 0x005F;
+        }
+    }
+
+    // Left/Right side walls (x = 1 and x = w - 2) — only when interior neighbor is solid and visually painted
+    for (y = 1; y < h - 1; y++)
+    {
+        s32 row = y * w;
+
+        if (RoomIsSolidClip(clip[row + 1]) && RoomIsSolidClip(clip[row + 2]) && bg1[row + 2] != 0)
+        {
+            if (canUseBg2)
+            {
+                if (bg2[row + 1] == 0)
+                    bg2[row + 1] = 0x005F;
+                if (bg2[row + 0] == 0)
+                    bg2[row + 0] = 0x005F;
+            }
+            else
+            {
+                if (bg1[row + 1] == 0)
+                    bg1[row + 1] = 0x005F;
+                if (bg1[row + 0] == 0)
+                    bg1[row + 0] = 0x005F;
+            }
+        }
+
+        if (RoomIsSolidClip(clip[row + (w - 2)]) && RoomIsSolidClip(clip[row + (w - 3)]) && bg1[row + (w - 3)] != 0)
+        {
+            if (canUseBg2)
+            {
+                if (bg2[row + (w - 2)] == 0)
+                    bg2[row + (w - 2)] = 0x005F;
+                if (bg2[row + (w - 1)] == 0)
+                    bg2[row + (w - 1)] = 0x005F;
+            }
+            else
+            {
+                if (bg1[row + (w - 2)] == 0)
+                    bg1[row + (w - 2)] = 0x005F;
+                if (bg1[row + (w - 1)] == 0)
+                    bg1[row + (w - 1)] = 0x005F;
+            }
+        }
+    }
+
+    // 3. Clamp RLE BG0 (liquid / foreground) outward into exposed border ring
+    if (hasBg0)
+    {
+        for (x = 2; x < w - 2; x++)
+        {
+            if (bg0[1 * w + x] == 0 && bg0[2 * w + x] != 0)
+            {
+                bg0[1 * w + x] = bg0[2 * w + x];
+                if (bg0[0 * w + x] == 0)
+                    bg0[0 * w + x] = bg0[2 * w + x];
+            }
+            if (bg0[(h - 2) * w + x] == 0 && bg0[(h - 3) * w + x] != 0)
+            {
+                bg0[(h - 2) * w + x] = bg0[(h - 3) * w + x];
+                if (bg0[(h - 1) * w + x] == 0)
+                    bg0[(h - 1) * w + x] = bg0[(h - 3) * w + x];
+            }
+        }
+
+        for (y = 1; y < h - 1; y++)
+        {
+            s32 row = y * w;
+
+            if (bg0[row + 1] == 0 && bg0[row + 2] != 0)
+            {
+                bg0[row + 1] = bg0[row + 2];
+                if (bg0[row + 0] == 0)
+                    bg0[row + 0] = bg0[row + 2];
+            }
+            if (bg0[row + (w - 2)] == 0 && bg0[row + (w - 3)] != 0)
+            {
+                bg0[row + (w - 2)] = bg0[row + (w - 3)];
+                if (bg0[row + (w - 1)] == 0)
+                    bg0[row + (w - 1)] = bg0[row + (w - 3)];
+            }
+        }
+    }
+}
+#endif
+
 /**
  * @brief 5656c | 158 | Loads the backgrounds of the current room
  * 
@@ -423,6 +861,11 @@ void RoomLoadBackgrounds(void)
 
             RoomRleDecompress(TRUE, src, (u8*)gDecompBg2Map);
         }
+
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS())
+            RoomSanitizeNdsBorders();
+#endif
     }
 }
 

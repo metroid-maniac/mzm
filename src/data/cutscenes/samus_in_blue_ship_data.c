@@ -500,12 +500,12 @@ const struct FrameData sSamusInBlueShipOam_Controls[11] = {
 const u16 sSamusInBlueShipPal[9 * 16] = {
     #include "extracted/data/cutscenes/samus_in_blue_ship/ship.pal.inc"
 };
-const u32 sSamusInBlueShipSamusGfx[3641] = {
+const u32 sSamusInBlueShipSamusGfx[] = {
     #include "extracted/data/cutscenes/samus_in_blue_ship/samus.gfx.lz.inc"
 };
-const u32 sSamusInBlueShipControlsGfx[1642] = {
+const u32 sSamusInBlueShipControlsGfx[] = {
     #include "extracted/data/cutscenes/samus_in_blue_ship/controls.gfx.lz.inc"
 };
-const u32 sSamusInBlueShipSamusTileTable[368] = {
+const u32 sSamusInBlueShipSamusTileTable[] = {
     #include "extracted/data/cutscenes/samus_in_blue_ship/ship.tt.inc"
 };

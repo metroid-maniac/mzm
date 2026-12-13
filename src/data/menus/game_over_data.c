@@ -8,13 +8,13 @@
 const u16 sGameOverMenuPal[16 * 5] = {
     #include "extracted/data/menus/game_over/palette.pal.inc"
 };
-const u32 sGameOverTextAndBackgroundGfx[2738] = {
+const u32 sGameOverTextAndBackgroundGfx[] = {
     #include "extracted/data/menus/game_over/text_and_background.gfx.lz.inc"
 };
-const u32 sGameOverTextPromptEnglishGfx[333] = {
+const u32 sGameOverTextPromptEnglishGfx[] = {
     #include "extracted/data/menus/game_over/text_prompt_english.gfx.lz.inc"
 };
-const u32 sGameOverTextPromptHiraganaGfx[428] = {
+const u32 sGameOverTextPromptHiraganaGfx[] = {
     #include "extracted/data/menus/game_over/text_prompt_hiragana.gfx.lz.inc"
 };
 const u32 sGameOverTextPromptGermanGfx[] = {
@@ -36,10 +36,10 @@ const u32 sGameOverBackgroundTileTable[370] = {
 #endif
     #include "extracted/data/menus/game_over/background.tt.inc"
 };
-const u32 sGameOverTextTileTable[116] = {
+const u32 sGameOverTextTileTable[] = {
     #include "extracted/data/menus/game_over/text.tt.inc"
 };
-const u32 sGameOver_454520[160] = {
+const u32 sGameOver_454520[] = {
     #include "extracted/data/menus/game_over/454520.tt.inc"
 };
 
