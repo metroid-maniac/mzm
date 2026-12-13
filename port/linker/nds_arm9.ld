@@ -255,7 +255,7 @@ SECTIONS
 		__end__ = ABSOLUTE(.);
 	} >ewram :NONE
 
-	/* Exact GBA EWRAM & IWRAM symbol aliases from upstream/mzm/linker.ld */
+	/* Exact GBA EWRAM & IWRAM symbol aliases from linker.ld */
 	gClipdataCollisionTypes          = gNdsEwram + 0x00002000;
 	gClipdataCollisionTypes_Tilemap  = gNdsEwram + 0x00002400;
 	gClipdataBehaviorTypes           = gNdsEwram + 0x00003000;
@@ -288,7 +288,7 @@ SECTIONS
 	gIntrCodePointer                 = gNdsIwram + 0x00007ffc;
 	gIntrVector                      = gNdsIwram + 0x00007ffc;
 
-	/* MZM audio engine constants from upstream/mzm/linker.ld */
+	/* MZM audio engine constants from linker.ld */
 	gNumMusicPlayers                 = 9;
 	gUnk_Audio0x64                   = 0x64;
 	gUnk_Audio0x194F700              = 0x194F700;

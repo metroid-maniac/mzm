@@ -14,7 +14,7 @@
     .global _dual_rom_entry
 _dual_rom_entry:
     b       _gba_start                          /* 0x00: GBA entry point */
-    .incbin "upstream/mzm/mzm_eu_baserom.gba", 0x04, 0x9C   /* 0x04..0x9F: Nintendo logo */
+    .incbin "mzm_eu_baserom.gba", 0x04, 0x9C   /* 0x04..0x9F: Nintendo logo */
     .ascii  "ZEROMISSIONP"                      /* 0xA0..0xAB: Game title (12 bytes) */
     .global game_code
 game_code:
@@ -114,7 +114,7 @@ _gba_start:
     .ltorg
 
 /* -------------------------------------------------------------------------
- * GBA IntrMain (verbatim from upstream/mzm/asm/crt0.s)
+ * GBA IntrMain (verbatim from asm/crt0.s)
  * ------------------------------------------------------------------------- */
     .global IntrMain
 IntrMain:

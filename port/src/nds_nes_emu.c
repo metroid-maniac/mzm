@@ -249,7 +249,7 @@ static void vrom_read_to_vram(uint32_t vrom_addr, uint32_t vram_dst, uint32_t le
 }
 #endif
 
-/* Custom LZSS decompressor matching upstream/mzm/nes_metroid/payload/asm/code.s */
+/* Custom LZSS decompressor matching nes_metroid/payload/asm/code.s */
 static void nes_lzss_decompress(const uint8_t *src, uint8_t *dst, uint32_t out_size)
 {
     uint32_t out_pos = 0;

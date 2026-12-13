@@ -18,7 +18,7 @@ import struct
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-DATA = os.path.join(ROOT, "upstream/mzm/data")
+DATA = os.path.join(ROOT, "data")
 OUT_BASE = os.path.join(ROOT, "port/assets/viewport_256x192")
 
 

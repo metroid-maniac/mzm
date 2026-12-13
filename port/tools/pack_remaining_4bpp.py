@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Pack the 10 single-tiletable 4bpp assets from escapes/, menus/ (game_over_bg),
-and ending_cutscene/ into upstream/mzm/include/extracted/data/.
+and ending_cutscene/ into include/extracted/data/.
 """
 
 import json

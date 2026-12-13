@@ -2,4 +2,4 @@
     .align 2
     .global sNesMetroid
 sNesMetroid:
-    .incbin "upstream/mzm/mzm_eu_baserom.gba", 0x7D8000, 0x1F734
+    .incbin "mzm_eu_baserom.gba", 0x7D8000, 0x1F734

@@ -15,7 +15,6 @@ GBAFIX  := $(DEVKITPRO)/tools/bin/gbafix
 TARGET     := mzm_nds
 BUILD      := build
 NITRO_DIR  := nitrofiles
-UPSTREAM   := upstream/mzm
 
 ARCH_ARM   := -marm -mthumb-interwork -march=armv5te -mtune=arm946e-s
 ARCH_THUMB := -mthumb -mthumb-interwork -march=armv5te -mtune=arm946e-s
@@ -35,13 +34,13 @@ NDS_TEST_TEXT_PAD ?= 0
 NDS_TEST_DATA_PAD ?= 0
 
 # Common flags
-INCLUDES := -Iport/include -I$(UPSTREAM)/include -I$(LIBNDS)/include
+INCLUDES := -Iport/include -Iinclude -I$(LIBNDS)/include
 DEFINES  := -DARM9 -DNDS -DNDS_HIRES_AUDIO=$(NDS_HIRES_AUDIO) -DNDS_ORIGINAL_CHANNELS=$(NDS_ORIGINAL_CHANNELS) -DNDS_DIAGNOSTIC=$(NDS_DIAGNOSTIC) -DNDS_DIAGNOSTIC_NO_IO=$(NDS_DIAGNOSTIC_NO_IO) -DNDS_TEST_TEXT_PAD=$(NDS_TEST_TEXT_PAD) -DNDS_TEST_DATA_PAD=$(NDS_TEST_DATA_PAD) -DREGION_EU -DNON_MATCHING -DBUGFIX $(EXTRA_DEFINES)
 
 CFLAGS_COMMON := -O2 -ffunction-sections -MMD -MP $(INCLUDES) $(DEFINES)
 CFLAGS_PORT   := $(ARCH_ARM) $(CFLAGS_COMMON) -fdata-sections -Wall -Wextra -Wno-unused-parameter
 # Upstream MZM was written for agbcc (C89/GNU89); relax warnings for clean compilation.
-# Force-include our NDS HAL headers first so their include guards always supersede upstream/mzm/include/*.h.
+# Force-include our NDS HAL headers first so their include guards always supersede include/*.h.
 # Keep -fdata-sections OFF globally for MZM so adjacent data arrays preserve exact GBA ROM order
 # (e.g. sCommonTilesPal+sDoorTransitionPal, sSamusCloseUpEyesGfx_1/2/3). Enable it only on VROM bulk data.
 MZM_HAL_INCLUDES := \
@@ -59,28 +58,28 @@ LIBS    := -L$(LIBNDS)/lib -lfat -lnds9 -lm
 PORT_SRCS := $(wildcard port/src/*.c)
 
 # Upstream MZM C sources (excluding GBA-specific / stubbed modules)
-ALL_MZM_SRCS := $(shell find $(UPSTREAM)/src -name '*.c' | sort)
+ALL_MZM_SRCS := $(shell find src -name '*.c' | sort)
 EXCLUDED_MZM := \
-	$(UPSTREAM)/src/dma.c \
-	$(UPSTREAM)/src/sram/sram.c \
-	$(UPSTREAM)/src/cable_link.c \
-	$(UPSTREAM)/src/link.c \
-	$(UPSTREAM)/src/multiboot.c \
-	$(UPSTREAM)/src/transfer.c \
-	$(UPSTREAM)/src/data/nes_metroid.c \
-	$(UPSTREAM)/src/data/cable_link_data.c \
-	$(UPSTREAM)/src/data/io_transfer_data.c
+	src/dma.c \
+	src/sram/sram.c \
+	src/cable_link.c \
+	src/link.c \
+	src/multiboot.c \
+	src/transfer.c \
+	src/data/nes_metroid.c \
+	src/data/cable_link_data.c \
+	src/data/io_transfer_data.c
 
 MZM_SRCS := $(filter-out $(EXCLUDED_MZM),$(ALL_MZM_SRCS))
 
 MZM_ASM_SRCS := \
-	$(UPSTREAM)/asm/audio_internal.s \
-	$(UPSTREAM)/sound/direct_sound_data.s \
-	$(UPSTREAM)/sound/programmable_wave_data.s \
-	$(UPSTREAM)/sound/sound_entries.s \
-	$(UPSTREAM)/sound/track_data.s \
-	$(UPSTREAM)/sound/tracks/track_0.s \
-	$(UPSTREAM)/sound/voice_groups.s
+	asm/audio_internal.s \
+	sound/direct_sound_data.s \
+	sound/programmable_wave_data.s \
+	sound/sound_entries.s \
+	sound/track_data.s \
+	sound/tracks/track_0.s \
+	sound/voice_groups.s
 
 PORT_ASM_OBJS := \
 	$(BUILD)/port/nds_nes_trampoline.o \
@@ -88,8 +87,8 @@ PORT_ASM_OBJS := \
 	$(BUILD)/port/nds_nes_metroid_vrom.o
 
 PORT_OBJS    := $(patsubst port/src/%.c,$(BUILD)/port/%.o,$(PORT_SRCS)) $(PORT_ASM_OBJS)
-MZM_OBJS     := $(patsubst $(UPSTREAM)/src/%.c,$(BUILD)/mzm/%.o,$(MZM_SRCS))
-MZM_ASM_OBJS := $(patsubst $(UPSTREAM)/%.s,$(BUILD)/mzm/%.o,$(MZM_ASM_SRCS))
+MZM_OBJS     := $(patsubst src/%.c,$(BUILD)/mzm/%.o,$(MZM_SRCS))
+MZM_ASM_OBJS := $(patsubst %.s,$(BUILD)/mzm/%.o,$(MZM_ASM_SRCS))
 ALL_OBJS     := $(PORT_OBJS) $(MZM_OBJS) $(MZM_ASM_OBJS)
 
 # ===== Ported Nintendo GBA NES Metroid Emulator Overlay (shared by NDS & Dual builds) =====
@@ -233,20 +232,20 @@ VROM_DATA_OBJS := \
 
 $(VROM_DATA_OBJS): CFLAGS_MZM += -fdata-sections
 
-$(BUILD)/mzm/data/text_data.o: $(UPSTREAM)/src/data/text_data.c $(UPSTREAM)/charmap.txt
+$(BUILD)/mzm/data/text_data.o: src/data/text_data.c charmap.txt
 	@mkdir -p $(dir $@)
 	@echo "[PREPROC+CC] $<"
-	@python3 $(UPSTREAM)/tools/preproc.py $< $(UPSTREAM)/charmap.txt > $(BUILD)/mzm/data/text_data.preproc.c
+	@python3 tools/preproc.py $< charmap.txt > $(BUILD)/mzm/data/text_data.preproc.c
 	@$(CC) $(MZM_ARCH) $(CFLAGS_MZM) -c $(BUILD)/mzm/data/text_data.preproc.c -o $@
 
-$(BUILD)/mzm/%.o: $(UPSTREAM)/src/%.c
+$(BUILD)/mzm/%.o: src/%.c
 	@mkdir -p $(dir $@)
 	@$(CC) $(MZM_ARCH) $(CFLAGS_MZM) -c $< -o $@
 
-$(BUILD)/mzm/%.o: $(UPSTREAM)/%.s
+$(BUILD)/mzm/%.o: %.s
 	@mkdir -p $(dir $@)
 	@echo "[AS] $<"
-	@$(AS) -mcpu=arm946e-s -mthumb-interwork -I $(UPSTREAM) --defsym REGION_EU=1 --defsym NDS=1 $< -o $@
+	@$(AS) -mcpu=arm946e-s -mthumb-interwork -I . --defsym REGION_EU=1 --defsym NDS=1 $< -o $@
 
 $(BUILD)/$(TARGET).elf: $(ALL_OBJS) port/linker/nds_arm9.ld
 	@echo "[LD] $@"
@@ -291,7 +290,7 @@ DUAL_ARCH_ARM   := -marm -mthumb-interwork -march=armv4t
 DUAL_ARCH_THUMB := -mthumb -mthumb-interwork -march=armv4t
 DUAL_ARCH_NDS9  := -marm -mthumb-interwork -march=armv5te -mtune=arm946e-s
 
-DUAL_INCLUDES   := -Iport/dual/include -Iport/include -I$(UPSTREAM)/include -I$(LIBNDS)/include
+DUAL_INCLUDES   := -Iport/dual/include -Iport/include -Iinclude -I$(LIBNDS)/include
 DUAL_DEFINES    := -DARM9 -DDUAL_MODE -DNDS_HIRES_AUDIO=$(NDS_HIRES_AUDIO) -DNDS_ORIGINAL_CHANNELS=$(NDS_ORIGINAL_CHANNELS) -DREGION_EU -DNON_MATCHING -DBUGFIX $(EXTRA_DEFINES)
 
 DUAL_CFLAGS_COMMON := -O2 -ffunction-sections -MMD -MP $(DUAL_INCLUDES) $(DUAL_DEFINES)
@@ -306,26 +305,26 @@ DUAL_CFLAGS_MZM  := $(DUAL_ARCH_THUMB) $(DUAL_CFLAGS_COMMON) $(DUAL_HAL_INCLUDES
 DUAL_CFLAGS_PORT := $(DUAL_ARCH_NDS9) $(DUAL_CFLAGS_COMMON) -fdata-sections -Wall -Wextra -Wno-unused-parameter
 DUAL_CFLAGS_DISP := $(DUAL_ARCH_THUMB) $(DUAL_CFLAGS_COMMON) -fdata-sections -Wall -Wextra -Wno-unused-parameter
 
-DUAL_ASFLAGS_CRT0 := -mcpu=arm946e-s -mthumb-interwork -I $(UPSTREAM) --defsym REGION_EU=1 --defsym DUAL_MODE=1
+DUAL_ASFLAGS_CRT0 := -mcpu=arm946e-s -mthumb-interwork -I . --defsym REGION_EU=1 --defsym DUAL_MODE=1
 ifeq ($(PASSME_GAMECODE),PASS)
 DUAL_ASFLAGS_CRT0 += --defsym PASSME_GAMECODE_PASS=1
 endif
 
 # Shared MZM C sources (include GBA-only modules except sram.c and nes_metroid.c which are handled by dual_dispatch.c and dual_nes_metroid.s)
 DUAL_EXCLUDED_MZM := \
-	$(UPSTREAM)/src/sram/sram.c \
-	$(UPSTREAM)/src/data/nes_metroid.c
+	src/sram/sram.c \
+	src/data/nes_metroid.c
 DUAL_MZM_SRCS := $(filter-out $(DUAL_EXCLUDED_MZM),$(ALL_MZM_SRCS))
 
 DUAL_MZM_ASM_SRCS := \
-	$(UPSTREAM)/asm/audio_internal.s \
-	$(UPSTREAM)/asm/soundcode.s \
-	$(UPSTREAM)/sound/direct_sound_data.s \
-	$(UPSTREAM)/sound/programmable_wave_data.s \
-	$(UPSTREAM)/sound/sound_entries.s \
-	$(UPSTREAM)/sound/track_data.s \
-	$(UPSTREAM)/sound/tracks/track_0.s \
-	$(UPSTREAM)/sound/voice_groups.s
+	asm/audio_internal.s \
+	asm/soundcode.s \
+	sound/direct_sound_data.s \
+	sound/programmable_wave_data.s \
+	sound/sound_entries.s \
+	sound/track_data.s \
+	sound/tracks/track_0.s \
+	sound/voice_groups.s
 
 # NDS HAL sources (no main.c, no nds_vrom.c, no nds_sram.c, no nds_stubs.c)
 DUAL_PORT_SRCS := \
@@ -340,8 +339,8 @@ DUAL_PORT_SRCS := \
 	port/src/nds_nes_emu.c \
 	port/dual/src/dual_nds_runtime.c
 
-DUAL_MZM_OBJS     := $(patsubst $(UPSTREAM)/src/%.c,$(DUAL_BUILD)/mzm/%.o,$(DUAL_MZM_SRCS))
-DUAL_MZM_ASM_OBJS := $(patsubst $(UPSTREAM)/%.s,$(DUAL_BUILD)/mzm/%.o,$(DUAL_MZM_ASM_SRCS))
+DUAL_MZM_OBJS     := $(patsubst src/%.c,$(DUAL_BUILD)/mzm/%.o,$(DUAL_MZM_SRCS))
+DUAL_MZM_ASM_OBJS := $(patsubst %.s,$(DUAL_BUILD)/mzm/%.o,$(DUAL_MZM_ASM_SRCS))
 DUAL_PORT_OBJS    := $(patsubst %.c,$(DUAL_BUILD)/port/%.o,$(notdir $(DUAL_PORT_SRCS)))
 DUAL_DISP_OBJS    := \
 	$(DUAL_BUILD)/dual/dual_crt0.o \
@@ -371,7 +370,7 @@ $(DUAL_BUILD)/dual/dual_crt0.o: port/dual/src/dual_crt0.s $(DUAL_BUILD)/arm7/dua
 $(DUAL_BUILD)/dual/dual_gba_syscalls.o: port/dual/src/dual_gba_syscalls.s
 	@mkdir -p $(dir $@)
 	@echo "[AS DUAL] $<"
-	@$(AS) -mcpu=arm7tdmi -mthumb-interwork -I $(UPSTREAM) $< -o $@
+	@$(AS) -mcpu=arm7tdmi -mthumb-interwork -I . $< -o $@
 
 $(DUAL_BUILD)/dual/dual_nes_metroid.o: port/dual/src/dual_nes_metroid.s
 	@mkdir -p $(dir $@)
@@ -404,24 +403,24 @@ $(DUAL_BUILD)/port/nds_nes_overlay_data.o: port/src/nds_nes_overlay_data.s $(NES
 	@$(AS) -mcpu=arm946e-s $< -o $@
 
 # Rename upstream dma.c functions to gba_DmaTransfer / gba_BitFill so dual_dispatch.c can dispatch
-$(DUAL_BUILD)/mzm/dma.o: $(UPSTREAM)/src/dma.c
+$(DUAL_BUILD)/mzm/dma.o: src/dma.c
 	@mkdir -p $(dir $@)
 	@$(CC) $(DUAL_CFLAGS_MZM) -DDmaTransfer=gba_DmaTransfer -DBitFill=gba_BitFill -c $< -o $@
 
-$(DUAL_BUILD)/mzm/data/text_data.o: $(UPSTREAM)/src/data/text_data.c $(UPSTREAM)/charmap.txt
+$(DUAL_BUILD)/mzm/data/text_data.o: src/data/text_data.c charmap.txt
 	@mkdir -p $(dir $@)
 	@echo "[PREPROC+CC DUAL] $<"
-	@python3 $(UPSTREAM)/tools/preproc.py $< $(UPSTREAM)/charmap.txt > $(DUAL_BUILD)/mzm/data/text_data.preproc.c
+	@python3 tools/preproc.py $< charmap.txt > $(DUAL_BUILD)/mzm/data/text_data.preproc.c
 	@$(CC) $(DUAL_CFLAGS_MZM) -c $(DUAL_BUILD)/mzm/data/text_data.preproc.c -o $@
 
-$(DUAL_BUILD)/mzm/%.o: $(UPSTREAM)/src/%.c
+$(DUAL_BUILD)/mzm/%.o: src/%.c
 	@mkdir -p $(dir $@)
 	@$(CC) $(DUAL_CFLAGS_MZM) -c $< -o $@
 
-$(DUAL_BUILD)/mzm/%.o: $(UPSTREAM)/%.s
+$(DUAL_BUILD)/mzm/%.o: %.s
 	@mkdir -p $(dir $@)
 	@echo "[AS DUAL] $<"
-	@$(AS) -mcpu=arm7tdmi -mthumb-interwork -I $(UPSTREAM) --defsym REGION_EU=1 --defsym DUAL_MODE=1 $< -o $@
+	@$(AS) -mcpu=arm7tdmi -mthumb-interwork -I . --defsym REGION_EU=1 --defsym DUAL_MODE=1 $< -o $@
 
 $(DUAL_BUILD)/$(DUAL_TARGET).elf: $(DUAL_ALL_OBJS) port/dual/linker/dual.ld
 	@echo "[LD DUAL] $@"
@@ -455,29 +454,29 @@ GBA_BUILD      := build_gba
 GBA_ARCH_ARM   := -marm -mthumb-interwork -march=armv4t
 GBA_ARCH_THUMB := -mthumb -mthumb-interwork -march=armv4t
 
-GBA_INCLUDES   := -I$(UPSTREAM)/include
+GBA_INCLUDES   := -Iinclude
 GBA_DEFINES    := -DREGION_EU -DNON_MATCHING -DBUGFIX $(EXTRA_DEFINES)
 GBA_CFLAGS_MZM := $(GBA_ARCH_THUMB) -O2 -ffunction-sections -MMD -MP $(GBA_INCLUDES) $(GBA_DEFINES) -std=gnu89 -w -funsigned-char -fno-strict-aliasing -fno-toplevel-reorder
 
 GBA_EXCLUDED_MZM := \
-	$(UPSTREAM)/src/data/nes_metroid.c
+	src/data/nes_metroid.c
 GBA_MZM_SRCS := $(filter-out $(GBA_EXCLUDED_MZM),$(ALL_MZM_SRCS))
 
 GBA_MZM_ASM_SRCS := \
-	$(UPSTREAM)/asm/romheader.s \
-	$(UPSTREAM)/asm/crt0.s \
-	$(UPSTREAM)/asm/syscalls.s \
-	$(UPSTREAM)/asm/audio_internal.s \
-	$(UPSTREAM)/asm/soundcode.s \
-	$(UPSTREAM)/sound/direct_sound_data.s \
-	$(UPSTREAM)/sound/programmable_wave_data.s \
-	$(UPSTREAM)/sound/sound_entries.s \
-	$(UPSTREAM)/sound/track_data.s \
-	$(UPSTREAM)/sound/tracks/track_0.s \
-	$(UPSTREAM)/sound/voice_groups.s
+	asm/romheader.s \
+	asm/crt0.s \
+	asm/syscalls.s \
+	asm/audio_internal.s \
+	asm/soundcode.s \
+	sound/direct_sound_data.s \
+	sound/programmable_wave_data.s \
+	sound/sound_entries.s \
+	sound/track_data.s \
+	sound/tracks/track_0.s \
+	sound/voice_groups.s
 
-GBA_MZM_OBJS     := $(patsubst $(UPSTREAM)/src/%.c,$(GBA_BUILD)/mzm/%.o,$(GBA_MZM_SRCS))
-GBA_MZM_ASM_OBJS := $(patsubst $(UPSTREAM)/%.s,$(GBA_BUILD)/mzm/%.o,$(GBA_MZM_ASM_SRCS))
+GBA_MZM_OBJS     := $(patsubst src/%.c,$(GBA_BUILD)/mzm/%.o,$(GBA_MZM_SRCS))
+GBA_MZM_ASM_OBJS := $(patsubst %.s,$(GBA_BUILD)/mzm/%.o,$(GBA_MZM_ASM_SRCS))
 GBA_ALL_OBJS     := $(GBA_MZM_ASM_OBJS) $(GBA_MZM_OBJS) $(GBA_BUILD)/gba/nes_metroid.o
 
 gba: $(GBA_TARGET).gba
@@ -488,24 +487,24 @@ $(GBA_BUILD)/gba/nes_metroid.o: port/dual/src/dual_nes_metroid.s
 	@$(AS) -mcpu=arm7tdmi $< -o $@
 
 # Keep SRAM helper functions contiguous so SramWriteUnchecked/SramCheck can copy them to stack
-$(GBA_BUILD)/mzm/sram/sram.o: $(UPSTREAM)/src/sram/sram.c
+$(GBA_BUILD)/mzm/sram/sram.o: src/sram/sram.c
 	@mkdir -p $(dir $@)
 	@$(CC) $(GBA_CFLAGS_MZM) -fno-function-sections -c $< -o $@
 
-$(GBA_BUILD)/mzm/data/text_data.o: $(UPSTREAM)/src/data/text_data.c $(UPSTREAM)/charmap.txt
+$(GBA_BUILD)/mzm/data/text_data.o: src/data/text_data.c charmap.txt
 	@mkdir -p $(dir $@)
 	@echo "[PREPROC+CC GBA] $<"
-	@python3 $(UPSTREAM)/tools/preproc.py $< $(UPSTREAM)/charmap.txt > $(GBA_BUILD)/mzm/data/text_data.preproc.c
+	@python3 tools/preproc.py $< charmap.txt > $(GBA_BUILD)/mzm/data/text_data.preproc.c
 	@$(CC) $(GBA_CFLAGS_MZM) -c $(GBA_BUILD)/mzm/data/text_data.preproc.c -o $@
 
-$(GBA_BUILD)/mzm/%.o: $(UPSTREAM)/src/%.c
+$(GBA_BUILD)/mzm/%.o: src/%.c
 	@mkdir -p $(dir $@)
 	@$(CC) $(GBA_CFLAGS_MZM) -c $< -o $@
 
-$(GBA_BUILD)/mzm/%.o: $(UPSTREAM)/%.s
+$(GBA_BUILD)/mzm/%.o: %.s
 	@mkdir -p $(dir $@)
 	@echo "[AS GBA] $<"
-	@$(AS) -mcpu=arm7tdmi -mthumb-interwork -I $(UPSTREAM) --defsym REGION_EU=1 $< -o $@
+	@$(AS) -mcpu=arm7tdmi -mthumb-interwork -I . --defsym REGION_EU=1 $< -o $@
 
 $(GBA_BUILD)/$(GBA_TARGET).elf: $(GBA_ALL_OBJS) port/gba/linker/gba.ld
 	@echo "[LD GBA] $@"

@@ -88,7 +88,7 @@ def save_pair(orig_img: Image.Image, base_name: str):
 
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
-    dat = os.path.join(ROOT, "upstream/mzm/data/menus")
+    dat = os.path.join(ROOT, "data/menus")
 
     # 1. Title Screen BG3 (240x360 -> 256x392)
     tt_ts = struct.unpack("<2048H", decompress_lz77(open(f"{dat}/title_screen/space_background.tt", "rb").read()))

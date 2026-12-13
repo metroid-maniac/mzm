@@ -95,7 +95,7 @@ def write_inc(inc_path: str, payload: bytes) -> None:
 
 
 def load_bg3(rel_bin: str):
-    bin_path = os.path.join(ROOT, "upstream/mzm/data/rooms", rel_bin)
+    bin_path = os.path.join(ROOT, "data/rooms", rel_bin)
     raw = open(bin_path, "rb").read()
     hdr = raw[:4]
     dec = decompress_lz77(raw[4:])
@@ -108,7 +108,7 @@ def save_bg3(rel_inc: str, hdr: bytes, tiles: list[int]) -> int:
     comp = compress_lz77(dec)
     assert decompress_lz77(comp) == dec, "LZ77 round-trip verification failed!"
     payload = hdr + comp
-    inc_path = os.path.join(ROOT, "upstream/mzm/include/extracted/data/rooms", rel_inc)
+    inc_path = os.path.join(ROOT, "include/extracted/data/rooms", rel_inc)
     write_inc(inc_path, payload)
     print(f"Wrote {rel_inc}: {len(payload)} bytes")
     return len(payload)

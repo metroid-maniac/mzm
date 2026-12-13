@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Pack ALL 26 expanded in-game cutscene PNGs from port/assets/viewport_256x192/cutscenes/
-into upstream/mzm/include/extracted/data/cutscenes/.
+into include/extracted/data/cutscenes/.
 
 Reads authoritative gfx/tt/pal/banks/padding from expansion_audit.json and applies
 per-cutscene VRAM charblock ceilings, transparency flags, and secondary tiletable protection/mirroring.
@@ -27,8 +27,8 @@ from port.tools.export_expansion_canvases import load_pal
 
 AUDIT_JSON = os.path.join(ROOT, "port/assets/viewport_256x192/expansion_audit.json")
 PNG_DIR = os.path.join(ROOT, "port/assets/viewport_256x192/cutscenes")
-DATA_DIR = os.path.join(ROOT, "upstream/mzm/data")
-INC_DIR = os.path.join(ROOT, "upstream/mzm/include/extracted/data")
+DATA_DIR = os.path.join(ROOT, "data")
+INC_DIR = os.path.join(ROOT, "include/extracted/data")
 
 
 # Per-cutscene overrides for VRAM charblock ceilings, foreground transparency,
@@ -70,7 +70,7 @@ OVERRIDES = {
 }
 
 # Cutscenes whose original GBA assets already fill all 32x32 tiles cleanly (no margin
-# packing needed). Restored verbatim from upstream/mzm/data/ so re-running this script
+# packing needed). Restored verbatim from data/ so re-running this script
 # never corrupts them:
 # - statue_opening_room_256x256.png: sStatueOpeningRoomGfx is loaded at VRAM +0x1800
 #   (tile_offset=192) and shared by BG1 (room.tt) and BG2 (3effc8.tt); both tilemaps

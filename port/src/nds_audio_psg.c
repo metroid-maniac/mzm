@@ -777,7 +777,7 @@ void unk_5104(void *pSoundVoid)
     if (!pSound)
         return;
 
-    /* Verified against upstream/mzm/asm/audio_internal_constants.inc:
+    /* Verified against asm/audio_internal_constants.inc:
      *   o_PSGSoundData_unk_10     = 0x10 (unk_10, unk_11, unk_12, undefined_13)
      *   o_PSGSoundData_unk_14     = 0x14 (u16)
      *   o_PSGSoundData_pVariables = 0x24 (struct TrackVariables *)

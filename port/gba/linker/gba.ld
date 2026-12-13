@@ -16,7 +16,7 @@ MEMORY {
     rom   (rx)  : ORIGIN = 0x08000000, LENGTH = 8M
 }
 
-/* MZM audio engine constants from upstream/mzm/linker.ld */
+/* MZM audio engine constants from linker.ld */
 gNumMusicPlayers    = 9;
 gUnk_Audio0x64      = 0x64;
 gUnk_Audio0x194F700 = 0x194F700;

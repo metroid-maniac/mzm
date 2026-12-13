@@ -7,7 +7,7 @@ On GBA (240x160), rows y=1 and y=h-2 were off-screen and left as flat solid fill
 (0x005F), causing ceiling/floor overhangs, bricks, pipes, and support columns to
 abruptly terminate at the original GBA screen margins on NDS.
 
-Reads untouched source binaries from upstream/mzm/data/rooms/norfair/ so this
+Reads untouched source binaries from data/rooms/norfair/ so this
 script is idempotent. Updates the corresponding .gfx.inc files and array sizes in
 src/data/rooms/norfair/norfair_*.c and include/data/rooms/norfair_rooms_data.h.
 """
@@ -16,7 +16,7 @@ import os
 import re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-MZM = os.path.join(ROOT, "upstream", "mzm")
+MZM = ROOT
 
 
 def rle_decompress(raw: bytes) -> tuple[int, int, list[int]]:

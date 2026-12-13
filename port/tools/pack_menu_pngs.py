@@ -7,10 +7,10 @@ the ROM's .inc data files:
      -> port/include/nds_title_bg_data.inc (LZ77 256x392 8bpp bitmap for NDS Mode 3 BG3,
         using only the original 4bpp palette indices in banks 8 and 12).
   2. file_select_chozo_256x192.png
-     -> upstream/mzm/include/extracted/data/menus/file_select/chozo_background.{gfx.lz,tt}.inc
-     -> upstream/mzm/include/extracted/data/menus/erase_sram/background.tt.inc
+     -> include/extracted/data/menus/file_select/chozo_background.{gfx.lz,tt}.inc
+     -> include/extracted/data/menus/erase_sram/background.tt.inc
   3. chozo_hint_mural_256x192.png
-     -> upstream/mzm/include/extracted/data/menus/pause_screen/chozo_hint_background.{gfx.lz,tt}.inc
+     -> include/extracted/data/menus/pause_screen/chozo_hint_background.{gfx.lz,tt}.inc
 
 Re-run this script after editing any PNG in port/assets/viewport_256x192/, then run `make`.
 """
@@ -265,7 +265,7 @@ def reconstruct_title_center_240x360(dat: str):
 
 def pack_title_bitmap():
     print("=== Packing Title Screen NDS Mode 3 Bitmap (256x392) ===")
-    dat = os.path.join(ROOT, "upstream/mzm/data/menus/title_screen")
+    dat = os.path.join(ROOT, "data/menus/title_screen")
     pal = load_pal(f"{dat}/palette.pal")
     borders_path = os.path.join(PNG_DIR, "title_screen_bg3_borders.png")
     if os.path.exists(borders_path):
@@ -361,9 +361,9 @@ def main():
     pack_title_bitmap()
 
     # File Select & Erase SRAM
-    dat_fs = os.path.join(ROOT, "upstream/mzm/data/menus/file_select")
-    inc_fs = os.path.join(ROOT, "upstream/mzm/include/extracted/data/menus/file_select")
-    inc_es = os.path.join(ROOT, "upstream/mzm/include/extracted/data/menus/erase_sram")
+    dat_fs = os.path.join(ROOT, "data/menus/file_select")
+    inc_fs = os.path.join(ROOT, "include/extracted/data/menus/file_select")
+    inc_es = os.path.join(ROOT, "include/extracted/data/menus/erase_sram")
     tt_fs = struct.unpack("<1024H", decompress_lz77(open(f"{dat_fs}/chozo_background.tt", "rb").read()))
     used_fs = set(tt_fs[r * 32 + c] & 0x3FF for r in range(20) for c in range(30))
     free_fs = sorted(set(range(640)) - used_fs) + list(range(640, 704))
@@ -382,8 +382,8 @@ def main():
     )
 
     # Chozo Hint Mural
-    dat_ch = os.path.join(ROOT, "upstream/mzm/data/menus/pause_screen")
-    inc_ch = os.path.join(ROOT, "upstream/mzm/include/extracted/data/menus/pause_screen")
+    dat_ch = os.path.join(ROOT, "data/menus/pause_screen")
+    inc_ch = os.path.join(ROOT, "include/extracted/data/menus/pause_screen")
     print("=== Packing Chozo Statue Hint Mural ===")
     pack_tiled_256x192(
         "chozo_hint_mural_256x192.png",

@@ -275,8 +275,8 @@ def extract_8x8_rgb(img: Image.Image, tx: int, ty: int):
 
 def pack_chozo_hint():
     print("=== Packing Chozo Statue Hint Mural (256x192) ===")
-    dat = os.path.join(ROOT, "upstream/mzm/data/menus/pause_screen")
-    inc = os.path.join(ROOT, "upstream/mzm/include/extracted/data/menus/pause_screen")
+    dat = os.path.join(ROOT, "data/menus/pause_screen")
+    inc = os.path.join(ROOT, "include/extracted/data/menus/pause_screen")
 
     tt = list(struct.unpack("<1024H", decompress_lz77(open(f"{dat}/chozo_hint_background.tt", "rb").read())))
     gfx = bytearray(decompress_lz77(open(f"{dat}/chozo_hint_background.gfx.lz", "rb").read()))
@@ -329,9 +329,9 @@ def pack_chozo_hint():
 
 def pack_file_select():
     print("=== Packing File Select & Erase SRAM Chozo Background (256x192) ===")
-    dat_fs = os.path.join(ROOT, "upstream/mzm/data/menus/file_select")
-    inc_fs = os.path.join(ROOT, "upstream/mzm/include/extracted/data/menus/file_select")
-    inc_es = os.path.join(ROOT, "upstream/mzm/include/extracted/data/menus/erase_sram")
+    dat_fs = os.path.join(ROOT, "data/menus/file_select")
+    inc_fs = os.path.join(ROOT, "include/extracted/data/menus/file_select")
+    inc_es = os.path.join(ROOT, "include/extracted/data/menus/erase_sram")
 
     tt = list(struct.unpack("<1024H", decompress_lz77(open(f"{dat_fs}/chozo_background.tt", "rb").read())))
     gfx = bytearray(decompress_lz77(open(f"{dat_fs}/chozo_background.gfx.lz", "rb").read()))
@@ -388,8 +388,8 @@ def pack_file_select():
 
 def pack_title_screen():
     print("=== Packing Title Screen Starfield & Ground (256x392) ===")
-    dat = os.path.join(ROOT, "upstream/mzm/data/menus/title_screen")
-    inc = os.path.join(ROOT, "upstream/mzm/include/extracted/data/menus/title_screen")
+    dat = os.path.join(ROOT, "data/menus/title_screen")
+    inc = os.path.join(ROOT, "include/extracted/data/menus/title_screen")
 
     tt = list(struct.unpack("<2048H", decompress_lz77(open(f"{dat}/space_background.tt", "rb").read())))
     gfx_space = bytearray(decompress_lz77(open(f"{dat}/space_background.gfx.lz", "rb").read()))  # 800 tiles (0..799)

@@ -50,7 +50,7 @@ extern void nds_BitFill(u8 channel, u32 value, void *dst, u32 len, u8 bitSize);
 extern void nds_audio_psg_upload_wave(const u32 *pSample);
 extern void nds_audio_psg_unk_5104(void *pSoundVoid);
 
-/* GBA DMA implementations (from upstream/mzm/src/dma.c) */
+/* GBA DMA implementations (from src/dma.c) */
 extern void gba_DmaTransfer(u8 channel, const void *src, void *dst, u32 len, u8 bitSize);
 extern void gba_BitFill(u8 channel, u32 value, void *dst, u32 len, u8 bitSize);
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Pack all 5 expanded Opening Cutscene & Game Start PNGs from
-port/assets/viewport_256x192/intro/ into upstream/mzm/include/extracted/:
+port/assets/viewport_256x192/intro/ into include/extracted/:
 
   1. samus_eye_close_up_256x192.png -> data/close_up/close_up.gfx.lz.inc, background.tt.inc
   2. space_background_256x192.png   -> data/intro/space_background.{gfx.lz,tt}.inc
@@ -31,8 +31,8 @@ from port.tools.pack_menu_pngs import (
 from port.tools.export_expansion_canvases import load_pal
 
 PNG_DIR = os.path.join(ROOT, "port/assets/viewport_256x192/intro")
-DATA_DIR = os.path.join(ROOT, "upstream/mzm/data")
-INC_DIR = os.path.join(ROOT, "upstream/mzm/include/extracted/data")
+DATA_DIR = os.path.join(ROOT, "data")
+INC_DIR = os.path.join(ROOT, "include/extracted/data")
 
 
 def pack_multibank_4bpp(

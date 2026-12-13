@@ -88,7 +88,7 @@ def compress_lz77(data: bytes) -> bytes:
 
 
 def load_tt(rel_path: str):
-    p = os.path.join(ROOT, "upstream/mzm/data/menus", rel_path)
+    p = os.path.join(ROOT, "data/menus", rel_path)
     dec = decompress_lz77(open(p, "rb").read())
     return list(struct.unpack(f"<{len(dec) // 2}H", dec))
 
@@ -98,7 +98,7 @@ def save_tt(rel_inc: str, tiles: list[int]) -> int:
     comp = compress_lz77(dec)
     assert decompress_lz77(comp) == dec, f"LZ77 round-trip failed for {rel_inc}"
     u32s = struct.unpack(f"<{len(comp) // 4}I", comp)
-    inc_path = os.path.join(ROOT, "upstream/mzm/include/extracted/data/menus", rel_inc)
+    inc_path = os.path.join(ROOT, "include/extracted/data/menus", rel_inc)
     with open(inc_path, "w") as f:
         f.write(",".join(f"{v}u" for v in u32s))
     print(f"Wrote {rel_inc}: {len(u32s)} u32s ({len(comp)} bytes)")
