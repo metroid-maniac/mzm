@@ -44,11 +44,19 @@ void InitializeGame(void)
 
     WRITE_16(REG_IE, IF_VBLANK | IF_DMA2 | IF_GAMEPAK);
     WRITE_16(REG_DISPSTAT, DSTAT_IF_VBLANK);
-    WRITE_16(REG_WAITCNT, WAIT_SRAM_4CYCLES | WAIT_BANK0_3CYCLES
-        | WAIT_BANK0_SUBSEQUENT_1CYCLE
-        | WAIT_BANK1_3CYCLES | WAIT_BANK1_SUBSEQUENT_1CYCLE
-        | WAIT_BANK2_3CYCLES | WAIT_BANK2_SUBSEQUENT_1CYCLE
-        | WAIT_GAMEPACK_CGB);
+    if (IS_NDS())
+    {
+        /* Analogous faster Slot-2 waitstates on NDS: SRAM 8c (4 GBA cycles), ROM N=6c (3 GBA cycles), S=4c */
+        *(vu16 *)0x04000204u = (*(vu16 *)0x04000204u & (u16)~0x001Fu) | 0x0019u;
+    }
+    else
+    {
+        WRITE_16(REG_WAITCNT, WAIT_SRAM_4CYCLES | WAIT_BANK0_3CYCLES
+            | WAIT_BANK0_SUBSEQUENT_1CYCLE
+            | WAIT_BANK1_3CYCLES | WAIT_BANK1_SUBSEQUENT_1CYCLE
+            | WAIT_BANK2_3CYCLES | WAIT_BANK2_SUBSEQUENT_1CYCLE
+            | WAIT_GAMEPACK_CGB);
+    }
 
     gSubGameMode1 = 0;
     gSubGameMode2 = 0;
