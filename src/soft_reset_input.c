@@ -81,7 +81,9 @@ void SoftReset(void)
     InitializeAudio();
 #ifdef BUGFIX
     SramRead_SoundMode();
+#if defined(NDS) || defined(DUAL_MODE)
     SramRead_ControlScheme();
+#endif
     FileSelectApplyStereo();
 #endif // BUGFIX
 
@@ -118,9 +120,11 @@ void SoftReset(void)
     gButtonInput = KEY_NONE;
     gPreviousButtonInput = KEY_NONE;
     gChangedInput = KEY_NONE;
+#if defined(NDS) || defined(DUAL_MODE)
     gNdsYButtonInput = 0;
     gNdsPreviousYButtonInput = 0;
     gNdsYChangedInput = 0;
+#endif
 
     WRITE_16(REG_IF, USHORT_MAX);
     // TODO: Find a better way to get a match here

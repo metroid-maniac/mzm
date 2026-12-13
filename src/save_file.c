@@ -1435,6 +1435,7 @@ void SramRead_SoundMode(void)
     gStereoFlag = FALSE;
 }
 
+#if defined(NDS) || defined(DUAL_MODE)
 static const u8 sControlSchemeSave_Text[2][SRAM_TEXT_SIZE] = {
     "NDS_CTRL_SCHEME ",
     "MZM_NDS_CTRL_END"
@@ -1535,6 +1536,7 @@ void SramRead_ControlScheme(void)
     DMA3_FILL_16(USHORT_MAX, &sSramEwramPointer->controlSchemeSave, sizeof(sSramEwramPointer->controlSchemeSave));
     gNdsControlScheme = 0;
 }
+#endif
 
 /**
  * @brief 74cf8 | ac | Writes the language to flash sram

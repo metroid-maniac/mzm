@@ -38,18 +38,22 @@ void InitializeGame(void)
     InitializeAudio();
 #ifdef BUGFIX
     SramRead_SoundMode();
+#if defined(NDS) || defined(DUAL_MODE)
     SramRead_ControlScheme();
+#endif
     FileSelectApplyStereo();
 #endif // BUGFIX
 
     WRITE_16(REG_IE, IF_VBLANK | IF_DMA2 | IF_GAMEPAK);
     WRITE_16(REG_DISPSTAT, DSTAT_IF_VBLANK);
+#if defined(NDS) || defined(DUAL_MODE)
     if (IS_NDS())
     {
         /* Analogous faster Slot-2 waitstates on NDS: SRAM 8c (4 GBA cycles), ROM N=6c (3 GBA cycles), S=4c */
         *(vu16 *)0x04000204u = (*(vu16 *)0x04000204u & (u16)~0x001Fu) | 0x0019u;
     }
     else
+#endif
     {
         WRITE_16(REG_WAITCNT, WAIT_SRAM_4CYCLES | WAIT_BANK0_3CYCLES
             | WAIT_BANK0_SUBSEQUENT_1CYCLE
@@ -65,9 +69,11 @@ void InitializeGame(void)
     gButtonInput = KEY_NONE;
     gPreviousButtonInput = KEY_NONE;
     gChangedInput = KEY_NONE;
+#if defined(NDS) || defined(DUAL_MODE)
     gNdsYButtonInput = 0;
     gNdsPreviousYButtonInput = 0;
     gNdsYChangedInput = 0;
+#endif
 
     UpdateInput();
 
@@ -88,9 +94,11 @@ void InitializeGame(void)
     gButtonInput = KEY_NONE;
     gPreviousButtonInput = KEY_NONE;
     gChangedInput = KEY_NONE;
+#if defined(NDS) || defined(DUAL_MODE)
     gNdsYButtonInput = 0;
     gNdsPreviousYButtonInput = 0;
     gNdsYChangedInput = 0;
+#endif
 
     gDisableSoftReset = FALSE;
 #ifndef BUGFIX

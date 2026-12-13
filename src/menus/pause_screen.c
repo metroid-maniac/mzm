@@ -35,7 +35,11 @@
 #include "structs/game_state.h"
 #include "structs/text.h"
 
+#if defined(NDS) || defined(DUAL_MODE)
 static const struct PauseScreenStateData sPauseScreenStateInfo_Empty = {
+#else
+static struct PauseScreenStateData sPauseScreenStateInfo_Empty = {
+#endif
     .state = PAUSE_SCREEN_STATE_MAP_SCREEN,
     .padding_1 = { 0, 0, 0 },
     .stage = 0,
@@ -2463,9 +2467,11 @@ static u32 NdsChozoHintExitTransition(void)
             }
             else
             {
-                /* Same-area hint: compute live map spawn position and smoothly scroll back */
+                /* Same-area hint: compute live map spawn position and replay the hint pan in reverse */
                 s16 curHofs = gBg3HOFS_NonGameplay;
                 s16 curVofs = gBg3VOFS_NonGameplay;
+                s16 targetHofs;
+                s16 targetVofs;
 
                 PAUSE_SCREEN_DATA.typeFlags &= ~(PAUSE_SCREEN_TYPE_CHOZO_STATUE_HINT | PAUSE_SCREEN_TYPE_ON_MAP_SCREEN);
                 PAUSE_SCREEN_DATA.mapX = gMinimapX;
@@ -2473,10 +2479,21 @@ static u32 NdsChozoHintExitTransition(void)
                 ChozoStatueHintDeterminePath(FALSE);
                 PauseScreenMapSetSpawnPosition(0);
 
-                sNdsSeamlessTargetHofs = gBg3HOFS_NonGameplay;
-                sNdsSeamlessTargetVofs = gBg3VOFS_NonGameplay;
+                targetHofs = gBg3HOFS_NonGameplay;
+                targetVofs = gBg3VOFS_NonGameplay;
                 gBg3HOFS_NonGameplay = curHofs;
                 gBg3VOFS_NonGameplay = curVofs;
+
+                PAUSE_SCREEN_DATA.chozoHintMapScrollingData.mapXPosition = curHofs;
+                PAUSE_SCREEN_DATA.chozoHintMapScrollingData.mapYPosition = curVofs;
+                PAUSE_SCREEN_DATA.chozoHintMapScrollingData.hintTargetXPosition = targetHofs;
+                PAUSE_SCREEN_DATA.chozoHintMapScrollingData.hintTargetYPosition = targetVofs;
+                PAUSE_SCREEN_DATA.chozoHintMapScrollingData.xDirection =
+                    (PAUSE_SCREEN_DATA.chozoHintMapScrollingData.absDistToHintTarget == 0 || targetHofs == curHofs) ? 0 : (targetHofs > curHofs ? 1 : -1);
+                PAUSE_SCREEN_DATA.chozoHintMapScrollingData.yDirection =
+                    (PAUSE_SCREEN_DATA.chozoHintMapScrollingData.absDistToHintTarget == 0 || targetVofs == curVofs) ? 0 : (targetVofs > curVofs ? 1 : -1);
+                PAUSE_SCREEN_DATA.chozoHintMapScrollingData.unk_10 = 1;
+                PAUSE_SCREEN_DATA.chozoHintMapScrollingData.speedMultiplier = 0;
 
                 /* Keep target icons visible on top of BG3 (priority 1) while scrolling back */
                 for (i = 0; i < ARRAY_SIZE(PAUSE_SCREEN_DATA.targetsOam); i++)
@@ -2487,13 +2504,23 @@ static u32 NdsChozoHintExitTransition(void)
             break;
 
         case 1:
-            /* Scroll map smoothly back to live map position */
-            if (PauseScreenNdsStepScrollToTarget(6))
+            /* Replay the hint pan in reverse back to the live map position */
             {
-                /* Fade out Chozo mural & Chozo area name while BG3 stays visible */
-                PAUSE_SCREEN_DATA.overlayOam[0].objMode = 1;
-                PauseScreenInitFading(C_16_2_8(0, 0), 1, 1);
-                PAUSE_SCREEN_DATA.stateInfo.stage = 2;
+                u32 pos;
+
+                PAUSE_SCREEN_DATA.chozoHintMapScrollingData.speedMultiplier += 6;
+                pos = ChozoStatueHintCalculateCoordinates(&PAUSE_SCREEN_DATA.chozoHintMapScrollingData);
+                gBg3VOFS_NonGameplay = HIGH_SHORT(pos);
+                gBg3HOFS_NonGameplay = LOW_SHORT(pos);
+
+                if ((s16)gBg3HOFS_NonGameplay == PAUSE_SCREEN_DATA.chozoHintMapScrollingData.hintTargetXPosition &&
+                    (s16)gBg3VOFS_NonGameplay == PAUSE_SCREEN_DATA.chozoHintMapScrollingData.hintTargetYPosition)
+                {
+                    /* Fade out Chozo mural & Chozo area name while BG3 stays visible */
+                    PAUSE_SCREEN_DATA.overlayOam[0].objMode = 1;
+                    PauseScreenInitFading(C_16_2_8(0, 0), 1, 1);
+                    PAUSE_SCREEN_DATA.stateInfo.stage = 2;
+                }
             }
             break;
 

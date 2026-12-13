@@ -42,8 +42,10 @@ static u8 OptionsNesMetroidHandler(void);
 static u8 OptionsSubMenu_Empty(void);
 static u8 OptionsGalleryHandler(void);
 static u8 OptionsStereoHandler(void);
+#if defined(NDS) || defined(DUAL_MODE)
 static u8 OptionsControlsHandler(void);
 static void OptionsDrawControlsText(u8 active);
+#endif
 static u8 OptionsSoundTestHandler(void);
 static u32 OptionsSoundTestCheckNotAlreadyPlaying(void);
 static void OptionsSoundTestUpdateIdGfx(void);
@@ -2552,8 +2554,12 @@ static u16 sOptionsOptionsTilemapOffsets[OPTION_COUNT] = {
     [OPTION_GALLERY] = BLOCK_SIZE * 12,
     [OPTION_FUSION_GALLERY] = BLOCK_SIZE * 14,
     [OPTION_FUSION_LINK] = BLOCK_SIZE * 13,
+#if defined(NDS) || defined(DUAL_MODE)
     [OPTION_NES_METROID] = BLOCK_SIZE * 15,
     [OPTION_CONTROLS] = 0
+#else
+    [OPTION_NES_METROID] = BLOCK_SIZE * 15
+#endif
 };
 
 /**
@@ -2586,7 +2592,11 @@ static void OptionsSetupTiletable(void)
         *pOptions++ = OPTION_CONTROLS;
 #endif
 
+#if defined(NDS) || defined(DUAL_MODE)
     for (i = OPTION_SOUND_TEST; i <= OPTION_NES_METROID; i++)
+#else
+    for (i = OPTION_SOUND_TEST; i <= ARRAY_SIZE(FILE_SELECT_DATA.optionsUnlocked); i++)
+#endif
     {
         switch (i)
         {
@@ -2674,6 +2684,7 @@ static void OptionsSetupTiletable(void)
     // Setup tiletable for the whole screen
     for (i = 0; FILE_SELECT_DATA.optionsUnlocked[i] != OPTION_NONE; i++)
     {
+#if defined(NDS) || defined(DUAL_MODE)
         if (FILE_SELECT_DATA.optionsUnlocked[i] == OPTION_CONTROLS)
         {
             dst = (u16*)((void*)sEwramPointer + 0x5200 + i * 0x80);
@@ -2687,6 +2698,9 @@ static void OptionsSetupTiletable(void)
             OptionsDrawControlsText(FALSE);
         }
         else if (sOptionsOptionsTilemapOffsets[FILE_SELECT_DATA.optionsUnlocked[i]] != 0)
+#else
+        if (sOptionsOptionsTilemapOffsets[FILE_SELECT_DATA.optionsUnlocked[i]] != 0)
+#endif
         {
             DmaTransfer(3, (u16*)((void*)sEwramPointer + 0x5100) + sOptionsOptionsTilemapOffsets[FILE_SELECT_DATA.optionsUnlocked[i]],
                 (void*)sEwramPointer + 0x5200 + i * 0x80, 0x80, 16);
@@ -3067,6 +3081,7 @@ static struct OptionsSubMenuInfo sOptionsSubMenuInfo[OPTION_COUNT + 1] = {
         .pFunction = OptionsNesMetroidHandler,
         .gameMode = 0
     },
+#if defined(NDS) || defined(DUAL_MODE)
     [OPTION_CONTROLS] = {
         .pFunction = OptionsControlsHandler,
         .gameMode = 0
@@ -3075,6 +3090,12 @@ static struct OptionsSubMenuInfo sOptionsSubMenuInfo[OPTION_COUNT + 1] = {
         .pFunction = OptionsSubMenu_Empty,
         .gameMode = 0
     }
+#else
+    [8] = {
+        .pFunction = OptionsSubMenu_Empty,
+        .gameMode = 0
+    }
+#endif
 };
 
 /**
@@ -3444,6 +3465,7 @@ static u8 OptionsStereoHandler(void)
     return FALSE;
 }
 
+#if defined(NDS) || defined(DUAL_MODE)
 static u16 OptionsAsciiToCharId(char c)
 {
     if (c >= 'A' && c <= 'Z')
@@ -3546,6 +3568,7 @@ static u8 OptionsControlsHandler(void)
 
     return FALSE;
 }
+#endif
 
 /**
  * @brief 7ad10 | 2f8 | Main loop for the sound test

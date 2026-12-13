@@ -33,6 +33,7 @@ err.log
 # Build outputs
 build/
 build_dual/
+build_gba/
 nitrofiles/
 *.nds
 *.elf
@@ -53,4 +54,5 @@ port/assets/viewport_256x192/**/*_orig_*.png
 port/assets/viewport_256x192/**/*_256x*.png
 port/assets/viewport_256x192/*.zip
 port/include/nds_*_data.inc
+port/include/extracted/
 port/tools/__pycache__/

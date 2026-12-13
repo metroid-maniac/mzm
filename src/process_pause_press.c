@@ -45,6 +45,7 @@ boolu32 ProcessPauseButtonPress(void)
         if (doingSomething == TRUE)
         {
             gPauseScreenFlag = PAUSE_SCREEN_PAUSE_OR_CUTSCENE;
+#if defined(NDS) || defined(DUAL_MODE)
             if (gDemoState)
             {
                 if (gButtonInput)
@@ -64,6 +65,22 @@ boolu32 ProcessPauseButtonPress(void)
                 }
 #endif
             }
+#else
+            if (gDemoState)
+            {
+                if (gButtonInput)
+                    fade = COLOR_FADING_DEMO_ENDING_AUTO;
+                else
+                    fade = COLOR_FADING_DEMO_ENDING_WITH_INPUT;
+            }
+            else
+            {
+                UpdateMusicWhenPausing();
+                fade = COLOR_FADING_CANCEL;
+            }
+
+            ColorFadingStart(fade);
+#endif
 
             gSubGameModeStage = 0;
         }

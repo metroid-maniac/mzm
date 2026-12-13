@@ -355,6 +355,7 @@ void ScrollScreen(u16 screenX, u16 screenY)
  */
 s32 ScrollProcessX(struct Scroll* pScroll, struct Coordinates* pCoords)
 {
+#if defined(NDS) || defined(DUAL_MODE)
     s32 x;
 
     // Check is on the far left of the scroll, i.e. if the distance between the start and the coords X is smaller than the anchor
@@ -376,6 +377,24 @@ s32 ScrollProcessX(struct Scroll* pScroll, struct Coordinates* pCoords)
     }
 
     return x - VIEWPORT_OFFSET_X_SUB_PIXEL;
+#else
+    // Check is on the far left of the scroll, i.e. if the distance between the start and the coords X is smaller than the anchor
+    if (pCoords->x < pScroll->xStart + SCROLL_X_ANCHOR)
+    {
+        // Screen should be at the left limit of the scroll then
+        return pScroll->xStart;
+    }
+
+    // Check isn't on the far right of the scroll, i.e. if the distance between the end and the coords X is smaller than the anchor
+    if (pCoords->x <= pScroll->xEnd - SCROLL_X_ANCHOR)
+    {
+        // In the middle of the scroll otherwhise, set the position to the coords - anchor
+        return pCoords->x - SCROLL_X_ANCHOR;
+    }
+
+    // Screen should "stop" before the right limit, so set it to right - screen size
+    return pScroll->xEnd - SCREEN_SIZE_X_SUB_PIXEL;
+#endif
 }
 
 /**
@@ -1125,6 +1144,7 @@ void ScrollBg3(void)
     xScrolling = LOW_BYTE(yScrolling);
     yScrolling = HIGH_SHORT(yScrolling);
 
+#if defined(NDS) || defined(DUAL_MODE)
     if (xScrolling == BG3_SCROLLING_TYPE_NONE)
     {
         gBg3XPosition = (u16)(-VIEWPORT_OFFSET_X_SUB_PIXEL);
@@ -1181,6 +1201,55 @@ void ScrollBg3(void)
             gBg3YPosition = DIV_SHIFT(bg1Y - SCREEN_Y_BLOCK_PADDING, 4);
     }
     gBg3YPosition -= VIEWPORT_OFFSET_Y_SUB_PIXEL;
+#else
+    if (xScrolling != BG3_SCROLLING_TYPE_NONE)
+    {
+        if (xScrolling == BG3_SCROLLING_TYPE_NORMAL)
+            gBg3XPosition = gBg1XPosition - SCREEN_X_BLOCK_PADDING;
+        else if (xScrolling == BG3_SCROLLING_TYPE_HALVED)
+            gBg3XPosition = DIV_SHIFT(gBg1XPosition - SCREEN_X_BLOCK_PADDING, 2);
+        else if (xScrolling == BG3_SCROLLING_TYPE_QUARTERED)
+            gBg3XPosition = DIV_SHIFT(gBg1XPosition - SCREEN_X_BLOCK_PADDING, 4);
+    }
+
+    if (gCurrentRoomEntry.bg3FromBottomFlag)
+    {
+        size = BLOCK_TO_SUB_PIXEL(gBgPointersAndDimensions.clipdataHeight - (SCREEN_SIZE_Y_BLOCKS + SCREEN_Y_PADDING));
+
+        if (gCurrentRoomEntry.bg3Size & 2)
+            offset = 0x800;
+        else
+            offset = 0x400;
+
+        offset -= 0x280;
+
+        if (yScrolling == BG3_SCROLLING_TYPE_NONE)
+        {
+            offset = 0;
+            size = 0;
+        }
+        else if (yScrolling == BG3_SCROLLING_TYPE_NORMAL)
+            size -= gBg1YPosition;
+        else
+            size = DIV_SHIFT(size - gBg1YPosition, 4);
+        
+        if (offset - size > 0)
+            gBg3YPosition = offset - size;
+        else
+            gBg3YPosition = 0;
+    }
+    else
+    {
+        if (yScrolling == BG3_SCROLLING_TYPE_NONE)
+            gBg3YPosition = 0;
+        else if (yScrolling == BG3_SCROLLING_TYPE_NORMAL)
+            gBg3YPosition = gBg1YPosition - SCREEN_Y_BLOCK_PADDING;
+        else if (yScrolling == BG3_SCROLLING_TYPE_HALVED)
+            gBg3YPosition = DIV_SHIFT(gBg1YPosition - SCREEN_Y_BLOCK_PADDING, 2);
+        else
+            gBg3YPosition = DIV_SHIFT(gBg1YPosition - SCREEN_Y_BLOCK_PADDING, 4);
+    }
+#endif
 }
 
 /**
@@ -1190,6 +1259,7 @@ void ScrollBg3(void)
 void ScrollBg3Related(void)
 {
     u32 xScroll;
+#if defined(NDS) || defined(DUAL_MODE)
     s32 bg1X = gBg1XPosition + VIEWPORT_OFFSET_X_SUB_PIXEL;
 
     xScroll = LOW_BYTE(ScrollGetBg3Scroll());
@@ -1202,6 +1272,16 @@ void ScrollBg3Related(void)
         gBg3XPosition = DIV_SHIFT(bg1X - SCREEN_X_BLOCK_PADDING, 4);
 
     gBg3XPosition -= VIEWPORT_OFFSET_X_SUB_PIXEL;
+#else
+    xScroll = LOW_BYTE(ScrollGetBg3Scroll());
+
+    if (xScroll == BG3_SCROLLING_TYPE_NONE)
+        gBg3XPosition = 0;
+    else if (xScroll == BG3_SCROLLING_TYPE_HALVED)
+        gBg3XPosition = DIV_SHIFT(gBg1XPosition - SCREEN_X_BLOCK_PADDING, 2);
+    else if (xScroll == BG3_SCROLLING_TYPE_QUARTERED)
+        gBg3XPosition = DIV_SHIFT(gBg1XPosition - SCREEN_X_BLOCK_PADDING, 4);
+#endif
 }
 
 /**

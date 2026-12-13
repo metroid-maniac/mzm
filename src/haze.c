@@ -801,8 +801,13 @@ u32 Haze_PowerBombExpanding(void)
         yPosition = (s16)(xPosition + src[subSlice * 2 + 1] * 2);
         right = (s16)(xPosition + src[subSlice * 2 + 0] * 2);
 
+#if defined(NDS) || defined(DUAL_MODE)
         CLAMP2(yPosition, 0, VIEWPORT_SIZE_X - 1);
         CLAMP(right, 0, VIEWPORT_SIZE_X - 1);
+#else
+        CLAMP2(yPosition, 0, SCREEN_SIZE_X);
+        CLAMP(right, 0, SCREEN_SIZE_X);
+#endif
 
         *dst = C_16_2_8_(yPosition, right);
     }
@@ -875,8 +880,13 @@ u32 Haze_PowerBombRetracting(void)
         yPosition = (s16)(xPosition + src[subSlice * 2 + 1] * 2);
         right = (s16)(xPosition + src[subSlice * 2 + 0] * 2);
 
+#if defined(NDS) || defined(DUAL_MODE)
         CLAMP2(yPosition, 0, VIEWPORT_SIZE_X - 1);
         CLAMP(right, 0, VIEWPORT_SIZE_X - 1);
+#else
+        CLAMP2(yPosition, 0, SCREEN_SIZE_X);
+        CLAMP(right, 0, SCREEN_SIZE_X);
+#endif
 
         *dst = C_16_2_8_(yPosition, right);
     }

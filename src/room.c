@@ -1657,8 +1657,13 @@ void RoomUpdateVerticalTilemap(s32 offset)
         if (properties < 0)
             continue;
 
+#if defined(NDS) || defined(DUAL_MODE)
         if (properties >= gBgPointersAndDimensions.backgrounds[i].height)
             continue;
+#else
+        if (properties > gBgPointersAndDimensions.backgrounds[i].height)
+            continue;
+#endif
             
         yPosition = properties;
 
@@ -1753,8 +1758,13 @@ void RoomUpdateHorizontalTilemap(s32 offset)
         if (properties < 0)
             continue;
 
+#if defined(NDS) || defined(DUAL_MODE)
         if (properties >= gBgPointersAndDimensions.backgrounds[i].width)
             continue;
+#else
+        if (properties > gBgPointersAndDimensions.backgrounds[i].width)
+            continue;
+#endif
             
         xPosition = properties;
 

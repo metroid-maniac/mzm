@@ -153,27 +153,30 @@ $(NES_EMU_BIN): $(NES_EMU_ELF) port/tools/pack_nes_overlay.py
 	@echo "[PACK NES_EMU] $@"
 	@python3 port/tools/pack_nes_overlay.py $(PREFIX) $< $@
 
-.PHONY: all clean stats dual passme_stub diagnostic test_thumb test_shift test_diag_noio test_data_shift
+.DEFAULT_GOAL := gba
 
-all: $(TARGET).nds
+.PHONY: all gba nds dual clean stats passme_stub diagnostic test_thumb test_shift test_diag_noio test_data_shift
+
+all: gba
+nds: $(TARGET).nds
 
 # Rebuild in an isolated directory with persistent title-demo checkpoints enabled.
 diagnostic:
-	@$(MAKE) -B TARGET=mzm_nds_diagnostic BUILD=build_diagnostic NITRO_DIR=nitrofiles_diagnostic NDS_DIAGNOSTIC=1 all
+	@$(MAKE) -B TARGET=mzm_nds_diagnostic BUILD=build_diagnostic NITRO_DIR=nitrofiles_diagnostic NDS_DIAGNOSTIC=1 nds
 
 # Isolation builds: Thumb-only, layout-only, and diagnostic-code-without-SD-I/O.
 test_thumb:
-	@$(MAKE) -B TARGET=mzm_test_thumb BUILD=build_test_thumb NITRO_DIR=nitrofiles_test_thumb NDS_FORCE_IN_GAME_THUMB=1 all
+	@$(MAKE) -B TARGET=mzm_test_thumb BUILD=build_test_thumb NITRO_DIR=nitrofiles_test_thumb NDS_FORCE_IN_GAME_THUMB=1 nds
 
 test_shift:
-	@$(MAKE) -B TARGET=mzm_test_shift BUILD=build_test_shift NITRO_DIR=nitrofiles_test_shift NDS_TEST_TEXT_PAD=29268 all
+	@$(MAKE) -B TARGET=mzm_test_shift BUILD=build_test_shift NITRO_DIR=nitrofiles_test_shift NDS_TEST_TEXT_PAD=29268 nds
 
 test_diag_noio:
-	@$(MAKE) -B TARGET=mzm_test_diag_noio BUILD=build_test_diag_noio NITRO_DIR=nitrofiles_test_diag_noio NDS_DIAGNOSTIC=1 NDS_DIAGNOSTIC_NO_IO=1 NDS_FORCE_IN_GAME_THUMB=1 NDS_TEST_TEXT_PAD=29084 all
+	@$(MAKE) -B TARGET=mzm_test_diag_noio BUILD=build_test_diag_noio NITRO_DIR=nitrofiles_test_diag_noio NDS_DIAGNOSTIC=1 NDS_DIAGNOSTIC_NO_IO=1 NDS_FORCE_IN_GAME_THUMB=1 NDS_TEST_TEXT_PAD=29084 nds
 
 # Shift virtual GBA RAM without changing code or read-only data addresses.
 test_data_shift:
-	@$(MAKE) -B TARGET=mzm_test_data_shift BUILD=build_test_data_shift NITRO_DIR=nitrofiles_test_data_shift NDS_TEST_DATA_PAD=30048 all
+	@$(MAKE) -B TARGET=mzm_test_data_shift BUILD=build_test_data_shift NITRO_DIR=nitrofiles_test_data_shift NDS_TEST_DATA_PAD=30048 nds
 
 $(BUILD)/port/%.o: port/src/%.c
 	@mkdir -p $(dir $@)
@@ -272,7 +275,7 @@ $(TARGET).nds: $(BUILD)/$(TARGET)_arm9.elf $(NITRO_DIR)/mzm_vrom.bin port/assets
 	@ls -lh $@
 
 clean:
-	rm -rf $(BUILD) $(NITRO_DIR) $(TARGET).nds build_dual mzm_dual.gba passme_stub.nds
+	rm -rf $(BUILD) $(NITRO_DIR) $(TARGET).nds build_dual mzm_dual.gba build_gba mzm_gba.gba passme_stub.nds
 
 # =============================================================================
 # Dual-Mode 8 MB GBA + PassMe NDS Target (`make dual` -> mzm_dual.gba)
@@ -442,4 +445,77 @@ passme_stub.nds: port/dual/passme_stub/arm9.c port/dual/passme_stub/arm7.c
 	@$(NDSTOOL) -c $@ -9 $(DUAL_BUILD)/passme_stub/arm9.elf -7 $(DUAL_BUILD)/passme_stub/arm7.elf -g PASS 01 "PASSME STUB"
 	@ls -lh $@
 
--include $(PORT_OBJS:.o=.d) $(MZM_OBJS:.o=.d) $(DUAL_PORT_OBJS:.o=.d) $(DUAL_MZM_OBJS:.o=.d)
+# =============================================================================
+# Pure GBA 8 MB Target (`make gba` -> mzm_gba.gba)
+#   - Standard 8 MB GBA cartridge ROM (no NDS or Dual-Mode runtime overhead)
+# =============================================================================
+GBA_TARGET     := mzm_gba
+GBA_BUILD      := build_gba
+
+GBA_ARCH_ARM   := -marm -mthumb-interwork -march=armv4t
+GBA_ARCH_THUMB := -mthumb -mthumb-interwork -march=armv4t
+
+GBA_INCLUDES   := -I$(UPSTREAM)/include
+GBA_DEFINES    := -DREGION_EU -DNON_MATCHING -DBUGFIX $(EXTRA_DEFINES)
+GBA_CFLAGS_MZM := $(GBA_ARCH_THUMB) -O2 -ffunction-sections -MMD -MP $(GBA_INCLUDES) $(GBA_DEFINES) -std=gnu89 -w -funsigned-char -fno-strict-aliasing -fno-toplevel-reorder
+
+GBA_EXCLUDED_MZM := \
+	$(UPSTREAM)/src/data/nes_metroid.c
+GBA_MZM_SRCS := $(filter-out $(GBA_EXCLUDED_MZM),$(ALL_MZM_SRCS))
+
+GBA_MZM_ASM_SRCS := \
+	$(UPSTREAM)/asm/romheader.s \
+	$(UPSTREAM)/asm/crt0.s \
+	$(UPSTREAM)/asm/syscalls.s \
+	$(UPSTREAM)/asm/audio_internal.s \
+	$(UPSTREAM)/asm/soundcode.s \
+	$(UPSTREAM)/sound/direct_sound_data.s \
+	$(UPSTREAM)/sound/programmable_wave_data.s \
+	$(UPSTREAM)/sound/sound_entries.s \
+	$(UPSTREAM)/sound/track_data.s \
+	$(UPSTREAM)/sound/tracks/track_0.s \
+	$(UPSTREAM)/sound/voice_groups.s
+
+GBA_MZM_OBJS     := $(patsubst $(UPSTREAM)/src/%.c,$(GBA_BUILD)/mzm/%.o,$(GBA_MZM_SRCS))
+GBA_MZM_ASM_OBJS := $(patsubst $(UPSTREAM)/%.s,$(GBA_BUILD)/mzm/%.o,$(GBA_MZM_ASM_SRCS))
+GBA_ALL_OBJS     := $(GBA_MZM_ASM_OBJS) $(GBA_MZM_OBJS) $(GBA_BUILD)/gba/nes_metroid.o
+
+gba: $(GBA_TARGET).gba
+
+$(GBA_BUILD)/gba/nes_metroid.o: port/dual/src/dual_nes_metroid.s
+	@mkdir -p $(dir $@)
+	@echo "[AS GBA] $<"
+	@$(AS) -mcpu=arm7tdmi $< -o $@
+
+# Keep SRAM helper functions contiguous so SramWriteUnchecked/SramCheck can copy them to stack
+$(GBA_BUILD)/mzm/sram/sram.o: $(UPSTREAM)/src/sram/sram.c
+	@mkdir -p $(dir $@)
+	@$(CC) $(GBA_CFLAGS_MZM) -fno-function-sections -c $< -o $@
+
+$(GBA_BUILD)/mzm/data/text_data.o: $(UPSTREAM)/src/data/text_data.c $(UPSTREAM)/charmap.txt
+	@mkdir -p $(dir $@)
+	@echo "[PREPROC+CC GBA] $<"
+	@python3 $(UPSTREAM)/tools/preproc.py $< $(UPSTREAM)/charmap.txt > $(GBA_BUILD)/mzm/data/text_data.preproc.c
+	@$(CC) $(GBA_CFLAGS_MZM) -c $(GBA_BUILD)/mzm/data/text_data.preproc.c -o $@
+
+$(GBA_BUILD)/mzm/%.o: $(UPSTREAM)/src/%.c
+	@mkdir -p $(dir $@)
+	@$(CC) $(GBA_CFLAGS_MZM) -c $< -o $@
+
+$(GBA_BUILD)/mzm/%.o: $(UPSTREAM)/%.s
+	@mkdir -p $(dir $@)
+	@echo "[AS GBA] $<"
+	@$(AS) -mcpu=arm7tdmi -mthumb-interwork -I $(UPSTREAM) --defsym REGION_EU=1 $< -o $@
+
+$(GBA_BUILD)/$(GBA_TARGET).elf: $(GBA_ALL_OBJS) port/gba/linker/gba.ld
+	@echo "[LD GBA] $@"
+	@$(CC) $(GBA_ARCH_ARM) -nostartfiles -T port/gba/linker/gba.ld -Wl,--no-warn-rwx-segments -Wl,-Map,$(GBA_BUILD)/$(GBA_TARGET).map -Wl,--gc-sections $(GBA_ALL_OBJS) -lgcc -lc -o $@
+	@$(SIZE) -A $@ | grep -E "^(\.romheader|\.text|\.rodata|\.iwram|\.nes_metroid)"
+
+$(GBA_TARGET).gba: $(GBA_BUILD)/$(GBA_TARGET).elf
+	@echo "[OBJCOPY+GBAFIX] $@"
+	@$(OBJCOPY) -O binary --gap-fill=0xFF --pad-to=0x08800000 $< $@
+	@$(GBAFIX) $@ -tZEROMISSIONP -cBMXP -m01 -r00 >/dev/null
+	@ls -lh $@
+
+-include $(PORT_OBJS:.o=.d) $(MZM_OBJS:.o=.d) $(DUAL_PORT_OBJS:.o=.d) $(DUAL_MZM_OBJS:.o=.d) $(GBA_MZM_OBJS:.o=.d)

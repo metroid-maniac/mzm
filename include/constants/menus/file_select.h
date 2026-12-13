@@ -338,7 +338,9 @@ MAKE_ENUM(u8, OptionId) {
     OPTION_FUSION_GALLERY,
     OPTION_FUSION_LINK,
     OPTION_NES_METROID,
+#if defined(NDS) || defined(DUAL_MODE)
     OPTION_CONTROLS,
+#endif
 
     OPTION_COUNT
 };

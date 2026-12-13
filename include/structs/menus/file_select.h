@@ -111,11 +111,20 @@ struct FileSelectData {
 
     u8 timeAttackPassword[8];
     u8 timeAttackBestTimes[2][6];
+#if defined(NDS) || defined(DUAL_MODE)
     OptionId optionsUnlocked[8];
     u8 soundTestId;
     u8 timeAttackRecordFlags;
     u8 timeAttack100Only;
     u8 unk_67; // unused
+#else
+    OptionId optionsUnlocked[7];
+    u8 soundTestId;
+    u8 timeAttackRecordFlags;
+    u8 timeAttack100Only;
+    u8 unk_66; // unused
+    u8 unk_67; // unused
+#endif
     u16 unk_68; // set to zero but never used
     u16 unk_6A; // set to zero but never used
     u8 inputtingTimeAttack;
