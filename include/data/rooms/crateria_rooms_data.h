@@ -140,7 +140,7 @@ extern const u8 sCrateria_0_Bg0[784];
 
 extern const u8 sCrateria_Bg3_1[1444];
 extern const u8 sCrateria_Bg3_2[1224];
-extern const u8 sCrateria_Bg3_3[1840];
+extern const u8 sCrateria_Bg3_3[];
 extern const u8 sCrateria_Bg3_4[520];
 extern const u8 sCrateria_Bg3_5[1472];
 

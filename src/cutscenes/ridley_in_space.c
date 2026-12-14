@@ -242,7 +242,7 @@ static void RidleyInSpaceUpdateShipLeaving(struct CutsceneOamData* pOam)
             pOam->yPosition += pOam->yVelocity;
 
             // Check reached Y destination
-            if (pOam->yPosition < -(BLOCK_SIZE * 2 - QUARTER_BLOCK_SIZE))
+            if (pOam->yPosition < -(BLOCK_SIZE * 2 - QUARTER_BLOCK_SIZE) - PIXEL_TO_SUB_PIXEL(VIEWPORT_OFFSET_Y))
                 pOam->actions = CUTSCENE_OAM_ACTION_NONE;
         }
 
@@ -256,7 +256,7 @@ static void RidleyInSpaceUpdateShipLeaving(struct CutsceneOamData* pOam)
             gCurrentOamScaling = Q_8_8(1.f);
 
             // Top right corner of the screen, slightly off screen horizontally
-            pOam->xPosition = SCREEN_SIZE_X_SUB_PIXEL + BLOCK_SIZE * 4;
+            pOam->xPosition = SCREEN_SIZE_X_SUB_PIXEL + BLOCK_SIZE * 4 + PIXEL_TO_SUB_PIXEL(VIEWPORT_OFFSET_X);
             pOam->yPosition = BLOCK_SIZE * 2 - EIGHTH_BLOCK_SIZE;
         }
     }
@@ -729,18 +729,23 @@ static u8 RidleyInSpaceInit(void)
     CUTSCENE_DATA.bldcnt = 0;
 
     // Setup ships
-    CUTSCENE_DATA.oam[RIDLEY_IN_SPACE_LEFT_SHIP_SLOT].xPosition = sRidleyInSpaceShipsStartPosition[RIDLEY_IN_SPACE_LEFT_SHIP_SLOT].x;
+    CUTSCENE_DATA.oam[RIDLEY_IN_SPACE_LEFT_SHIP_SLOT].xPosition = sRidleyInSpaceShipsStartPosition[RIDLEY_IN_SPACE_LEFT_SHIP_SLOT].x - PIXEL_TO_SUB_PIXEL(VIEWPORT_OFFSET_X);
     CUTSCENE_DATA.oam[RIDLEY_IN_SPACE_LEFT_SHIP_SLOT].yPosition = sRidleyInSpaceShipsStartPosition[RIDLEY_IN_SPACE_LEFT_SHIP_SLOT].y;
 
     CUTSCENE_DATA.oam[RIDLEY_IN_SPACE_RIGHT_SHIP_SLOT].xPosition = sRidleyInSpaceShipsStartPosition[RIDLEY_IN_SPACE_RIGHT_SHIP_SLOT].x;
     CUTSCENE_DATA.oam[RIDLEY_IN_SPACE_RIGHT_SHIP_SLOT].yPosition = sRidleyInSpaceShipsStartPosition[RIDLEY_IN_SPACE_RIGHT_SHIP_SLOT].y;
 
     CUTSCENE_DATA.oam[RIDLEY_IN_SPACE_MOTHER_SHIP_SLOT].xPosition = sRidleyInSpaceShipsStartPosition[RIDLEY_IN_SPACE_MOTHER_SHIP_SLOT].x;
-    CUTSCENE_DATA.oam[RIDLEY_IN_SPACE_MOTHER_SHIP_SLOT].yPosition = sRidleyInSpaceShipsStartPosition[RIDLEY_IN_SPACE_MOTHER_SHIP_SLOT].y;
+    CUTSCENE_DATA.oam[RIDLEY_IN_SPACE_MOTHER_SHIP_SLOT].yPosition = sRidleyInSpaceShipsStartPosition[RIDLEY_IN_SPACE_MOTHER_SHIP_SLOT].y - PIXEL_TO_SUB_PIXEL(VIEWPORT_OFFSET_Y);
 
     UpdateCutsceneOamDataId(&CUTSCENE_DATA.oam[RIDLEY_IN_SPACE_LEFT_SHIP_SLOT], RIDLEY_IN_SPACE_OAM_ID_LEFT_BLUE_SHIP);
     UpdateCutsceneOamDataId(&CUTSCENE_DATA.oam[RIDLEY_IN_SPACE_RIGHT_SHIP_SLOT], RIDLEY_IN_SPACE_OAM_ID_RIGHT_BLUE_SHIP);
+#if defined(NDS) || defined(DUAL_MODE)
+    UpdateCutsceneOamDataId(&CUTSCENE_DATA.oam[RIDLEY_IN_SPACE_MOTHER_SHIP_SLOT],
+        IS_NDS() ? RIDLEY_IN_SPACE_OAM_ID_MOTHER_SHIP_NDS : RIDLEY_IN_SPACE_OAM_ID_MOTHER_SHIP);
+#else
     UpdateCutsceneOamDataId(&CUTSCENE_DATA.oam[RIDLEY_IN_SPACE_MOTHER_SHIP_SLOT], RIDLEY_IN_SPACE_OAM_ID_MOTHER_SHIP);
+#endif
 
     PlayMusic(MUSIC_RIDLEY_IN_SPACE, 0);
     SoundPlay(SOUND_RIDLEY_IN_SPACE_SHIPS_APPEARING);

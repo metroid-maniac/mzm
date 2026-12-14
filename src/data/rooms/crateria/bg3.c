@@ -15,7 +15,7 @@ const u8 sCrateria_Bg3_1[1444] = {
 const u8 sCrateria_Bg3_2[1224] = {
     #include "extracted/data/rooms/crateria/crateria_bg3_2.gfx.inc"
 };
-const u8 sCrateria_Bg3_3[1840] = {
+const u8 sCrateria_Bg3_3[] = {
     #include "extracted/data/rooms/crateria/crateria_bg3_3.gfx.inc"
 };
 const u8 sCrateria_Bg3_4[520] = {

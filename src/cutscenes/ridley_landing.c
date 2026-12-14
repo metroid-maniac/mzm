@@ -44,12 +44,12 @@ static u8 RidleyLandingRidleyFlying(void)
 			CutsceneSetBackgroundPosition(CUTSCENE_BG_EDIT_X | CUTSCENE_BG_EDIT_Y, sRidleyLandingPageData[4].bg, NON_GAMEPLAY_START_BG_POS);
 			CutsceneReset();
             
-            CUTSCENE_DATA.oam[1].xPosition = 18 * BLOCK_SIZE;
+            CUTSCENE_DATA.oam[1].xPosition = 18 * BLOCK_SIZE + PIXEL_TO_SUB_PIXEL(VIEWPORT_OFFSET_X);
 			CUTSCENE_DATA.oam[1].yPosition = 6 * BLOCK_SIZE;
 			UpdateCutsceneOamDataId(&CUTSCENE_DATA.oam[1], RIDLEY_LANDING_OAM_ID_RIDLEY);
             
-			CUTSCENE_DATA.oam[0].xPosition = 11 * BLOCK_SIZE;
-			CUTSCENE_DATA.oam[0].yPosition = 8 * BLOCK_SIZE;
+			CUTSCENE_DATA.oam[0].xPosition = 11 * BLOCK_SIZE + PIXEL_TO_SUB_PIXEL(VIEWPORT_OFFSET_X);
+			CUTSCENE_DATA.oam[0].yPosition = 8 * BLOCK_SIZE + PIXEL_TO_SUB_PIXEL(VIEWPORT_OFFSET_Y);
 			UpdateCutsceneOamDataId(&CUTSCENE_DATA.oam[0], RIDLEY_LANDING_OAM_ID_ROCKS);
             
             CUTSCENE_DATA.dispcnt = sRidleyLandingPageData[4].bg | DCNT_OBJ;
@@ -104,7 +104,7 @@ static void RidleyLandingUpdateRidley(struct CutsceneOamData* pOam)
         pOam->xVelocity = -(HALF_BLOCK_SIZE + PIXEL_SIZE);
         pOam->xPosition += pOam->xVelocity;
 
-        if (pOam->xPosition < -(4 * BLOCK_SIZE - ONE_SUB_PIXEL))
+        if (pOam->xPosition < -(4 * BLOCK_SIZE - ONE_SUB_PIXEL) - PIXEL_TO_SUB_PIXEL(VIEWPORT_OFFSET_X))
             pOam->actions = 0;
 
         if (pOam->unk_16 == CONVERT_SECONDS(2.f / 15))
@@ -397,7 +397,7 @@ static u8 RidleyLandingShipInSpace(void)
         return FALSE;
     }
 
-    if (MOD_AND(gFrameCounter8Bit, 8) == 6)
+    if (!IS_NDS() && MOD_AND(gFrameCounter8Bit, 8) == 6)
         (*CutsceneGetBgHorizontalPointer(sRidleyLandingPageData[0].bg))++;
 
     if (MOD_AND(gFrameCounter8Bit, 2) != 0)
@@ -454,7 +454,9 @@ static u8 RidleyLandingInit(void)
     CUTSCENE_DATA.bldcnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
 
     gWrittenToBldy_NonGameplay = BLDY_MAX_VALUE;
-    CutsceneSetBackgroundPosition(CUTSCENE_BG_EDIT_X | CUTSCENE_BG_EDIT_Y, sRidleyLandingPageData[0].bg, NON_GAMEPLAY_START_BG_POS);
+    CutsceneSetBackgroundPosition(CUTSCENE_BG_EDIT_X, sRidleyLandingPageData[0].bg,
+        NON_GAMEPLAY_START_BG_POS + PIXEL_TO_SUB_PIXEL(VIEWPORT_OFFSET_X));
+    CutsceneSetBackgroundPosition(CUTSCENE_BG_EDIT_Y, sRidleyLandingPageData[0].bg, NON_GAMEPLAY_START_BG_POS);
 
     CUTSCENE_DATA.oam[0].xPosition = 0;
     CUTSCENE_DATA.oam[0].yPosition = BLOCK_SIZE * 3;

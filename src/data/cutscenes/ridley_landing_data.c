@@ -23,14 +23,26 @@ const struct CutscenePageData sRidleyLandingPageData[5] = {
         .tiletablePage = 0x14,
         .priority = 1,
         .bg = DCNT_BG1,
+#if defined(NDS) || defined(DUAL_MODE)
+        .screenSize = 0x8000
+#else
         .screenSize = 0
+#endif
     },
     [3] = {
         .graphicsPage = 2,
+#if defined(NDS) || defined(DUAL_MODE)
+        .tiletablePage = 0x16,
+#else
         .tiletablePage = 0x15,
+#endif
         .priority = 0,
         .bg = DCNT_BG0,
+#if defined(NDS) || defined(DUAL_MODE)
+        .screenSize = 0x8000
+#else
         .screenSize = 0
+#endif
     },
     [4] = {
         .graphicsPage = 0,

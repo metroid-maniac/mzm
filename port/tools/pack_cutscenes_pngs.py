@@ -28,7 +28,7 @@ from port.tools.export_expansion_canvases import load_pal
 AUDIT_JSON = os.path.join(ROOT, "port/assets/viewport_256x192/expansion_audit.json")
 PNG_DIR = os.path.join(ROOT, "port/assets/viewport_256x192/cutscenes")
 DATA_DIR = os.path.join(ROOT, "data")
-INC_DIR = os.path.join(ROOT, "include/extracted/data")
+INC_DIR = os.path.join(ROOT, "port/include/extracted/data")
 
 
 # Per-cutscene overrides for VRAM charblock ceilings, foreground transparency,
@@ -56,7 +56,7 @@ OVERRIDES = {
         ],
     ),
     "kraid_rising_cave_bg_256x192.png": dict(max_cb_tiles=768),
-    "mother_brain_tank_view_256x192.png": dict(
+    "mother_brain_eye_bg_256x192.png": dict(
         max_cb_tiles=1024, protect_tts=["glass.tt"],
     ),
     "getting_fully_powered_suit_bg_256x352.png": dict(max_cb_tiles=768),
@@ -271,6 +271,98 @@ def pack_cutscene_4bpp(
           (f" + {len(mirror_loaded)} mirrored tt(s)" if mirror_loaded else ""))
 
 
+def pack_ridley_landing_landfall_tts():
+    """Extend Ridley Landing landfall BG1 (3b5168.tt) and BG0 (cutscene_zebes_ground.tt) to 256x512
+    so cols 30..31 and bottom rows 32..35 have no margin holes and rows 36..63 stay transparent (no top wrap)."""
+    rel_dir = "cutscenes/ridley_landing"
+    for tt_name in ("3b5168.tt", "cutscene_zebes_ground.tt"):
+        tt_raw = decompress_lz77(open(f"{DATA_DIR}/{rel_dir}/{tt_name}", "rb").read())
+        orig = list(struct.unpack("<1024H", tt_raw))
+        # Build 32x64 (2048 entries): SB0 = rows 0..31, SB1 = rows 32..63
+        ext = [0] * 2048
+        for r in range(32):
+            row = orig[r * 32 : (r + 1) * 32]
+            # Mirror col 29 -> col 30 (right 8px) and col 0 -> col 31 (left 8px) with H-flip
+            if (row[29] & 0x3FF) != 0:
+                row[30] = row[29] ^ 0x0400
+            if (row[0] & 0x3FF) != 0:
+                row[31] = row[0] ^ 0x0400
+            ext[r * 32 : (r + 1) * 32] = row
+        # Continue row 31 solid base into rows 32..35 (SB1 rows 0..3) to cover NDS bottom 16px + shake
+        row31 = ext[31 * 32 : 32 * 32]
+        for r in range(32, 36):
+            ext[r * 32 : (r + 1) * 32] = row31
+        tt_bytes = struct.pack("<2048H", *ext)
+        tt_comp = compress_lz77(tt_bytes)
+        assert decompress_lz77(tt_comp) == tt_bytes
+        n_u32 = write_u32_inc(f"{INC_DIR}/{rel_dir}/{tt_name}.inc", tt_comp)
+        print(f"  {rel_dir + '/' + tt_name:48s}: extended to 32x64 -> {rel_dir}/{tt_name}.inc ({n_u32} u32s)")
+
+
+def pack_mother_brain_glass_tt():
+    """Extend Mother Brain eye-opening glass reflection tiletable (vertical streaks) across all 32 rows."""
+    rel_dir = "cutscenes/mother_brain_close_up"
+    tt_raw = decompress_lz77(open(f"{DATA_DIR}/{rel_dir}/glass.tt", "rb").read())
+    tt = list(struct.unpack("<1024H", tt_raw))
+    row0 = tt[0:32]
+    for r in range(20, 32):
+        tt[r * 32 : (r + 1) * 32] = row0
+    tt_bytes = struct.pack("<1024H", *tt)
+    tt_comp = compress_lz77(tt_bytes)
+    assert decompress_lz77(tt_comp) == tt_bytes
+    n_u32 = write_u32_inc(f"{INC_DIR}/{rel_dir}/glass.tt.inc", tt_comp)
+    print(f"  {'mother_brain_close_up/glass.tt':48s}: extended rows 20..31 -> {rel_dir}/glass.tt.inc ({n_u32} u32s)")
+
+
+def pack_ridley_mothership_oam():
+    """Pack extended left/right (8x64) and top (256x16) Mother Ship OAM border tiles into ship.gfx.lz.inc."""
+    rel_dir = "cutscenes/ridley_in_space"
+    border_path = os.path.join(PNG_DIR, "ridley_in_space_mother_ship_borders.png")
+    if not os.path.exists(border_path):
+        return
+
+    gfx = bytearray(decompress_lz77(open(f"{DATA_DIR}/{rel_dir}/ship.gfx.lz", "rb").read()))
+    pal0 = np.array([c[:3] for c in load_pal(f"{rel_dir}/ships.pal", 0)[:16]], dtype=np.float32)
+
+    img = Image.open(border_path).convert("RGB")
+    assert img.size == (256, 112), f"Expected 256x112 border PNG, got {img.size}"
+    arr = np.array(img, dtype=np.float32)
+
+    def quant_tile(px_x, px_y):
+        tile_f = arr[px_y : px_y + 8, px_x : px_x + 8].reshape(64, 3)
+        diff = tile_f[:, None, :] - pal0[None, :, :]
+        dists = 2.0 * diff[:, :, 0] ** 2 + 4.0 * diff[:, :, 1] ** 2 + 3.0 * diff[:, :, 2] ** 2
+        idx = [int(i) for i in np.argmin(dists, axis=1)]
+        return tile_to_4bpp(idx)
+
+    # Extend from 18 rows (576 tiles) to 20 rows (640 tiles, 0x000..0x27F) for the 256x16 top strip
+    needed_bytes = 20 * 32 * 32
+    if len(gfx) < needed_bytes:
+        gfx.extend(b"\x00" * (needed_bytes - len(gfx)))
+
+    # Left 8x64 border (canvas x=0, y=16..79) -> unused OBJ VRAM col 0, rows 0..7 (0x000, 0x020, ..., 0x0E0)
+    for ty in range(8):
+        tid = ty * 32 + 0
+        gfx[tid * 32 : (tid + 1) * 32] = quant_tile(0, 16 + ty * 8)
+
+    # Right 8x64 border (canvas x=248, y=16..79) -> unused OBJ VRAM col 1, rows 0..7 (0x001, 0x021, ..., 0x0E1)
+    for ty in range(8):
+        tid = ty * 32 + 1
+        gfx[tid * 32 : (tid + 1) * 32] = quant_tile(248, 16 + ty * 8)
+
+    # Top 256x16 border (canvas x=0..255, y=0..15) -> rows 18..19 (0x240..0x27F)
+    for ty in range(2):
+        for tx in range(32):
+            tid = (18 + ty) * 32 + tx
+            gfx[tid * 32 : (tid + 1) * 32] = quant_tile(tx * 8, ty * 8)
+
+    gfx_comp = compress_lz77(bytes(gfx))
+    assert decompress_lz77(gfx_comp) == bytes(gfx)
+    out_path = f"{INC_DIR}/{rel_dir}/ship.gfx.lz.inc"
+    n_gfx = write_u32_inc(out_path, gfx_comp)
+    print(f"  {'ridley_in_space_mother_ship_borders.png':48s}: 80 OAM border tiles -> {rel_dir}/ship.gfx.lz.inc ({n_gfx} u32s, {len(gfx)//32} tiles)")
+
+
 def main():
     audit = json.load(open(AUDIT_JSON))
     cs = [x for x in audit if x["category"] == "cutscenes"]
@@ -306,6 +398,12 @@ def main():
             pad_t_tiles=pt // 8,
             **ov,
         )
+    if not filters or "ridley_in_space_mother_ship" in filters or "ridley_in_space_mother_ship_borders.png" in filters:
+        pack_ridley_mothership_oam()
+    if not filters or "mother_brain_eye_bg" in filters or "mother_brain_eye_bg_256x192.png" in filters:
+        pack_mother_brain_glass_tt()
+    if not filters or "ridley_landing_landfall" in filters or "ridley_landing_mothership_bg" in filters:
+        pack_ridley_landing_landfall_tts()
 
 
 if __name__ == "__main__":

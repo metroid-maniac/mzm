@@ -214,6 +214,12 @@ TOP_RULES: dict[int, dict[int, object]] = {
 }
 
 BOT_RULES: dict[int, dict[int, object]] = {
+    12: {
+        0x61: 0x61,
+        0xF1: 0xF1,
+        0xD0: 0xD0,
+        0x8B: 0x8B,
+    },
     13: {
         0xCA: 0x12F,
         0xCB: 0x75,
@@ -225,6 +231,8 @@ BOT_RULES: dict[int, dict[int, object]] = {
         0x80: 0x80,
         0x74: 0x84,
         0x84: 0x84,
+        0x1AF: 0x1DF,
+        0x18E: 0x1DE,
     },
     14: {
         0x7C: [0x67, 0x68, 0x69, 0x6A],
@@ -266,6 +274,13 @@ BOT_RULES: dict[int, dict[int, object]] = {
         0x80: 0x71,
         0x16C: 0x17C,
         0x18F: 0x73,
+        0x71: 0x81,
+        0x73: 0x83,
+        0x75: 0x85,
+        0x76: 0x86,
+        0x77: 0x87,
+        0x78: 0x88,
+        0x79: 0x89,
     },
     19: {
         0xCA: 0x61,
@@ -285,7 +300,8 @@ BOT_RULES: dict[int, dict[int, object]] = {
 
 # Vertical structures whose y=1 / y=h-2 continuation should also extend into y=0 / y=h-1 (for screen shake)
 PROPAGATE_OUTER = {
-    13: {0x100, 0x80, 0x84},
+    12: {0x61, 0xF1, 0xD0, 0x8B},
+    13: {0x100, 0x80, 0x84, 0x1DF, 0x1DE},
     14: {0x100, 0x80, 0x84, 0x85, 0x86},
     19: {0x100, 0x80, 0x84},
 }
@@ -299,7 +315,7 @@ def resolve_tile(val: object, x: int) -> int:
 
 def find_c_file_for_sym(sym: str) -> str:
     norfair_dir = os.path.join(MZM, "src/data/rooms/norfair")
-    pat = re.compile(rf"\b{re.escape(sym)}\[\d+\]")
+    pat = re.compile(rf"\b{re.escape(sym)}\[\d*\]")
     for fn in sorted(os.listdir(norfair_dir)):
         if not fn.endswith(".c"):
             continue
@@ -309,14 +325,13 @@ def find_c_file_for_sym(sym: str) -> str:
     raise RuntimeError(f"Could not find C definition for {sym} in {norfair_dir}")
 
 
-def update_array_size(file_path: str, sym: str, new_size: int) -> None:
+def make_unsized(file_path: str, sym: str) -> None:
     txt = open(file_path).read()
     new_txt, count = re.subn(
         rf"(\b{re.escape(sym)}\[)\d+(\])",
-        rf"\g<1>{new_size}\g<2>",
+        r"\g<1>\g<2>",
         txt,
     )
-    assert count == 1, f"Expected 1 occurrence of {sym}[...] in {file_path}, found {count}"
     if new_txt != txt:
         with open(file_path, "w") as f:
             f.write(new_txt)
@@ -356,9 +371,14 @@ def main() -> None:
                     if nt in prop and bg1[0 * w + x] == 0x5F:
                         bg1[0 * w + x] = nt
 
-            if bot_r and bg1[(h - 2) * w + x] == 0x5F:
+            if bg1[(h - 2) * w + x] == 0x5F:
                 m2 = bg1[(h - 3) * w + x]
-                if m2 in bot_r:
+                if m2 == 0x00:
+                    bg1[(h - 2) * w + x] = 0x00
+                    changed += 1
+                    if bg1[(h - 1) * w + x] == 0x5F:
+                        bg1[(h - 1) * w + x] = 0x00
+                elif bot_r and m2 in bot_r:
                     nt = resolve_tile(bot_r[m2], x)
                     bg1[(h - 2) * w + x] = nt
                     changed += 1
@@ -373,14 +393,15 @@ def main() -> None:
         assert (dw, dh) == (w, h) and dec == bg1, f"RLE round-trip failed for room {r}!"
 
         inc_path = os.path.join(
-            MZM, f"include/extracted/data/rooms/norfair/norfair_{r}_bg1.gfx.inc"
+            MZM, f"port/include/extracted/data/rooms/norfair/norfair_{r}_bg1.gfx.inc"
         )
+        os.makedirs(os.path.dirname(inc_path), exist_ok=True)
         write_inc(inc_path, comp)
 
         sym = f"sNorfair_{r}_Bg1"
         c_path = find_c_file_for_sym(sym)
-        update_array_size(c_path, sym, len(comp))
-        update_array_size(hdr_path, sym, len(comp))
+        make_unsized(c_path, sym)
+        make_unsized(hdr_path, sym)
 
         modified_rooms.append((r, ts, changed, len(raw), len(comp)))
         print(f"Room {r:2d} (ts={ts:2d}): {changed:3d} border tiles extended ({len(raw)} -> {len(comp)} bytes)")

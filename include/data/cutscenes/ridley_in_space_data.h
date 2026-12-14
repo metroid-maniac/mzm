@@ -18,6 +18,9 @@ extern const u16 sRidleyInSpaceOam_MotherShipLeavingFront_Frame0[13];
 extern const u16 sRidleyInSpaceOam_LeftBlueShip_Frame0[4];
 extern const u16 sRidleyInSpaceOam_RightBlueShip_Frame0[4];
 extern const u16 sRidleyInSpaceOam_MotherShip_Frame0[25];
+#if defined(NDS) || defined(DUAL_MODE)
+extern const u16 sRidleyInSpaceOam_MotherShipNds_Frame0[OAM_DATA_SIZE(20)];
+#endif
 extern const u16 sRidleyInSpaceOam_ViewOfShipParticle_Frame0[4];
 extern const u16 sRidleyInSpaceOam_ShipLeavingParticle_Frame2[4];
 extern const u16 sRidleyInSpaceOam_ViewOfShipParticleSecond_Frame0[4];

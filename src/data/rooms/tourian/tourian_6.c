@@ -5,7 +5,7 @@ const u8 sTourian_6_Clipdata[93] = {
     #include "extracted/data/rooms/tourian/tourian_6_clipdata.gfx.inc"
 };
 
-const u8 sTourian_6_Bg1[166] = {
+const u8 sTourian_6_Bg1[] = {
     #include "extracted/data/rooms/tourian/tourian_6_bg1.gfx.inc"
 };
 

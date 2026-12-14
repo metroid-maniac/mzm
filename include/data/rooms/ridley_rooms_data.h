@@ -14,7 +14,7 @@ extern const struct SpriteSpawn sRidley_0_SpriteLayer0[2];
 extern const u8 sRidley_0_Bg0[82];
 
 extern const u8 sRidley_1_Clipdata[92];
-extern const u8 sRidley_1_Bg1[166];
+extern const u8 sRidley_1_Bg1[];
 extern const struct SpriteSpawn sRidley_1_SpriteLayer0[2];
 
 extern const u8 sRidley_2_Clipdata[273];
@@ -148,7 +148,7 @@ extern const u8 sRidley_19_Bg1[794];
 extern const struct SpriteSpawn sRidley_19_SpriteLayer0[2];
 
 extern const u8 sRidley_20_Clipdata[92];
-extern const u8 sRidley_20_Bg1[166];
+extern const u8 sRidley_20_Bg1[];
 extern const struct SpriteSpawn sRidley_20_SpriteLayer0[2];
 
 extern const u8 sRidley_21_Clipdata[56];
@@ -169,11 +169,11 @@ extern const u8 sRidley_23_Bg1[488];
 extern const struct SpriteSpawn sRidley_23_SpriteLayer0[2];
 
 extern const u8 sRidley_24_Clipdata[85];
-extern const u8 sRidley_24_Bg1[162];
+extern const u8 sRidley_24_Bg1[];
 extern const struct SpriteSpawn sRidley_24_SpriteLayer0[2];
 
 extern const u8 sRidley_25_Clipdata[92];
-extern const u8 sRidley_25_Bg1[166];
+extern const u8 sRidley_25_Bg1[];
 extern const struct SpriteSpawn sRidley_25_SpriteLayer0[2];
 
 extern const u8 sRidley_26_Clipdata[138];

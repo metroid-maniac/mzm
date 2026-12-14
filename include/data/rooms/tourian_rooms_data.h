@@ -45,7 +45,7 @@ extern const struct SpriteSpawn sTourian_5_SpriteLayer0[24];
 extern const u8 sTourian_5_Bg0[186];
 
 extern const u8 sTourian_6_Clipdata[93];
-extern const u8 sTourian_6_Bg1[166];
+extern const u8 sTourian_6_Bg1[];
 extern const struct SpriteSpawn sTourian_6_SpriteLayer0[2];
 
 extern const u8 sTourian_7_Clipdata[55];
@@ -73,7 +73,7 @@ extern const struct SpriteSpawn sTourian_10_SpriteLayer0[1];
 extern const u8 sTourian_10_Bg0[294];
 
 extern const u8 sTourian_11_Clipdata[91];
-extern const u8 sTourian_11_Bg1[167];
+extern const u8 sTourian_11_Bg1[];
 extern const struct SpriteSpawn sTourian_11_SpriteLayer0[2];
 
 extern const u8 sTourian_12_Clipdata[60];
@@ -107,7 +107,7 @@ extern const u8 sTourian_16_Bg1[513];
 extern const struct SpriteSpawn sTourian_16_SpriteLayer0[14];
 
 extern const u8 sTourian_17_Clipdata[80];
-extern const u8 sTourian_17_Bg1[162];
+extern const u8 sTourian_17_Bg1[];
 extern const struct SpriteSpawn sTourian_17_SpriteLayer0[2];
 
 extern const u8 sTourian_18_Clipdata[113];

@@ -108,7 +108,8 @@ def save_bg3(rel_inc: str, hdr: bytes, tiles: list[int]) -> int:
     comp = compress_lz77(dec)
     assert decompress_lz77(comp) == dec, "LZ77 round-trip verification failed!"
     payload = hdr + comp
-    inc_path = os.path.join(ROOT, "include/extracted/data/rooms", rel_inc)
+    inc_path = os.path.join(ROOT, "port/include/extracted/data/rooms", rel_inc)
+    os.makedirs(os.path.dirname(inc_path), exist_ok=True)
     write_inc(inc_path, payload)
     print(f"Wrote {rel_inc}: {len(payload)} bytes")
     return len(payload)
@@ -142,6 +143,17 @@ def main():
                 row[c] = (row[c] & 0x0FFF) | pal0
         t[r * 32 : (r + 1) * 32] = row
     save_bg3("crateria/crateria_bg3_4.gfx.inc", hdr, t)
+
+    # 2b. crateria/crateria_bg3_3.gfx.inc (Crateria / Chozo Ruins tall rooms 8, 16, 17 32x64 BG3)
+    # Rows 0..1 contained unused bright-cyan placeholder tiles (0xA2FF/0xA31A) and rows 62..63
+    # contained dark brown underground fill (0xF29D), all exposed at the top of the 256x192 NDS
+    # viewport when BG3 VOFS wraps by -16px. Fill rows 0..1 and 62..63 with row 2's darkest sky (0xA336).
+    hdr3, t3 = load_bg3("crateria/crateria_bg3_3.gfx")
+    for r in (0, 1, 62, 63):
+        sb, lr = divmod(r, 32)
+        for c in range(32):
+            t3[sb * 1024 + lr * 32 + c] = 0xA336
+    save_bg3("crateria/crateria_bg3_3.gfx.inc", hdr3, t3)
 
     # 3. save_room_bg3.rle.inc (Save Room BG3)
     # Fix cols 30..31 which had palette 0 (0x025F) instead of palette 0xF checkerboard (0xF25F/0xF3D7).

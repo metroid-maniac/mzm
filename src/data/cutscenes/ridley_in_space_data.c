@@ -98,6 +98,16 @@ const struct FrameData sRidleyInSpaceOam_MotherShip[2] = {
     [1] = FRAME_DATA_TERMINATOR
 };
 
+#if defined(NDS) || defined(DUAL_MODE)
+const struct FrameData sRidleyInSpaceOam_MotherShipNds[2] = {
+    [0] = {
+        .pFrame = sRidleyInSpaceOam_MotherShipNds_Frame0,
+        .timer = CONVERT_SECONDS(2.f) + CONVERT_SECONDS(2.f / 15)
+    },
+    [1] = FRAME_DATA_TERMINATOR
+};
+#endif
+
 const struct FrameData sRidleyInSpaceOam_MotherShipLeavingBack[2] = {
     [0] = {
         .pFrame = sRidleyInSpaceOam_MotherShipLeavingBack_Frame0,
@@ -182,7 +192,13 @@ const struct OamArray sRidleyInSpaceCutsceneOam[RIDLEY_IN_SPACE_OAM_ID_COUNT] = 
     [RIDLEY_IN_SPACE_OAM_ID_SHIP_LEAVING_PARTICLE2] = {
         .pOam = sRidleyInSpaceOam_ShipLeavingParticleSecond,
         .preAction = OAM_ARRAY_PRE_ACTION_CHANGE_FRAME
+    },
+#if defined(NDS) || defined(DUAL_MODE)
+    [RIDLEY_IN_SPACE_OAM_ID_MOTHER_SHIP_NDS] = {
+        .pOam = sRidleyInSpaceOam_MotherShipNds,
+        .preAction = OAM_ARRAY_PRE_ACTION_RESET_FRAME
     }
+#endif
 };
 
 const u32 sRidleyInSpaceShipsGfx[] = {
@@ -229,6 +245,34 @@ const u16 sRidleyInSpaceOam_MotherShip_Frame0[OAM_DATA_SIZE(8)] = {
     OAM_ENTRY(-48, 0, OAM_DIMS_64x32, OAM_NO_FLIP, 0x10b, 0, 0),
     OAM_ENTRY(16, 0, OAM_DIMS_32x32, OAM_NO_FLIP, 0x113, 0, 0)
 };
+
+#if defined(NDS) || defined(DUAL_MODE)
+const u16 sRidleyInSpaceOam_MotherShipNds_Frame0[OAM_DATA_SIZE(20)] = {
+    20,
+    OAM_ENTRY(-120, -64, OAM_DIMS_64x64, OAM_NO_FLIP, 0x2, 0, 0),
+    OAM_ENTRY(-56, -64, OAM_DIMS_64x64, OAM_NO_FLIP, 0xa, 0, 0),
+    OAM_ENTRY(8, -64, OAM_DIMS_64x64, OAM_NO_FLIP, 0x12, 0, 0),
+    OAM_ENTRY(72, -64, OAM_DIMS_32x64, OAM_NO_FLIP, 0x1a, 0, 0),
+    OAM_ENTRY(104, -64, OAM_DIMS_16x32, OAM_NO_FLIP, 0x1e, 0, 0),
+    OAM_ENTRY(104, -32, OAM_DIMS_16x32, OAM_NO_FLIP, 0x9e, 0, 0),
+    OAM_ENTRY(-48, 0, OAM_DIMS_64x32, OAM_NO_FLIP, 0x10b, 0, 0),
+    OAM_ENTRY(16, 0, OAM_DIMS_32x32, OAM_NO_FLIP, 0x113, 0, 0),
+    /* Extended left & right 8x64 wing borders (unused VRAM cols 0 and 1, rows 0..7) */
+    OAM_ENTRY(-128, -64, OAM_DIMS_8x32, OAM_NO_FLIP, 0x0, 0, 0),
+    OAM_ENTRY(-128, -32, OAM_DIMS_8x32, OAM_NO_FLIP, 0x80, 0, 0),
+    OAM_ENTRY(120, -64, OAM_DIMS_8x32, OAM_NO_FLIP, 0x1, 0, 0),
+    OAM_ENTRY(120, -32, OAM_DIMS_8x32, OAM_NO_FLIP, 0x81, 0, 0),
+    /* Extended top 256x16 hull/wing border (VRAM rows 18..19, 0x240..0x27F) */
+    OAM_ENTRY(-128, -80, OAM_DIMS_32x16, OAM_NO_FLIP, 0x240, 0, 0),
+    OAM_ENTRY(-96, -80, OAM_DIMS_32x16, OAM_NO_FLIP, 0x244, 0, 0),
+    OAM_ENTRY(-64, -80, OAM_DIMS_32x16, OAM_NO_FLIP, 0x248, 0, 0),
+    OAM_ENTRY(-32, -80, OAM_DIMS_32x16, OAM_NO_FLIP, 0x24c, 0, 0),
+    OAM_ENTRY(0, -80, OAM_DIMS_32x16, OAM_NO_FLIP, 0x250, 0, 0),
+    OAM_ENTRY(32, -80, OAM_DIMS_32x16, OAM_NO_FLIP, 0x254, 0, 0),
+    OAM_ENTRY(64, -80, OAM_DIMS_32x16, OAM_NO_FLIP, 0x258, 0, 0),
+    OAM_ENTRY(96, -80, OAM_DIMS_32x16, OAM_NO_FLIP, 0x25c, 0, 0)
+};
+#endif
 
 const u16 sRidleyInSpaceOam_39d7a6_FrameUnused[OAM_DATA_SIZE(1)] = {
     1,
