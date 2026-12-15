@@ -106,7 +106,7 @@ typedef struct NdsNesOverlayHeader {
  * Audio streaming state — ALL zero-initialized so they live in .nds_bss (Main RAM)
  * and NEVER touch 0x03004000 DTCM in dual mode!
  */
-#define NES_AUDIO_RING_SIZE    1024u
+#define NES_AUDIO_RING_SIZE    4096u
 #define NES_AUDIO_CHUNK_SIZE   160u
 #define NDS_SOUND_TICKS_VBLANK 280095u
 #define NES_AUDIO_TIMER_PERIOD 512u /* 16.757 MHz / 512 = 32,728 Hz (matches GBA 32,768 Hz) */
@@ -124,50 +124,76 @@ static uint8_t  sNesSramDirty;
 
 static void host_audio_stop(void)
 {
+#ifdef DUAL_MODE
     if (sNesAudioChPlusOne > 0)
     {
         soundKill(sNesAudioChPlusOne - 1);
         sNesAudioChPlusOne = 0;
     }
     sNesAudioRunning = 0;
+#else
+    /* Standalone NDS: do not call libnds FIFO (soundKill) while NES IRQ handler is active.
+     * Silence the looping ring buffer; the SPU channel is killed after IRQs are restored. */
+    sNesAudioRunning = 0;
+    memset(sNesAudioRing, 0, sizeof(sNesAudioRing));
+    DC_FlushRange(sNesAudioRing, sizeof(sNesAudioRing));
+#endif
 }
 
 static void host_audio_start(void)
 {
+#ifdef DUAL_MODE
     int ch;
     host_audio_stop();
     memset(sNesAudioRing, 0, sizeof(sNesAudioRing));
     DC_FlushRange(sNesAudioRing, sizeof(sNesAudioRing));
-    sNesAudioWritePos = NES_AUDIO_CHUNK_SIZE * 2u; /* ~10 ms lead ahead of playback head */
+    sNesAudioWritePos = NES_AUDIO_RING_SIZE / 2u; /* ~31 ms lead ahead of playback head */
     sNesAudioAccum = 0;
     sNesAudioRunning = 1;
-#ifdef DUAL_MODE
     ch = dual_play_sample(sNesAudioRing, SoundFormat_8Bit, NES_AUDIO_RING_SIZE,
                           32728, 127, 64, true, 0);
-#else
-    ch = soundPlaySample(sNesAudioRing, SoundFormat_8Bit, NES_AUDIO_RING_SIZE,
-                         32728, 127, 64, true, 0);
-#endif
     if (ch >= 0)
         sNesAudioChPlusOne = ch + 1;
+#else
+    /* Standalone NDS: SPU channel was started right before entering NES emulator and
+     * sNesAudioWritePos has been advancing every VBlank to stay phase-locked ~31 ms ahead
+     * of the playback head. Do NOT reset writePos/accum here (that would cause a phase collision). */
+    sNesAudioRunning = 1;
+#endif
 }
 
 static void host_audio_vblank_pump(void)
 {
     NdsNesHost *host = (NdsNesHost *)NDS_NES_HOST_ADDR;
+#ifdef DUAL_MODE
     if (!sNesAudioRunning || !host->emu_mix_chunk)
         return;
+#else
+    if (sNesAudioChPlusOne <= 0)
+        return;
+#endif
 
     sNesAudioAccum += NDS_SOUND_TICKS_VBLANK;
     while (sNesAudioAccum >= (NES_AUDIO_TIMER_PERIOD * NES_AUDIO_CHUNK_SIZE))
     {
         uint32_t i;
         sNesAudioAccum -= (NES_AUDIO_TIMER_PERIOD * NES_AUDIO_CHUNK_SIZE);
-        host->emu_mix_chunk(sNesAudioTmp, NES_AUDIO_CHUNK_SIZE);
-        for (i = 0; i < NES_AUDIO_CHUNK_SIZE; i++)
+        if (sNesAudioRunning && host->emu_mix_chunk)
         {
-            sNesAudioRing[sNesAudioWritePos] = sNesAudioTmp[i];
-            sNesAudioWritePos = (sNesAudioWritePos + 1u) & (NES_AUDIO_RING_SIZE - 1u);
+            host->emu_mix_chunk(sNesAudioTmp, NES_AUDIO_CHUNK_SIZE);
+            for (i = 0; i < NES_AUDIO_CHUNK_SIZE; i++)
+            {
+                sNesAudioRing[sNesAudioWritePos] = sNesAudioTmp[i];
+                sNesAudioWritePos = (sNesAudioWritePos + 1u) & (NES_AUDIO_RING_SIZE - 1u);
+            }
+        }
+        else
+        {
+            for (i = 0; i < NES_AUDIO_CHUNK_SIZE; i++)
+            {
+                sNesAudioRing[sNesAudioWritePos] = 0;
+                sNesAudioWritePos = (sNesAudioWritePos + 1u) & (NES_AUDIO_RING_SIZE - 1u);
+            }
         }
     }
     DC_FlushRange(sNesAudioRing, sizeof(sNesAudioRing));
@@ -321,8 +347,19 @@ void nds_nes_metroid_launch(const void *sNesMetroidPtr)
     /* Silence MZM audio ring buffer before taking over */
     nds_audio_clear_ring();
 
-    /* Disable IRQs while rearranging VRAM banks */
+    /* Disable IRQs, DMAs, timers, and blend/brightness effects while rearranging VRAM banks */
     REG_IME_9 = 0;
+    *(volatile uint32_t *)0x040000B8u = 0; /* DMA0CNT */
+    *(volatile uint32_t *)0x040000C4u = 0; /* DMA1CNT */
+    *(volatile uint32_t *)0x040000D0u = 0; /* DMA2CNT */
+    *(volatile uint32_t *)0x040000DCu = 0; /* DMA3CNT */
+    *(volatile uint16_t *)0x04000102u = 0; /* TM0CNT_H */
+    *(volatile uint16_t *)0x04000106u = 0; /* TM1CNT_H */
+    *(volatile uint16_t *)0x0400010Au = 0; /* TM2CNT_H */
+    *(volatile uint16_t *)0x0400010Eu = 0; /* TM3CNT_H */
+    REG_BLDCNT_A = 0;
+    REG_BLDY_A = 0;
+    *(volatile uint16_t *)0x0400006Cu = 0; /* MASTER_BRIGHT_A */
     REG_DISPCNT_A = 0x00010000u; /* Mode 0, all layers off */
 
     /* Switch Bank B, C, D, E, F to LCDC mode so we can back up MZM state cleanly */
@@ -434,6 +471,29 @@ void nds_nes_metroid_launch(const void *sNesMetroidPtr)
     /* Flush D-cache for all Main RAM emulator regions before entering */
     DC_FlushRange((void *)NDS_NES_EWRAM_BASE, NDS_NES_EWRAM_SIZE);
 
+#ifndef DUAL_MODE
+    /* Start the looping silent NES PCM channel right before entering the emulator so its
+     * playback head starts at 0 (aligned with sNesAudioWritePos = RING_SIZE / 2).
+     * Wait for start of VBlank (VCOUNT == 192) so phase is deterministic on every run. */
+    {
+        uint32_t saved_ie = REG_IE_9;
+        int ch;
+        memset(sNesAudioRing, 0, sizeof(sNesAudioRing));
+        DC_FlushRange(sNesAudioRing, sizeof(sNesAudioRing));
+        sNesAudioWritePos = NES_AUDIO_RING_SIZE / 2u; /* ~62.5 ms lead ahead of playback head */
+        sNesAudioAccum = 0;
+        while (*(volatile uint16_t *)0x04000006u != 192u) { }
+        REG_IE_9 = (1u << 17) | (1u << 18); /* IRQ_FIFO_EMPTY | IRQ_FIFO_NOT_EMPTY */
+        REG_IME_9 = 1;
+        ch = soundPlaySample(sNesAudioRing, SoundFormat_8Bit, NES_AUDIO_RING_SIZE,
+                             32728, 127, 64, true, 0);
+        REG_IME_9 = 0;
+        REG_IE_9 = saved_ie;
+        if (ch >= 0)
+            sNesAudioChPlusOne = ch + 1;
+    }
+#endif
+
     /* Run Nintendo's GBA NES emulator until the user selects Quit! */
 #ifdef DUAL_MODE
     nds_nes_enter_asm(hdr->entry_addr, blob_base + 4u, iwram_src, iwram_size, 1u);
@@ -485,6 +545,13 @@ void nds_nes_metroid_launch(const void *sNesMetroidPtr)
     REG_IME_9 = 1;
 
 #ifndef DUAL_MODE
+    /* Now that libnds IRQs/FIFO are restored, release the NES SPU channel */
+    if (sNesAudioChPlusOne > 0)
+    {
+        soundKill(sNesAudioChPlusOne - 1);
+        sNesAudioChPlusOne = 0;
+    }
+
     /* Flush any NES Metroid password saved to gNdsSram out to .sav / EEPROM */
     if (sNesSramDirty)
     {

@@ -72,16 +72,28 @@ void nds_oam_copy(const void *src, u32 byteLen)
     u32 numEntries = byteLen / 8;
     u32 i;
     u8 nativeViewport = isSub ? 0u : nds_hal_is_native_viewport();
+    u32 dstOffset = nds_border_oam_count(isSub);
+    u32 gameCount;
 
     if (numEntries > 128)
         numEntries = 128;
 
-    for (i = 0; i < numEntries; i++)
+    if (dstOffset > 0u)
+    {
+        nds_border_write_oam(d, isSub, 0u);
+        for (i = 0; i < dstOffset && i < numEntries; i++)
+            d[i * 4 + 3] = s[i * 4 + 3];
+    }
+
+    gameCount = (numEntries > dstOffset) ? (numEntries - dstOffset) : 0u;
+
+    for (i = 0; i < gameCount; i++)
     {
         u16 attr0 = s[i * 4 + 0];
         u16 attr1 = s[i * 4 + 1];
         u16 attr2 = s[i * 4 + 2];
-        u16 aff   = s[i * 4 + 3];
+        u32 dstIdx = i + dstOffset;
+        u16 aff   = s[dstIdx * 4 + 3];
 
         u16 objMode = attr0 & 0x0300u;
 
@@ -157,10 +169,10 @@ void nds_oam_copy(const void *src, u32 byteLen)
             }
         }
 
-        d[i * 4 + 0] = attr0;
-        d[i * 4 + 1] = attr1;
-        d[i * 4 + 2] = attr2;
-        d[i * 4 + 3] = aff;
+        d[dstIdx * 4 + 0] = attr0;
+        d[dstIdx * 4 + 1] = attr1;
+        d[dstIdx * 4 + 2] = attr2;
+        d[dstIdx * 4 + 3] = aff;
     }
 }
 

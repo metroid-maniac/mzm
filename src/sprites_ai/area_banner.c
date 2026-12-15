@@ -7,6 +7,9 @@
 #include "constants/sprite.h"
 
 #include "structs/sprite.h"
+#if defined(NDS) || defined(DUAL_MODE)
+#include "structs/game_state.h"
+#endif
 
 #define AREA_BANNER_POSE_SPAWNING_INIT 0x8
 #define AREA_BANNER_POSE_SPAWNING 0x9
@@ -44,7 +47,13 @@ static void AreaBannerInit(void)
         // Area name, spawn at bottom
         gCurrentSprite.pOam = sAreaBannerOam_SpawnBottom;
         gCurrentSprite.AREA_BANNER_SPAWN_AT_BOTTOM = TRUE;
+#if defined(NDS) || defined(DUAL_MODE)
+        gCurrentSprite.yPosition = (IS_NDS() && NDS_TOP_IS_GBA())
+            ? (SCREEN_SIZE_Y + VIEWPORT_OFFSET_Y - SUB_PIXEL_TO_PIXEL(PIXEL_SIZE * 8))
+            : (VIEWPORT_SIZE_Y - SUB_PIXEL_TO_PIXEL(PIXEL_SIZE * 8));
+#else
         gCurrentSprite.yPosition = VIEWPORT_SIZE_Y - SUB_PIXEL_TO_PIXEL(PIXEL_SIZE * 8);
+#endif
         gCurrentSprite.xPosition = VIEWPORT_X_MIDDLE;
     }
     else if ((gCurrentSprite.roomSlot == LT_SAVE_ROOM || gCurrentSprite.roomSlot == LT_MAP_ROOM) && gAlarmTimer != 0)

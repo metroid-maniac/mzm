@@ -23,12 +23,14 @@
 #include "syscall_wrappers.h"
 
 #include "data/shortcut_pointers.h"
+#include "data/menus/file_select_data.h"
 #include "data/menus/pause_screen_data.h"
 #include "data/menus/pause_screen_map_data.h"
 #include "data/sprites/area_banner.h"
 
 #include "constants/color_fading.h"
 #include "constants/connection.h"
+#include "constants/cutscene.h"
 #include "constants/demo.h"
 #include "constants/game_state.h"
 #include "constants/in_game_cutscene.h"
@@ -61,10 +63,20 @@ static volatile u16 sSubLiveBg3Vofs = 0;
 /* Live map tracking state */
 static u8 sLiveInitialized = 0;
 static u8 sSubVramStaticLoaded = 0;
+static u8 sSubChozoActive = 0;
 static u8 sLastArea = 0xFF;
 static u8 sLastMapX = 0xFF;
 static u8 sLastMapY = 0xFF;
 static u8 sLastSuitType = 0xFF;
+static u8 sLastIgtSeconds = 0xFF;
+static u16 sLastTankSum = 0xFFFF;
+static u8 sCompletionRefresh = 0;
+
+static u16 live_tank_sum(void)
+{
+    return gEquipment.maxEnergy + gEquipment.maxMissiles * 3 + gEquipment.maxSuperMissiles * 5 +
+        gEquipment.maxPowerBombs * 7;
+}
 
 /* Seamless pause state (preserves gameplay state on Main Engine without reloading room) */
 static u8 sSeamlessPause = 0;
@@ -79,7 +91,8 @@ static u8 sSavedMainNextOamSlot = 0;
 #define NDS_PAUSE_BANNER_OAM_COUNT 11u
 static volatile u8 sPauseBannerActive = 0;
 static volatile u8 sPauseBannerPendingUpload = 0;
-static u8 sPauseBannerSlot = 7;
+static u8 sPauseBannerSlot = 15;
+static u8 sPauseBannerPalRow = 15; /* OBJ palette row (0..15), chosen independently of the tile slot */
 static u8 sPauseBannerAnimStep = 0;
 static u8 sSavedPauseBannerVram[0x800] __attribute__((aligned(4)));
 static u16 sSavedPauseBannerPal[16] __attribute__((aligned(4)));
@@ -97,9 +110,10 @@ extern void UpdateMusicAfterPause(void);
 
 #define NDS_PAUSE_DIM_LEVEL 6u
 
-static u8 pause_banner_pick_gfx_slot(void)
+static u8 pause_banner_pick_gfx_slot(u8* pPalRow)
 {
-    u8 usedMask = 0;
+    u16 usedMask = 0;
+    u16 usedPalMask = 0;
     u32 i;
 
     for (i = 0; i < 128u; i++)
@@ -115,35 +129,64 @@ static u8 pause_banner_pick_gfx_slot(void)
 
         u16 tile = attr2 & 0x03FFu;
         u16 pal = (attr2 >> 12) & 0x0Fu;
-        if (tile >= 0x200u)
-            usedMask |= (u8)(1u << ((tile - 0x200u) >> 6));
-        if (pal >= 8u)
-            usedMask |= (u8)(1u << (pal - 8u));
+        {
+            /* Large sprites (e.g. Mecha Ridley) span several 64-tile slots in 1D mapping:
+             * mark every slot covered by [tile, tile + tileCount), not just the first. */
+            static const u8 sTileCount[3][4] = {
+                { 1, 4, 16, 64 },
+                { 2, 4,  8, 32 },
+                { 2, 4,  8, 32 },
+            };
+            u32 shape = (attr0 >> 14) & 3u;
+            u32 size = (attr1 >> 14) & 3u;
+            u32 tileCount = (shape < 3u) ? sTileCount[shape][size] : 1u;
+            u32 lastTile = (u32)tile + ((attr0 & 0x2000u) ? tileCount * 2u : tileCount) - 1u;
+            u32 t;
+
+            if (lastTile > 0x3FFu)
+                lastTile = 0x3FFu;
+            for (t = tile; t <= lastTile; t += 0x40u - (t & 0x3Fu))
+                usedMask |= (u16)(1u << (t >> 6));
+        }
+        usedPalMask |= (u16)(1u << pal);
     }
 
-    for (i = 8u; i > 0u; i--)
+    /* Palette row: highest free row among 15..0 (fallback 15) */
+    *pPalRow = 15u;
+    for (i = 16u; i > 0u; i--)
+    {
+        if (!(usedPalMask & (1u << (i - 1u))))
+        {
+            *pPalRow = (u8)(i - 1u);
+            break;
+        }
+    }
+
+    /* Tile slot: highest 64-tile slot in 0x000..0x3FF not covered by any visible sprite (fallback 15) */
+    for (i = 16u; i > 0u; i--)
     {
         if (!(usedMask & (1u << (i - 1u))))
             return (u8)(i - 1u);
     }
-    return 7u;
+    return 15u;
 }
 
 static void pause_banner_prepare(void)
 {
     static const u16 sPauseChars[5] = { 0x0090u, 0x0081u, 0x0095u, 0x0093u, 0x0085u }; /* PAUSE */
     static const u16 sSidePadX[4] = { 0u, 8u, 240u, 248u };
-    u8 slot = pause_banner_pick_gfx_slot();
-    u16 baseTile = (u16)(0x200u + (u16)slot * 0x40u);
-    u16 palAttr = (u16)((8u + (u16)slot) << 12);
-    u8 y0 = sPauseBannerSlideY[0];
+    u8 palRow;
+    u8 slot = pause_banner_pick_gfx_slot(&palRow);
+    u16 baseTile = (u16)((u16)slot * 0x40u);
+    u16 palAttr = (u16)((u16)palRow << 12);
+    u8 y0 = (u8)(sPauseBannerSlideY[0] - (NDS_TOP_IS_GBA() ? NDS_SCREEN_OFFSET_Y : 0u));
     u32 totalWidth = 0;
     u32 indent;
     u32 i;
 
     /* Backup the selected Main OBJ VRAM slot and OBJ palette row for lossless restore on unpause */
-    memcpy(sSavedPauseBannerVram, (const void *)(0x06404000u + (u32)slot * 0x800u), sizeof(sSavedPauseBannerVram));
-    memcpy(sSavedPauseBannerPal, (const void *)(0x05000200u + (8u + (u32)slot) * 32u), sizeof(sSavedPauseBannerPal));
+    memcpy(sSavedPauseBannerVram, (const void *)(0x06400000u + (u32)slot * 0x800u), sizeof(sSavedPauseBannerVram));
+    memcpy(sSavedPauseBannerPal, (const void *)(0x05000200u + (u32)palRow * 32u), sizeof(sSavedPauseBannerPal));
 
     /* Copy area banner location-text palette into RAM (safe from VROM outside IRQ) */
     DMA3_COPY_16(sAreaBannerLocationTextPal, sPauseBannerPalBuf, 16);
@@ -183,6 +226,7 @@ static void pause_banner_prepare(void)
         sMainPauseOamData[i].all.affineParam = sSavedMainOamData[i].all.affineParam;
 
     sPauseBannerSlot = slot;
+    sPauseBannerPalRow = palRow;
     sPauseBannerAnimStep = 0;
     sPauseBannerPendingUpload = 1;
     sPauseBannerActive = 1;
@@ -195,13 +239,22 @@ static void build_live_sub_oam(void)
     s16 savedOamX = gOamXOffset_NonGameplay;
     s16 savedOamY = gOamYOffset_NonGameplay;
 
+    s16 savedBg0H = gBg0HOFS_NonGameplay;
+    s16 savedBg0V = gBg0VOFS_NonGameplay;
+
     memcpy(savedOam, gOamData, sizeof(savedOam));
+
+    /* Menu OAM bound to BG0 (e.g. completion info) is positioned relative to the BG0 scroll
+     * globals, which hold stale gameplay values until a pause resets them. Use zero here. */
+    gBg0HOFS_NonGameplay = 0;
+    gBg0VOFS_NonGameplay = 0;
 
     gNextOamSlot = 0;
     gOamXOffset_NonGameplay = 4;
     gOamYOffset_NonGameplay = 4;
 
     ProcessMenuOam(1, PAUSE_SCREEN_DATA.overlayOam, sPauseScreenOverlayOam);
+    ProcessMenuOam(ARRAY_SIZE(PAUSE_SCREEN_DATA.miscOam), PAUSE_SCREEN_DATA.miscOam, sPauseScreenMiscOam);
 
     if (PAUSE_SCREEN_DATA.currentArea == gCurrentArea)
     {
@@ -220,6 +273,8 @@ static void build_live_sub_oam(void)
     gNextOamSlot = savedNextSlot;
     gOamXOffset_NonGameplay = savedOamX;
     gOamYOffset_NonGameplay = savedOamY;
+    gBg0HOFS_NonGameplay = savedBg0H;
+    gBg0VOFS_NonGameplay = savedBg0V;
 }
 
 static void expand_visor_top_2rows(u16 *dst2rows, const u16 *top2rows)
@@ -450,31 +505,182 @@ void nds_sub_map_mark_vram_loaded(void)
     sSubVramStaticLoaded = 1;
 }
 
-void nds_sub_map_on_mode_change(u16 mainGameMode)
+u8 nds_sub_chozo_bg_is_active(void)
 {
-    if (mainGameMode == GM_INGAME)
+    return sSubChozoActive;
+}
+
+void nds_sub_chozo_bg_mark_active(void)
+{
+    sSubChozoActive = 1;
+}
+
+void nds_sub_chozo_bg_clear_flag(void)
+{
+    sSubChozoActive = 0;
+}
+
+void nds_sub_chozo_bg_show(void)
+{
+    if (!NDS_TOUCH_ENABLED())
+        return;
+
+    if (sSubChozoActive)
     {
-        /* Live map will be initialized/updated by InGameHandler / agbmain */
+        if (!nds_sub_screen_is_enabled() || nds_sub_screen_is_fading_out())
+            nds_sub_screen_set_enabled_bg_only(1u);
         return;
     }
 
-    if (mainGameMode == GM_MAP_SCREEN &&
-        gDemoState == DEMO_STATE_NONE &&
-        gPauseScreenFlag != PAUSE_SCREEN_UNKNOWN_9)
+    /* If Sub screen is showing something else (e.g. live map), fade it out first before swapping VRAM */
+    if (nds_sub_screen_is_enabled())
     {
-        /* PauseScreenHandler owns Sub Engine directly */
-        sSubLiveActive = 0;
-        sSubOamDirty = 0;
-        nds_sub_screen_set_enabled(1u);
+        if (!nds_sub_screen_is_fading_out())
+            nds_sub_screen_set_enabled(0u);
         return;
     }
 
-    /* All other modes (demo gameplay, cutscenes like Ridley landing, escapes, title, intro, game over, etc.):
-     * turn off the bottom screen and ensure top screen has normal brightness. */
     sSubLiveActive = 0;
     sSubOamDirty = 0;
     sLiveInitialized = 0;
     sSubVramStaticLoaded = 0;
+    sSeamlessPause = 0;
+
+    nds_hal_set_engine(NDS_ENGINE_SUB);
+
+    WRITE_16(REG_DISPCNT, 0);
+    DmaTransfer(3, sFileSelectPal, PALRAM_BASE, sizeof(sFileSelectPal), 16);
+    SET_BACKDROP_COLOR(COLOR_BLACK);
+
+#if defined(NDS) && !defined(DUAL_MODE)
+    if (nds_hal_is_engine_custom(NDS_ENGINE_SUB))
+    {
+        /* Sub Engine Mode 3: BG2 = 4bpp Chozo BG (charBase 0, screenBase 10),
+         * BG3 = 16-bit direct-color 256x192 custom border bitmap at 0x06208000 (screenBase 2, prio 0).
+         * Works even while VRAM_D is claimed by Main Engine (Title/Credits/Galleries). */
+        CallLZ77UncompVram(sFileSelectChozoBackgroundGfx, VRAM_BASE + 0x0000);
+        CallLZ77UncompVram(sFileSelectChozoBackgroundTileTable, VRAM_BASE + 0x5000);
+        nds_custom_border_render_sub_bg3((u16 *)0x06208000u);
+
+        WRITE_16(REG_BG2CNT, CREATE_BGCNT(0, 10, BGCNT_LOW_PRIORITY, BGCNT_SIZE_256x256));
+        WRITE_16(REG_BG2HOFS, NON_GAMEPLAY_START_BG_POS / PIXEL_SIZE);
+        WRITE_16(REG_BG2VOFS, NON_GAMEPLAY_START_BG_POS / PIXEL_SIZE);
+        *(vu16 *)0x0400100Eu = 0x4284u; /* REG_BG3CNT_SUB: 256x256, screenBase 2 (0x06208000), 16-bit direct color, prio 0 */
+        *(vs16 *)0x04001030u = 0x0100;  /* REG_BG3PA_SUB */
+        *(vs16 *)0x04001032u = 0x0000;
+        *(vs16 *)0x04001034u = 0x0000;
+        *(vs16 *)0x04001036u = 0x0100;  /* REG_BG3PD_SUB */
+        *(vs32 *)0x04001038u = 0;       /* REG_BG3X_SUB */
+        *(vs32 *)0x0400103Cu = 0;       /* REG_BG3Y_SUB */
+        WRITE_16(REG_BLDCNT, 0);
+        WRITE_16(REG_BLDALPHA, 0);
+        WRITE_16(REG_BLDY, 0);
+        WRITE_16(REG_MOSAIC, 0);
+        *(vu32 *)0x04001000u = (1u << 16) | (1u << 10) | (1u << 11) | 3u; /* Mode 3 + BG2 + BG3 (no OBJ needed) */
+    }
+    else
+#endif
+    {
+        CallLZ77UncompVram(sFileSelectChozoBackgroundGfx, VRAM_BASE + 0x8000);
+        CallLZ77UncompVram(sFileSelectChozoBackgroundTileTable, VRAM_BASE + 0xF800);
+
+        WRITE_16(REG_BG3CNT, CREATE_BGCNT(2, 31, BGCNT_LOW_PRIORITY, BGCNT_SIZE_256x256));
+        WRITE_16(REG_BG3HOFS, NON_GAMEPLAY_START_BG_POS / PIXEL_SIZE);
+        WRITE_16(REG_BG3VOFS, NON_GAMEPLAY_START_BG_POS / PIXEL_SIZE);
+        WRITE_16(REG_BLDCNT, 0);
+        WRITE_16(REG_BLDALPHA, 0);
+        WRITE_16(REG_BLDY, 0);
+        WRITE_16(REG_MOSAIC, 0);
+        WRITE_16(REG_DISPCNT, DCNT_BG3);
+    }
+
+    nds_hal_set_engine(NDS_ENGINE_MAIN);
+
+    sSubChozoActive = 1;
+    nds_sub_screen_set_enabled_bg_only(1u);
+}
+
+void nds_sub_map_on_mode_change(u16 mainGameMode)
+{
+    if (mainGameMode == GM_FILE_SELECT)
+    {
+        /* FileSelectMenuHandler owns Sub screen lifecycle (including live Dual<->Single switching) */
+        sSubLiveActive = 0;
+        sSubOamDirty = 0;
+        sLiveInitialized = 0;
+        sSubVramStaticLoaded = 0;
+        sSeamlessPause = 0;
+        sPauseBannerActive = 0;
+        sPauseBannerPendingUpload = 0;
+        return;
+    }
+
+    if (NDS_TOUCH_ENABLED())
+    {
+        if (mainGameMode == GM_INGAME ||
+            (mainGameMode == GM_CUTSCENE &&
+             (gCurrentCutscene == CUTSCENE_RIDLEY_SPAWNING ||
+              gCurrentCutscene == CUTSCENE_MECHA_RIDLEY_SEES_SAMUS ||
+              gCurrentCutscene == CUTSCENE_SAMUS_IN_BLUE_SHIP)))
+        {
+            if (sSubChozoActive)
+            {
+                sSubChozoActive = 0;
+                if (nds_sub_screen_is_enabled())
+                    nds_sub_screen_set_enabled(0u);
+            }
+            /* Live map will be initialized/updated by InGameHandler / agbmain */
+            return;
+        }
+
+        if (mainGameMode == GM_MAP_SCREEN)
+        {
+            if (gDemoState != DEMO_STATE_NONE)
+            {
+                nds_sub_chozo_bg_show();
+                return;
+            }
+            if (gPauseScreenFlag != PAUSE_SCREEN_UNKNOWN_9)
+            {
+                /* PauseScreenHandler owns Sub Engine directly */
+                sSubLiveActive = 0;
+                sSubOamDirty = 0;
+                sSubChozoActive = 0;
+                nds_sub_screen_set_enabled(1u);
+                return;
+            }
+        }
+
+        if (mainGameMode == GM_TITLE ||
+            mainGameMode == GM_DEMO ||
+            (mainGameMode == GM_CUTSCENE && gCurrentCutscene != CUTSCENE_INTRO_TEXT) ||
+            mainGameMode == GM_TOURIAN_ESCAPE ||
+            mainGameMode == GM_CHOZODIA_ESCAPE ||
+            mainGameMode == GM_CREDITS ||
+            mainGameMode == GM_GALLERY ||
+            mainGameMode == GM_FUSION_GALLERY)
+        {
+            sSubLiveActive = 0;
+            sSubOamDirty = 0;
+            sLiveInitialized = 0;
+            sSubVramStaticLoaded = 0;
+            sSeamlessPause = 0;
+            sPauseBannerActive = 0;
+            sPauseBannerPendingUpload = 0;
+            nds_main_screen_set_undim_scanline(NDS_SCREEN_HEIGHT);
+            nds_main_screen_set_dim_immediate(0u);
+            nds_sub_chozo_bg_show();
+            return;
+        }
+    }
+
+    /* Single-screen mode or modes where bottom screen is off (Intro, Soft Reset, Game Over, Erase SRAM):
+     * fade out the bottom screen and ensure top screen has normal brightness. */
+    sSubLiveActive = 0;
+    sSubOamDirty = 0;
+    sLiveInitialized = 0;
+    sSubVramStaticLoaded = 0;
+    sSubChozoActive = 0;
     sSeamlessPause = 0;
     sPauseBannerActive = 0;
     sPauseBannerPendingUpload = 0;
@@ -531,9 +737,15 @@ void nds_sub_map_init_live(void)
     DmaTransfer(3, gDecompressedMinimapVisitedTiles, VRAM_BASE + 0xE000,
         sizeof(gDecompressedMinimapVisitedTiles), 16);
 
-    /* Load BG1 visor housing and expand to interpolated 32x24 NDS Sub-Screen visor (clean left + STATUS R right) */
+    /* Load BG1 visor housing (32x24 expanded in Touch NDS mode, original 30x20 in Touch GBA mode) */
     CallLZ77UncompWram(sMapScreenVisorOverlayTilemap, PAUSE_SCREEN_EWRAM.visorOverlayTilemap);
-    nds_upload_visor_bg1_32x24(PAUSE_SCREEN_EWRAM.visorOverlayTilemap, &PAUSE_SCREEN_EWRAM.visorOverlayTilemap[0x2C0]);
+    if (IS_NDS_WIDE())
+        nds_upload_visor_bg1_32x24(PAUSE_SCREEN_EWRAM.visorOverlayTilemap, &PAUSE_SCREEN_EWRAM.visorOverlayTilemap[0x2C0]);
+    else
+    {
+        DmaTransfer(3, PAUSE_SCREEN_EWRAM.visorOverlayTilemap, VRAM_BASE + 0xC800, sizeof(PAUSE_SCREEN_EWRAM.visorOverlayTilemap), 16);
+        DmaTransfer(3, &PAUSE_SCREEN_EWRAM.visorOverlayTilemap[0x2C0], VRAM_BASE + 0xC800, 0x80, 16);
+    }
 
     CallLZ77UncompWram(sMapScreenOverlayTilemap, PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap);
     for (i = 0x24C; i < 0x252; i++)
@@ -553,14 +765,20 @@ void nds_sub_map_init_live(void)
     LoadPauseScreenBgPalette();
     PauseScreenUpdateBottomVisorOverlay(2, 2);
 
-    nds_upload_visor_bg2_32x24(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, 0u);
+    /* Completed save: show item counts and IGT (draws nothing otherwise) */
+    PauseScreenDrawCompletionInfo(FALSE);
 
-    /* Persistent area name banner centered in top purple visor box (sy=0..1 -> GBA y=-4 -> NDS y=12) */
+    if (IS_NDS_WIDE())
+        nds_upload_visor_bg2_32x24(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, 0u);
+    else
+        DmaTransfer(3, PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000, sizeof(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap), 16);
+
+    /* Persistent area name banner centered in top purple visor box */
     {
         Area areaIdx = (gCurrentArea < MAX_AMOUNT_OF_AREAS - 1) ? gCurrentArea : AREA_TEST;
         PAUSE_SCREEN_DATA.overlayOam[0].oamId = sPauseScreenAreaIconsData[areaIdx].nameOamId;
         PAUSE_SCREEN_DATA.overlayOam[0].exists = TRUE;
-        PAUSE_SCREEN_DATA.overlayOam[0].yPosition = (u16)(s16)(12 - 16 * PIXEL_SIZE);
+        PAUSE_SCREEN_DATA.overlayOam[0].yPosition = IS_NDS_WIDE() ? (u16)(s16)(12 - 16 * PIXEL_SIZE) : 12;
         PAUSE_SCREEN_DATA.overlayOam[0].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE;
         PAUSE_SCREEN_DATA.overlayOam[0].priority = 1;
         PAUSE_SCREEN_DATA.overlayOam[0].boundBackground = 4;
@@ -613,6 +831,9 @@ void nds_sub_map_init_live(void)
     sLastMapX = gMinimapX;
     sLastMapY = gMinimapY;
     sLastSuitType = gEquipment.suitType;
+    sLastIgtSeconds = gInGameTimer.seconds;
+    sLastTankSum = live_tank_sum();
+    sCompletionRefresh = 30;
     sLiveInitialized = 1;
     sSubLiveActive = 1;
 
@@ -623,7 +844,11 @@ void nds_sub_map_init_live(void)
 
 void nds_sub_map_update_live(void)
 {
-    if (sSeamlessPause || gSubGameMode1 == 0)
+    if (!NDS_TOUCH_ENABLED() || sSeamlessPause || gSubGameMode1 == 0)
+        return;
+
+    /* Wait for any prior fade-out (e.g. Chozo BG from a cutscene) to finish before loading live map */
+    if (nds_sub_screen_is_fading_out())
         return;
 
     /* Keep bottom screen off during in-game opening/landing cutscenes until Samus opens her eyes
@@ -646,7 +871,12 @@ void nds_sub_map_update_live(void)
      * cutscenes, escapes, or Samus dying. */
     if (gSubGameMode1 == SUB_GAME_MODE_DYING ||
         (gSubGameMode1 == SUB_GAME_MODE_LOADING_ROOM &&
-         (gCurrentArea != sLastArea || gCurrentCutscene != 0 || gTourianEscapeCutsceneStage != 0 ||
+         (gCurrentArea != sLastArea ||
+          (gCurrentCutscene != 0 &&
+           gCurrentCutscene != CUTSCENE_RIDLEY_SPAWNING &&
+           gCurrentCutscene != CUTSCENE_MECHA_RIDLEY_SEES_SAMUS &&
+           gCurrentCutscene != CUTSCENE_SAMUS_IN_BLUE_SHIP) ||
+          gTourianEscapeCutsceneStage != 0 ||
           gColorFading.type == COLOR_FADING_ESCAPE_FAILED ||
           gColorFading.type == COLOR_FADING_CHOZODIA_ESCAPE)))
     {
@@ -693,6 +923,30 @@ void nds_sub_map_update_live(void)
         sLastMapY = gMinimapY;
     }
 
+    /* Re-upload tank/IGT graphics and redraw shortly after (re)initialisation so the
+     * completion info is correct on a fresh game start, not only after a pause. */
+    if (sCompletionRefresh != 0)
+    {
+        sCompletionRefresh--;
+        if (gGameCompletion.completedGame && (sCompletionRefresh == 29 || sCompletionRefresh == 0))
+        {
+            CallLZ77UncompVram(sTankIconsGfx, VRAM_BASE + 0x13000);
+            PauseScreenDrawCompletionInfo(FALSE);
+            sLastIgtSeconds = gInGameTimer.seconds;
+            sLastTankSum = live_tank_sum();
+        }
+    }
+
+    if (gGameCompletion.completedGame &&
+        (gInGameTimer.seconds != sLastIgtSeconds || live_tank_sum() != sLastTankSum))
+    {
+        PauseScreenCountTanksInArea();
+        PauseScreenDrawIgtAndTanks(FALSE, FALSE);
+        PauseScreenDrawIgtAndTanks(FALSE, TRUE);
+        sLastIgtSeconds = gInGameTimer.seconds;
+        sLastTankSum = live_tank_sum();
+    }
+
     UpdateMinimapAnimatedPalette();
     build_live_sub_oam();
 
@@ -710,8 +964,8 @@ void nds_sub_map_vblank(void)
         u32 i;
         if (sPauseBannerPendingUpload)
         {
-            u32 *vramDst = (u32 *)(0x06404000u + (u32)sPauseBannerSlot * 0x800u);
-            u16 *palDst = (u16 *)(0x05000200u + (8u + (u32)sPauseBannerSlot) * 32u);
+            u32 *vramDst = (u32 *)(0x06400000u + (u32)sPauseBannerSlot * 0x800u);
+            u16 *palDst = (u16 *)(0x05000200u + (u32)sPauseBannerPalRow * 32u);
             for (i = 0; i < (0x800u / sizeof(u32)); i++)
                 vramDst[i] = sPauseBannerTiles[i];
             for (i = 0; i < 16u; i++)
@@ -719,19 +973,20 @@ void nds_sub_map_vblank(void)
 
             nds_hal_set_engine(NDS_ENGINE_MAIN);
             nds_oam_copy(sMainPauseOamData, sizeof(sMainPauseOamData));
-            nds_main_screen_set_undim_scanline(sPauseBannerSlideY[0]);
+            nds_main_screen_set_undim_scanline((u16)(sPauseBannerSlideY[0] - (NDS_TOP_IS_GBA() ? NDS_SCREEN_OFFSET_Y : 0u)));
             sPauseBannerPendingUpload = 0;
             sPauseBannerAnimStep = 1;
         }
         else if (sPauseBannerAnimStep < ARRAY_SIZE(sPauseBannerSlideY))
         {
-            u8 y = sPauseBannerSlideY[sPauseBannerAnimStep++];
+            u8 y = (u8)(sPauseBannerSlideY[sPauseBannerAnimStep++] - (NDS_TOP_IS_GBA() ? NDS_SCREEN_OFFSET_Y : 0u));
+            u32 baseIdx = nds_border_oam_count(NDS_ENGINE_MAIN);
             vu16 *mainOam = (vu16 *)0x07000000u;
             for (i = 0; i < NDS_PAUSE_BANNER_OAM_COUNT; i++)
             {
                 u16 attr0 = (u16)((sMainPauseOamData[i].all.attr0 & 0xFF00u) | y);
                 sMainPauseOamData[i].all.attr0 = attr0;
-                mainOam[i * 4u] = attr0;
+                mainOam[(baseIdx + i) * 4u] = attr0;
             }
             nds_main_screen_set_undim_scanline(y);
         }
@@ -781,9 +1036,9 @@ void nds_sub_map_exit_pause(u8 prevPauseFlag)
     if (sPauseBannerActive)
     {
         u32 i;
-        u32 *vramDst = (u32 *)(0x06404000u + (u32)sPauseBannerSlot * 0x800u);
+        u32 *vramDst = (u32 *)(0x06400000u + (u32)sPauseBannerSlot * 0x800u);
         const u32 *vramSrc = (const u32 *)sSavedPauseBannerVram;
-        u16 *palDst = (u16 *)(0x05000200u + (8u + (u32)sPauseBannerSlot) * 32u);
+        u16 *palDst = (u16 *)(0x05000200u + (u32)sPauseBannerPalRow * 32u);
 
         sPauseBannerActive = 0;
         sPauseBannerPendingUpload = 0;

@@ -1536,6 +1536,122 @@ void SramRead_ControlScheme(void)
     DMA3_FILL_16(USHORT_MAX, &sSramEwramPointer->controlSchemeSave, sizeof(sSramEwramPointer->controlSchemeSave));
     gNdsControlScheme = 0;
 }
+
+static const u8 sScreenModeSave_Text[2][SRAM_TEXT_SIZE] = {
+    "NDS_SCREEN_MODE ",
+    "MZM_NDS_SCRN_END"
+};
+
+void SramWrite_ScreenMode(void)
+{
+    struct SaveValue* pSave;
+    s32 i;
+    u16 checksum;
+    u16* ptr;
+
+    pSave = &sSramEwramPointer->screenModeSave;
+    ptr = (u16*)pSave;
+
+    pSave->magicNumber = 0x2D;
+    pSave->counter++;
+    pSave->checksum = 0;
+    pSave->notChecksum = ~0;
+    pSave->value = (u8)((gNdsTopScreenMode & 3) | ((gNdsTouchScreenMode & 3) << 2));
+
+    for (i = 0; i < SRAM_TEXT_SIZE; i++)
+    {
+        pSave->startText[i] = sScreenModeSave_Text[0][i];
+        pSave->endText[i] = sScreenModeSave_Text[1][i];
+    }
+
+    checksum = 0;
+    for (i = 0; i < SRAM_GET_CHECKSUM_SIZE(struct SaveValue, 4, u16); i++)
+    {
+        checksum += *ptr++;
+        checksum += *ptr++;
+        checksum += *ptr++;
+        checksum += *ptr++;
+    }
+
+    pSave->checksum = checksum;
+    pSave->notChecksum = ~checksum;
+
+    DoSramOperation(SRAM_OPERATION_SAVE_SCREEN_MODE);
+}
+
+void SramRead_ScreenMode(void)
+{
+    u32 error;
+    s32 i;
+    u16 checksum;
+    u16 actualChecksum;
+    u16* ptr;
+    struct SaveValue* pSave;
+
+    pSave = &sSramEwramPointer->screenModeSave;
+    if (pSave->magicNumber == 0x2D)
+        error = 0;
+    else
+        error = 1;
+
+    if (error == 0)
+    {
+        ptr = (u16*)&sSramEwramPointer->screenModeSave;
+        checksum = 0;
+        actualChecksum = pSave->checksum;
+        for (i = 0; i < SRAM_GET_CHECKSUM_SIZE(struct SaveValue, 4, u16); i++)
+        {
+            checksum += *ptr++;
+            checksum += *ptr++;
+            checksum += *ptr++;
+            checksum += *ptr++;
+        }
+
+        if (actualChecksum != checksum)
+            error = 2;
+
+        if (error == 0)
+        {
+            for (i = 0; i < SRAM_TEXT_SIZE; i++)
+            {
+                if (pSave->startText[i] != sScreenModeSave_Text[0][i])
+                {
+                    error = 3;
+                    break;
+                }
+                if (pSave->endText[i] != sScreenModeSave_Text[1][i])
+                {
+                    error = 3;
+                    break;
+                }
+            }
+        }
+    }
+
+    if (error == 0)
+    {
+        u8 top = pSave->value & 3;
+        u8 touch = (pSave->value >> 2) & 3;
+#if defined(NDS) && !defined(DUAL_MODE)
+        if (top > NDS_SCREEN_CUSTOM || (top == NDS_SCREEN_CUSTOM && !nds_custom_border_is_loaded(NDS_ENGINE_MAIN)))
+            top = (top == NDS_SCREEN_CUSTOM) ? NDS_SCREEN_GBA : NDS_SCREEN_NDS;
+        if (touch == NDS_TOUCH_CUSTOM && !nds_custom_border_is_loaded(NDS_ENGINE_SUB))
+            touch = NDS_TOUCH_GBA;
+#else
+        if (top > NDS_SCREEN_GBA)
+            top = NDS_SCREEN_NDS;
+        if (touch > NDS_TOUCH_OFF)
+            touch = NDS_TOUCH_NDS;
+#endif
+        gNdsTopScreenMode = top;
+        gNdsTouchScreenMode = touch;
+        return;
+    }
+
+    DMA3_FILL_16(USHORT_MAX, &sSramEwramPointer->screenModeSave, sizeof(sSramEwramPointer->screenModeSave));
+    gNdsTopScreenMode = NDS_SCREEN_NDS;
+    gNdsTouchScreenMode = NDS_TOUCH_NDS;
+}
 #endif
 
 /**

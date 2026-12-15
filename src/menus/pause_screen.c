@@ -918,7 +918,7 @@ void PauseScreenUpdateWorldMapHighlight(Area area)
 
     // Update hightlight border position
 #if defined(NDS) || defined(DUAL_MODE)
-    if (IS_NDS())
+    if (IS_NDS_WIDE())
     {
         PAUSE_SCREEN_DATA.overlayOam[2].xPosition = sPauseScreenAreaIconsData[area].xPosition + 8 * PIXEL_SIZE;
         PAUSE_SCREEN_DATA.overlayOam[2].yPosition = sPauseScreenAreaIconsData[area].yPosition + 16 * PIXEL_SIZE;
@@ -1139,7 +1139,7 @@ void PauseScreenLoadAreaNamesAndIcons(void)
 
         UpdateMenuOamDataId(&PAUSE_SCREEN_DATA.overlayOam[0], sPauseScreenAreaIconsData[i].nameOamId);
 #if defined(NDS) || defined(DUAL_MODE)
-        PAUSE_SCREEN_DATA.overlayOam[0].yPosition = IS_NDS() ? (u16)(s16)(12 - 16 * PIXEL_SIZE) : 12;
+        PAUSE_SCREEN_DATA.overlayOam[0].yPosition = IS_NDS_WIDE() ? (u16)(s16)(12 - 16 * PIXEL_SIZE) : 12;
 #else
         PAUSE_SCREEN_DATA.overlayOam[0].yPosition = 12;
 #endif
@@ -1155,7 +1155,7 @@ void PauseScreenLoadAreaNamesAndIcons(void)
     {
         PAUSE_SCREEN_DATA.overlayOam[1].oamId = 0;
 #if defined(NDS) || defined(DUAL_MODE)
-        PAUSE_SCREEN_DATA.overlayOam[1].yPosition = IS_NDS() ? (u16)(s16)(QUARTER_BLOCK_SIZE + 8 - 16 * PIXEL_SIZE) : (QUARTER_BLOCK_SIZE + 8);
+        PAUSE_SCREEN_DATA.overlayOam[1].yPosition = IS_NDS_WIDE() ? (u16)(s16)(QUARTER_BLOCK_SIZE + 8 - 16 * PIXEL_SIZE) : (QUARTER_BLOCK_SIZE + 8);
 #else
         PAUSE_SCREEN_DATA.overlayOam[1].yPosition = QUARTER_BLOCK_SIZE + 8;
 #endif
@@ -1176,7 +1176,7 @@ void PauseScreenLoadAreaNamesAndIcons(void)
 #endif
 
 #if defined(NDS) || defined(DUAL_MODE)
-        PAUSE_SCREEN_DATA.overlayOam[0].yPosition = IS_NDS() ? (u16)(s16)(12 - 16 * PIXEL_SIZE) : 12;
+        PAUSE_SCREEN_DATA.overlayOam[0].yPosition = IS_NDS_WIDE() ? (u16)(s16)(12 - 16 * PIXEL_SIZE) : 12;
 #else
         PAUSE_SCREEN_DATA.overlayOam[0].yPosition = 12;
 #endif
@@ -1828,8 +1828,10 @@ void ProcessComplexMenuOam(u8 length, struct MenuOamData* pOam, const struct Oam
 #if defined(NDS) || defined(DUAL_MODE)
                 if (IS_NDS())
                 {
-                    s32 ndsY = (s8)(part & 0xFF) + yPosition + VIEWPORT_OFFSET_Y;
-                    if (ndsY < -64)
+                    s32 relY = yPosition;
+                    if (pOam->boundBackground < 4 && relY < -256)
+                        relY += 512;
+                    if ((s8)(part & 0xFF) + relY + VIEWPORT_OFFSET_Y < -64)
                         gOamData[currSlot].split.affineMode = 2;
                 }
 #endif
@@ -2134,8 +2136,10 @@ void ProcessCutsceneOam(u8 length, struct CutsceneOamData* pOam, const struct Oa
 #if defined(NDS) || defined(DUAL_MODE)
                 if (IS_NDS())
                 {
-                    s32 ndsY = (s8)(part & 0xFF) + yPosition + VIEWPORT_OFFSET_Y;
-                    if (ndsY < -64)
+                    s32 relY = yPosition;
+                    if (pOam->boundBackground < 4 && relY < -256)
+                        relY += 512;
+                    if ((s8)(part & 0xFF) + relY + VIEWPORT_OFFSET_Y < -64)
                         gOamData[currSlot].split.affineMode = 2;
                 }
 #endif
@@ -2280,7 +2284,7 @@ u32 PauseScreenHandler(void)
 void PauseScreenVBlank(void)
 {
 #if defined(NDS) || defined(DUAL_MODE)
-    if (IS_NDS() && gDemoState == DEMO_STATE_NONE && gPauseScreenFlag != PAUSE_SCREEN_UNKNOWN_9)
+    if (IS_NDS() && NDS_TOUCH_ENABLED() && gDemoState == DEMO_STATE_NONE && gPauseScreenFlag != PAUSE_SCREEN_UNKNOWN_9)
         nds_hal_set_engine(NDS_ENGINE_SUB);
 #endif
     DMA3_COPY_32(gOamData, OAM_BASE, OAM_SIZE / sizeof(u32));
@@ -2714,7 +2718,7 @@ void PauseScreenInit(void)
     PAUSE_SCREEN_DATA.dispcnt = 0;
 
 #if defined(NDS) || defined(DUAL_MODE)
-    if ((!IS_NDS() || gDemoState != DEMO_STATE_NONE) && gCurrentCutscene == 0)
+    if ((!IS_NDS() || !NDS_TOUCH_ENABLED() || gDemoState != DEMO_STATE_NONE) && gCurrentCutscene == 0)
     {
         DmaTransfer(3, VRAM_OBJ, EWRAM_BASE + 0x1E000, 0x8000, 16);
     }
@@ -2884,10 +2888,14 @@ void PauseScreenInit(void)
 #if defined(NDS) || defined(DUAL_MODE)
         if (!ndsMapDownloadSeamless)
         {
-            if (IS_NDS())
+            if (IS_NDS_WIDE())
                 nds_upload_visor_bg1_32x24(PAUSE_SCREEN_EWRAM.visorOverlayTilemap, &PAUSE_SCREEN_EWRAM.visorOverlayTilemap[0x2C0]);
             else
+            {
                 DmaTransfer(3, PAUSE_SCREEN_EWRAM.visorOverlayTilemap, VRAM_BASE + 0xC800, sizeof(PAUSE_SCREEN_EWRAM.visorOverlayTilemap), 16);
+                if (IS_NDS())
+                    DmaTransfer(3, &PAUSE_SCREEN_EWRAM.visorOverlayTilemap[0x2C0], VRAM_BASE + 0xC800, 0x80, 16);
+            }
             PauseScreenUpdateBottomVisorOverlay(2, 2);
         }
 #else
@@ -3031,7 +3039,7 @@ void PauseScreenInit(void)
             }
             PauseScreenUpdateBottomVisorOverlay(2, 2);
         }
-        if (IS_NDS())
+        if (IS_NDS_WIDE())
             nds_upload_visor_bg2_32x24(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, 0u);
         else
             DmaTransfer(3, PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000, sizeof(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap), 16);
@@ -3386,7 +3394,7 @@ void PauseScreenUpdateBottomVisorOverlay(u8 param_1, u8 param_2)
 
 #if defined(NDS) || defined(DUAL_MODE)
     /* On NDS 32x24 visor, bottom SELECT/A prompts sit at sy=21..22 -> tm_y=19..20 (VRAM_BASE + 0xCCC0) */
-    dst = IS_NDS() ? (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xCCC0) : (u16*)(VRAM_BASE + 0xCC40);
+    dst = (u16*)nds_translate_vram_ptr(IS_NDS_WIDE() ? (VRAM_BASE + 0xCCC0) : (VRAM_BASE + 0xCC40));
 #else
     dst = VRAM_BASE + 0xCC40;
 #endif
@@ -3417,7 +3425,7 @@ void PauseScreenUpdateBottomVisorOverlay(u8 param_1, u8 param_2)
     if (idx0 >= 0)
     {
 #if defined(NDS) || defined(DUAL_MODE)
-        u32 aCol = IS_NDS() ? 0x17u : 0x16u;
+        u32 aCol = IS_NDS_WIDE() ? 0x17u : 0x16u;
         dst[aCol] = src[idx0 + 0];
         dst[aCol + 1] = src[idx0 + 1];
         dst[aCol + 32] = src[idx0 + 0 + 32];
@@ -4021,16 +4029,20 @@ void PauseScreenUpdateTopVisorOverlay(u8 oamId)
     {
         offset = 1;
 #if defined(NDS) || defined(DUAL_MODE)
-        if (IS_NDS())
+        if (IS_NDS_WIDE())
             PAUSE_SCREEN_DATA.overlayOam[1].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE + 8 * PIXEL_SIZE;
+        else if (IS_NDS())
+            PAUSE_SCREEN_DATA.overlayOam[1].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE;
 #endif
     }
     else if (oamId == OVERLAY_OAM_ID_L_PROMPT_PRESSED)
     {
         offset = 2;
 #if defined(NDS) || defined(DUAL_MODE)
-        if (IS_NDS())
+        if (IS_NDS_WIDE())
             PAUSE_SCREEN_DATA.overlayOam[1].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE - 8 * PIXEL_SIZE;
+        else if (IS_NDS())
+            PAUSE_SCREEN_DATA.overlayOam[1].xPosition = BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE;
 #endif
     }
     else if (oamId == 0)
@@ -4043,7 +4055,7 @@ void PauseScreenUpdateTopVisorOverlay(u8 oamId)
         offset = 3;
 
 #if defined(NDS) || defined(DUAL_MODE)
-    if (IS_NDS())
+    if (IS_NDS_WIDE())
         nds_upload_visor_top_32x24(&PAUSE_SCREEN_EWRAM.visorOverlayTilemap[0x280 + offset * 0x40]);
     else
 #endif
@@ -4423,7 +4435,7 @@ s32 PauseScreenEasySleepInit(void)
         case 2:
             // Transfer tilemap
 #if defined(NDS) || defined(DUAL_MODE)
-            if (IS_NDS())
+            if (IS_NDS_WIDE())
             {
                 s32 esRow;
                 u16* esVram = (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xD000);
@@ -4565,7 +4577,7 @@ s32 PauseScreenQuitEasySleep(void)
 
         case 3:
 #if defined(NDS) || defined(DUAL_MODE)
-            if (IS_NDS())
+            if (IS_NDS_WIDE())
                 nds_upload_visor_bg2_32x24(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, 0u);
             else
                 DMA3_COPY_16(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000, ARRAY_SIZE(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap));

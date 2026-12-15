@@ -1137,7 +1137,7 @@ void MapScreenToggleWorldMap(u8 forceOff)
     {
         // Apply world map overlay tilemap
 #if defined(NDS) || defined(DUAL_MODE)
-        if (IS_NDS())
+        if (IS_NDS_WIDE())
             nds_upload_visor_bg2_32x24(PAUSE_SCREEN_EWRAM.worldMapOverlayTilemap, 1u);
         else
             DmaTransfer(3, PAUSE_SCREEN_EWRAM.worldMapOverlayTilemap, VRAM_BASE + 0xD000,
@@ -1158,7 +1158,7 @@ void MapScreenToggleWorldMap(u8 forceOff)
     {
         // Apply map screen tilemap
 #if defined(NDS) || defined(DUAL_MODE)
-        if (IS_NDS())
+        if (IS_NDS_WIDE())
             nds_upload_visor_bg2_32x24(PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, 0u);
         else
             DmaTransfer(3, PAUSE_SCREEN_EWRAM.mapScreenOverlayTilemap, VRAM_BASE + 0xD000,

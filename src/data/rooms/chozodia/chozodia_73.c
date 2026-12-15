@@ -9,7 +9,7 @@ const u8 sChozodia_73_Bg2[139] = {
     #include "extracted/data/rooms/chozodia/chozodia_73_bg2.gfx.inc"
 };
 
-const u8 sChozodia_73_Bg1[450] = {
+const u8 sChozodia_73_Bg1[] = {
     #include "extracted/data/rooms/chozodia/chozodia_73_bg1.gfx.inc"
 };
 

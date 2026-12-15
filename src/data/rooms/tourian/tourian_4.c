@@ -21,7 +21,7 @@ const u8 sTourian_4_Bg2[144] = {
     #include "extracted/data/rooms/tourian/tourian_4_bg2.gfx.inc"
 };
 
-const u8 sTourian_4_Bg1[657] = {
+const u8 sTourian_4_Bg1[] = {
     #include "extracted/data/rooms/tourian/tourian_4_bg1.gfx.inc"
 };
 

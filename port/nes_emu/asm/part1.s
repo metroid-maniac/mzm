@@ -561,7 +561,14 @@ _06006948: .4byte 0x0600A000
 _0600694C:
 	ldr r0, [sp, #SP_854]
 	ldr r3, _06006948 @ =0x0600A000
-	stm r4, {r0, r3, r5} @ DMA(src=SP_854, dst=0x0600A000, cnt=r5(always Enable, 32bit, 0x800 bytes?))
+	@ CPU copy 0x800 bytes (SP_854 -> 0x0600A000) instead of DMA3 for ARM9 D-cache coherency
+	mov r1, r0
+	add r2, r0, #0x800
+_nds_copy_p1:
+	ldr r5, [r1], #4
+	str r5, [r3], #4
+	cmp r1, r2
+	blo _nds_copy_p1
 	@ r0 = EmulatorSaveToPasswordBytes(SP_854) (returns input as output)
 	adr lr, _06006964
 	ldr r12, _060069EC @ =EmulatorSaveToPasswordBytes

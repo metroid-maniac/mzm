@@ -55,8 +55,16 @@ _0600E05A:
 	ldr r4, [r4]
 	ldr r5, [r5]
 	adds r0, r4, #0
+	ldr r1, _nds_lz_tmp
+	svc #0x11
+	ldr r0, _nds_lz_tmp
 	adds r1, r5, #0
-	svc #0x12
+	movs r2, #0x80
+_nds_lz_copy:
+	ldmia r0!, {r3}
+	stmia r1!, {r3}
+	subs r2, #1
+	bne _nds_lz_copy
 	ldr r3, _0600E0E8 @ =0x0600B800
 	adds r3, #0x80
 	mov r10, r3
@@ -116,6 +124,7 @@ _0600E0AA:
 _0600E0E0: .4byte sUnk_03005840
 _0600E0E4: .4byte 0x00000924
 _0600E0E8: .4byte 0x0600B800
+_nds_lz_tmp: .4byte 0x022A7600
 _0600E0EC:
 	movs r0, #0x4d
 	muls r1, r0, r1
@@ -434,7 +443,7 @@ _0600E3D8:
 _0600E3E8:
 	ldr r1, [sp, #SP_840]
 	cmp r0, r1
-	svceq #0x60000
+	nop            @ SWI 0x06 (Halt) is ARM7-only on real NDS BIOS; poll until VBlank IRQ
 	beq _0600E3E8
 	b sub_0600E2C4
 
@@ -704,17 +713,26 @@ sub_0600E700: @ 0x0600E700
 
 	arm_func_start sub_0600E754
 sub_0600E754: @ 0x0600E754
-	ldr r4, _0600E788 @ =0x040000D4
+	@ CPU copy 0x800 bytes (SP_854 -> 0x0600A800, then 0x0600A000 -> SP_854)
+	@ instead of DMA3 so ARM9 D-cache on 0x02280000 stays 100% coherent on real hardware.
 	ldr r0, [sp, #SP_854]
 	ldr r1, _0600E784 @ =0x0600A800
+	mov r2, r0
+	add r3, r0, #0x800
+_nds_e754_c1:
+	ldr r4, [r2], #4
+	str r4, [r1], #4
+	cmp r2, r3
+	blo _nds_e754_c1
+	ldr r1, _0600E790 @ =0x0600A000
+	mov r2, r0
+_nds_e754_c2:
+	ldr r4, [r1], #4
+	str r4, [r2], #4
+	cmp r2, r3
+	blo _nds_e754_c2
+	ldr r4, _0600E788 @ =0x040000D4
 	ldr r5, _0600E78C @ =0x84000200
-	stm r4, {r0, r1, r5} @ DMA(src=sp+#SP_854, dst=0x0600A800, cnt=Enable, 32bit, 0x800 bytes)
-	mov r1, r0
-	ldr r0, _0600E790 @ =0x0600A000
-	nop
-	nop
-	stm r4, {r0, r1, r5} @ DMA(src=0x0600A000, dst=sp+#SP_854, cnt=Enable, 32bit, 0x800 bytes)
-	mov r0, r1 @ return sp+#SP_854
 	bx lr
 	.align 2, 0
 _0600E784: .4byte 0x0600A800
@@ -724,11 +742,15 @@ _0600E790: .4byte 0x0600A000
 
 	arm_func_start sub_0600E794
 sub_0600E794: @ 0x0600E794
+	@ CPU copy 0x800 bytes (0x0600A800 -> SP_854) instead of DMA3 for ARM9 D-cache coherency.
 	ldr r1, _0600E784 @ =0x0600A800
 	ldr r2, [sp, #SP_854]
-	ldr r4, _0600E788 @ =0x040000D4
-	ldr r5, _0600E78C @ =0x84000200
-	stm r4, {r1, r2, r5} @ DMA(src=0x0600A800, dst=sp+#SP_854, cnt=Enable, 32bit, 0x800 bytes)
+	add r3, r2, #0x800
+_nds_e794_c:
+	ldr r4, [r1], #4
+	str r4, [r2], #4
+	cmp r2, r3
+	blo _nds_e794_c
 	bx lr
 	.align 2, 0
 _0600E7AC: .4byte sub_0600E440
@@ -773,7 +795,14 @@ _0600E810:
 	strh r8, [r1, #0xe]
 	mov r2, #0xa000
 	orr r2, r2, #0x6000000
-	stm r4, {r1, r2, r5}
+	@ CPU copy 0x800 bytes (SP_854 -> 0x0600A000) instead of DMA3 for ARM9 D-cache coherency
+	mov r3, r1
+	add r4, r1, #0x800
+_nds_e840_c:
+	ldr r5, [r3], #4
+	str r5, [r2], #4
+	cmp r3, r4
+	blo _nds_e840_c
 	movs r2, r6
 	ldrne r2, _0600E858 @ =0x0E007FD8
 	adr lr, sub_0600E860

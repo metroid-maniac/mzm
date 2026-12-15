@@ -1,7 +1,7 @@
 #include "data/rooms/crateria_rooms_data.h"
 #include "macros.h"
 
-const u8 sCrateria_Bg3_0[1040] = {
+const u8 sCrateria_Bg3_0[] = {
     #include "extracted/data/rooms/crateria/crateria_bg3_0.gfx.inc"
 };
 
@@ -12,7 +12,7 @@ const u8 sCrateria_0_Bg0[784] = {
 const u8 sCrateria_Bg3_1[1444] = {
     #include "extracted/data/rooms/crateria/crateria_bg3_1.gfx.inc"
 };
-const u8 sCrateria_Bg3_2[1224] = {
+const u8 sCrateria_Bg3_2[] = {
     #include "extracted/data/rooms/crateria/crateria_bg3_2.gfx.inc"
 };
 const u8 sCrateria_Bg3_3[] = {

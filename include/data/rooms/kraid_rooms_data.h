@@ -9,13 +9,13 @@
 extern const u8 sKraid_0_Scrolls[SCROLL_DATA_SIZE(1)];
 extern const u8 sKraid_0_Clipdata[525];
 extern const u8 sKraid_0_Bg2[675];
-extern const u8 sKraid_0_Bg1[1122];
+extern const u8 sKraid_0_Bg1[];
 extern const struct SpriteSpawn sKraid_0_SpriteLayer0[10];
 
 extern const u8 sKraid_1_Clipdata[279];
 extern const u8 sKraid_1_Bg2[149];
 extern const struct SpriteSpawn sKraid_1_SpriteLayer1[5];
-extern const u8 sKraid_1_Bg1[670];
+extern const u8 sKraid_1_Bg1[];
 extern const struct SpriteSpawn sKraid_1_SpriteLayer0[6];
 extern const u8 sKraid_1_Bg0[121];
 
@@ -23,20 +23,20 @@ extern const u8 sKraid_1_Scrolls[SCROLL_DATA_SIZE(1)];
 extern const u8 sKraid_2_Clipdata[555];
 extern const u8 sKraid_2_Bg2[665];
 extern const struct SpriteSpawn sKraid_2_SpriteLayer1[15];
-extern const u8 sKraid_2_Bg1[1100];
+extern const u8 sKraid_2_Bg1[];
 extern const struct SpriteSpawn sKraid_2_SpriteLayer0[15];
 extern const u8 sKraid_2_Bg0[80];
 
 extern const u8 sKraid_3_Clipdata[138];
 extern const u8 sKraid_3_Bg2[72];
 extern const struct SpriteSpawn sKraid_3_SpriteLayer1[4];
-extern const u8 sKraid_3_Bg1[410];
+extern const u8 sKraid_3_Bg1[];
 extern const struct SpriteSpawn sKraid_3_SpriteLayer0[5];
 extern const u8 sKraid_3_Bg0[89];
 
 extern const u8 sKraid_4_Clipdata[119];
 extern const u8 sKraid_4_Bg2[36];
-extern const u8 sKraid_4_Bg1[253];
+extern const u8 sKraid_4_Bg1[];
 extern const struct SpriteSpawn sKraid_4_SpriteLayer0[6];
 extern const u8 sKraid_4_Bg0[62];
 
@@ -44,13 +44,13 @@ extern const u8 sKraid_2_Scrolls[SCROLL_DATA_SIZE(1)];
 extern const u8 sKraid_5_Clipdata[233];
 extern const u8 sKraid_5_Bg2[41];
 extern const struct SpriteSpawn sKraid_5_SpriteLayer1[5];
-extern const u8 sKraid_5_Bg1[480];
+extern const u8 sKraid_5_Bg1[];
 extern const struct SpriteSpawn sKraid_5_SpriteLayer0[6];
 
 extern const u8 sKraid_6_Clipdata[254];
 extern const u8 sKraid_6_Bg2[14];
 extern const struct SpriteSpawn sKraid_6_SpriteLayer1[10];
-extern const u8 sKraid_6_Bg1[522];
+extern const u8 sKraid_6_Bg1[];
 extern const struct SpriteSpawn sKraid_6_SpriteLayer0[10];
 extern const u8 sKraid_6_Bg0[86];
 
@@ -58,80 +58,80 @@ extern const u8 sKraid_3_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sKraid_7_Clipdata[246];
 extern const u8 sKraid_7_Bg2[259];
 extern const struct SpriteSpawn sKraid_7_SpriteLayer1[2];
-extern const u8 sKraid_7_Bg1[684];
+extern const u8 sKraid_7_Bg1[];
 extern const struct SpriteSpawn sKraid_7_SpriteLayer0[3];
 extern const u8 sKraid_7_Bg0[70];
 
 extern const u8 sKraid_4_Scrolls[SCROLL_DATA_SIZE(3)];
 extern const u8 sKraid_8_Clipdata[395];
 extern const u8 sKraid_8_Bg2[121];
-extern const u8 sKraid_8_Bg1[1051];
+extern const u8 sKraid_8_Bg1[];
 extern const struct SpriteSpawn sKraid_8_SpriteLayer0[4];
 extern const u8 sKraid_8_Bg0[183];
 
 extern const u8 sKraid_9_Clipdata[83];
 extern const u8 sKraid_9_Bg2[143];
-extern const u8 sKraid_9_Bg1[334];
+extern const u8 sKraid_9_Bg1[];
 extern const struct SpriteSpawn sKraid_9_SpriteLayer0[8];
 extern const u8 sKraid_9_Bg0[156];
 
 extern const u8 sKraid_5_Scrolls[SCROLL_DATA_SIZE(1)];
 extern const u8 sKraid_10_Clipdata[165];
 extern const u8 sKraid_10_Bg2[113];
-extern const u8 sKraid_10_Bg1[413];
+extern const u8 sKraid_10_Bg1[];
 extern const struct SpriteSpawn sKraid_10_SpriteLayer0[6];
 
 extern const u8 sKraid_11_Clipdata[76];
 extern const u8 sKraid_11_Bg2[92];
-extern const u8 sKraid_11_Bg1[286];
+extern const u8 sKraid_11_Bg1[];
 extern const struct SpriteSpawn sKraid_11_SpriteLayer0[7];
 
 extern const u8 sKraid_12_Clipdata[117];
 extern const u8 sKraid_12_Bg2[73];
 extern const struct SpriteSpawn sKraid_12_SpriteLayer1[13];
-extern const u8 sKraid_12_Bg1[345];
+extern const u8 sKraid_12_Bg1[];
 extern const struct SpriteSpawn sKraid_12_SpriteLayer0[7];
 extern const u8 sKraid_12_Bg0[205];
 
 extern const u8 sKraid_13_Clipdata[284];
 extern const u8 sKraid_13_Bg2[308];
 extern const struct SpriteSpawn sKraid_13_SpriteLayer1[16];
-extern const u8 sKraid_13_Bg1[562];
+extern const u8 sKraid_13_Bg1[];
 extern const struct SpriteSpawn sKraid_13_SpriteLayer0[16];
 extern const u8 sKraid_13_Bg0[42];
 
 extern const u8 sKraid_14_Clipdata[118];
 extern const u8 sKraid_14_Bg2[46];
-extern const u8 sKraid_14_Bg1[217];
+extern const u8 sKraid_14_Bg1[];
 extern const struct SpriteSpawn sKraid_14_SpriteLayer0[4];
 
 extern const u8 sKraid_15_Clipdata[238];
 extern const u8 sKraid_15_Bg2[98];
 extern const struct SpriteSpawn sKraid_15_SpriteLayer1[3];
-extern const u8 sKraid_15_Bg1[387];
+extern const u8 sKraid_15_Bg1[];
 extern const struct SpriteSpawn sKraid_15_SpriteLayer0[3];
 
 extern const u8 sKraid_16_Clipdata[66];
 extern const u8 sKraid_16_Bg2[14];
-extern const u8 sKraid_16_Bg1[171];
+extern const u8 sKraid_16_Bg1[];
 extern const struct SpriteSpawn sKraid_16_SpriteLayer0[1];
 
 extern const u8 sKraid_17_Clipdata[];
 extern const u8 sKraid_17_Bg2[114];
-extern const u8 sKraid_17_Bg1[493];
+extern const u8 sKraid_17_Bg1[];
 extern const struct SpriteSpawn sKraid_17_SpriteLayer0[5];
 extern const u8 sKraid_17_Bg0[];
 
 extern const u8 sKraid_18_Clipdata[111];
 extern const u8 sKraid_18_Bg2[137];
 extern const struct SpriteSpawn sKraid_18_SpriteLayer1[4];
-extern const u8 sKraid_18_Bg1[333];
+extern const u8 sKraid_18_Bg1[];
 extern const struct SpriteSpawn sKraid_18_SpriteLayer0[3];
 extern const u8 sKraid_18_Bg0[30];
 
 extern const u8 sKraid_19_Clipdata[108];
 extern const u8 sKraid_19_Bg2[42];
-extern const u8 sKraid_19_Bg1[164];
+extern const u8 sKraid_19_Bg1[];
 extern const struct SpriteSpawn sKraid_19_SpriteLayer0[1];
 extern const u8 sKraid_19_Bg0[35];
 
@@ -141,14 +141,14 @@ extern const u8 sKraid_20_Bg1[210];
 extern const struct SpriteSpawn sKraid_20_SpriteLayer0[2];
 
 extern const u8 sKraid_21_Clipdata[360];
-extern const u8 sKraid_21_Bg1[521];
+extern const u8 sKraid_21_Bg1[];
 extern const struct SpriteSpawn sKraid_21_SpriteLayer0[16];
 extern const u8 sKraid_21_Bg0[119];
 
 extern const u8 sKraid_22_Clipdata[86];
 extern const u8 sKraid_22_Bg2[299];
 extern const struct SpriteSpawn sKraid_22_SpriteLayer1[12];
-extern const u8 sKraid_22_Bg1[382];
+extern const u8 sKraid_22_Bg1[];
 extern const struct SpriteSpawn sKraid_22_SpriteLayer0[12];
 
 extern const u8 sKraid_23_Clipdata[76];
@@ -165,33 +165,33 @@ extern const u8 sKraid_6_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sKraid_25_Clipdata[195];
 extern const u8 sKraid_25_Bg2[229];
 extern const struct SpriteSpawn sKraid_25_SpriteLayer1[10];
-extern const u8 sKraid_25_Bg1[487];
+extern const u8 sKraid_25_Bg1[];
 extern const struct SpriteSpawn sKraid_25_SpriteLayer0[10];
 
 extern const u8 sKraid_7_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sKraid_26_Clipdata[415];
 extern const u8 sKraid_26_Bg2[545];
 extern const struct SpriteSpawn sKraid_26_SpriteLayer1[8];
-extern const u8 sKraid_26_Bg1[1009];
+extern const u8 sKraid_26_Bg1[];
 extern const struct SpriteSpawn sKraid_26_SpriteLayer0[7];
 extern const u8 sKraid_26_Bg0[712];
 
 extern const u8 sKraid_27_Clipdata[520];
 extern const u8 sKraid_27_Bg2[258];
 extern const struct SpriteSpawn sKraid_27_SpriteLayer1[11];
-extern const u8 sKraid_27_Bg1[879];
+extern const u8 sKraid_27_Bg1[];
 extern const struct SpriteSpawn sKraid_27_SpriteLayer0[8];
 
 extern const u8 sKraid_28_Clipdata[306];
 extern const u8 sKraid_28_Bg2[73];
-extern const u8 sKraid_28_Bg1[838];
+extern const u8 sKraid_28_Bg1[];
 extern const struct SpriteSpawn sKraid_28_SpriteLayer0[15];
 extern const u8 sKraid_28_Bg0[62];
 
 extern const u8 sKraid_8_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sKraid_29_Clipdata[61];
 extern const u8 sKraid_29_Bg2[106];
-extern const u8 sKraid_29_Bg1[209];
+extern const u8 sKraid_29_Bg1[];
 extern const struct SpriteSpawn sKraid_29_SpriteLayer0[2];
 extern const u8 sKraid_29_Bg0[80];
 
@@ -213,12 +213,12 @@ extern const struct SpriteSpawn sKraid_32_SpriteLayer0[2];
 
 extern const u8 sKraid_33_Clipdata[71];
 extern const u8 sKraid_33_Bg2[29];
-extern const u8 sKraid_33_Bg1[181];
+extern const u8 sKraid_33_Bg1[];
 extern const struct SpriteSpawn sKraid_33_SpriteLayer0[3];
 
 extern const u8 sKraid_34_Clipdata[55];
 extern const u8 sKraid_34_Bg2[147];
-extern const u8 sKraid_34_Bg1[144];
+extern const u8 sKraid_34_Bg1[];
 extern const struct SpriteSpawn sKraid_34_SpriteLayer0[2];
 
 extern const u8 sKraid_35_Clipdata[56];

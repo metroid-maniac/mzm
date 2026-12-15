@@ -3460,7 +3460,7 @@ _03005590:
 	ldr r12, [sp, #SP_8EC]
 	ldr r0, [sp, #SP_8F4]
 	cmp r0, r12    @ if SP_8F4 == SP_8EC:
-	svceq #0x60000     @ NDS ARM9 BIOS Halt
+	nop            @ SWI 0x06 (Halt) is ARM7-only on real NDS BIOS; poll until VBlank IRQ
 	beq _03005590      @ Goto _03005590
 	ldr r0, [sp, #SP_830] @ r0 = SP_830
 	cmp r0, #0               @ if r0 == 0 (9/10 scaled NDS mode: 213 NES lines -> 192 NDS lines):

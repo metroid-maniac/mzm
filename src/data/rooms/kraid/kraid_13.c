@@ -28,7 +28,7 @@ const struct SpriteSpawn sKraid_13_SpriteLayer1[16] = {
     SPRITE_SPAWN_TERMINATOR
 };
 
-const u8 sKraid_13_Bg1[562] = {
+const u8 sKraid_13_Bg1[] = {
     #include "extracted/data/rooms/kraid/kraid_13_bg1.gfx.inc"
 };
 

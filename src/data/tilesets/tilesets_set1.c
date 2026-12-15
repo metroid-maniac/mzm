@@ -11,7 +11,7 @@ const u8 sTileset_27_Tilemap[1796] = {
     #include "extracted/data/tilesets/27.tm.inc"
 };
 
-const u8 sMapRoom_Bg3[988] = {
+const u8 sMapRoom_Bg3[] = {
     #include "extracted/data/rooms/brinstar/map_room.rle.inc"
 };
 const u8 sChozodia_5_Bg3[988] = {

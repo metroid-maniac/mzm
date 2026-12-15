@@ -295,7 +295,12 @@ static u8 RidleySpawnInit(void)
     CUTSCENE_DATA.oam[0].objMode = 1;
 
     gCurrentOamScaling = Q_8_8(1.f);
+#if defined(NDS) || defined(DUAL_MODE)
+    UpdateCutsceneOamDataId(&CUTSCENE_DATA.oam[0],
+        IS_NDS() ? RIDLEY_SPAWN_OAM_ID_SAMUS_NDS : RIDLEY_SPAWN_OAM_ID_SAMUS);
+#else
     UpdateCutsceneOamDataId(&CUTSCENE_DATA.oam[0], RIDLEY_SPAWN_OAM_ID_SAMUS);
+#endif
 
     CUTSCENE_DATA.dispcnt = sRidleySpawnPageData[0].bg | DCNT_OBJ;
 

@@ -11,6 +11,9 @@
 #include "structs/demo.h"
 #include "structs/game_state.h"
 #include "structs/display.h"
+#if defined(NDS) || defined(DUAL_MODE)
+#include "menus/title_screen.h"
+#endif
 
 /**
  * @brief 23c | 464 | Main loop of the game
@@ -125,6 +128,58 @@ void agbmain(void)
                 break;
 
             case GM_FILE_SELECT:
+#if defined(NDS) || defined(DUAL_MODE)
+                if (IS_NDS() && gSubGameMode1 == 0)
+                    gNdsFileSelectOnSub = NDS_TOUCH_ENABLED() ? 1 : 0;
+                if (IS_NDS() && gNdsFileSelectOnSub)
+                    nds_hal_set_engine(NDS_ENGINE_SUB);
+                if (FileSelectMenuHandler())
+                {
+                    u8 wasOnSub = IS_NDS() ? gNdsFileSelectOnSub : 0;
+                    if (IS_NDS())
+                        nds_hal_set_engine(NDS_ENGINE_MAIN);
+                    if (wasOnSub)
+                    {
+                        gNdsFileSelectOnSub = 0;
+                        if (gSubGameMode2 == 4 || gSubGameMode2 == 5)
+                        {
+                            if (NDS_TOUCH_ENABLED())
+                                nds_sub_chozo_bg_mark_active();
+                            else
+                                nds_sub_chozo_bg_clear_flag();
+                            WRITE_16(REG_DISPCNT, 0);
+                            SET_BACKDROP_COLOR(COLOR_BLACK);
+                            nds_main_screen_set_dim_immediate(0u);
+                        }
+                        else
+                        {
+                            WRITE_16(REG_DISPCNT, 0);
+                            SET_BACKDROP_COLOR(COLOR_BLACK);
+                            nds_main_screen_set_dim_immediate(0u);
+                        }
+                    }
+
+                    if (gSubGameMode2 == 1) // If continuing file
+                        gMainGameMode = GM_INGAME;
+                    else if (gSubGameMode2 == 2) // If starting new file
+                        gMainGameMode = GM_INGAME;
+                    else if (gSubGameMode2 == 4)
+                        gMainGameMode = GM_FUSION_GALLERY;
+                    else if (gSubGameMode2 == 5)
+                        gMainGameMode = GM_GALLERY;
+                    else
+                        gMainGameMode = GM_INTRO;
+
+                    gSubGameMode1 = 0;
+                    gSubGameMode3 = 0;
+                    gSubGameMode2 = 0;
+                }
+                else if (IS_NDS() && gNdsFileSelectOnSub)
+                {
+                    nds_hal_set_engine(NDS_ENGINE_MAIN);
+                    TitleScreenTickDualBackground();
+                }
+#else
                 if (FileSelectMenuHandler())
                 {
                     if (gSubGameMode2 == 1) // If continuing file
@@ -142,6 +197,7 @@ void agbmain(void)
                     gSubGameMode3 = 0;
                     gSubGameMode2 = 0;
                 }
+#endif
                 break;
 
             case GM_INGAME:
@@ -173,7 +229,7 @@ void agbmain(void)
                     }
                 }
 #if defined(NDS) || defined(DUAL_MODE)
-                else if (IS_NDS() && gMainGameMode == GM_INGAME)
+                else if (IS_NDS() && NDS_TOUCH_ENABLED() && gMainGameMode == GM_INGAME)
                 {
                     nds_sub_map_update_live();
                 }
@@ -182,7 +238,7 @@ void agbmain(void)
 
             case GM_MAP_SCREEN:
 #if defined(NDS) || defined(DUAL_MODE)
-                if (IS_NDS() && gDemoState == DEMO_STATE_NONE && gPauseScreenFlag != PAUSE_SCREEN_UNKNOWN_9)
+                if (IS_NDS() && NDS_TOUCH_ENABLED() && gDemoState == DEMO_STATE_NONE && gPauseScreenFlag != PAUSE_SCREEN_UNKNOWN_9)
                     nds_hal_set_engine(NDS_ENGINE_SUB);
                 if (PauseScreenHandler())
                 {

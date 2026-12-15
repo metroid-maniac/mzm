@@ -37,7 +37,7 @@ const struct SpriteSpawn sChozodia_14_SpriteLayer1[6] = {
     SPRITE_SPAWN_TERMINATOR
 };
 
-const u8 sChozodia_14_Bg1[776] = {
+const u8 sChozodia_14_Bg1[] = {
     #include "extracted/data/rooms/chozodia/chozodia_14_bg1.gfx.inc"
 };
 

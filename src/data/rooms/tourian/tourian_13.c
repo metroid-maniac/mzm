@@ -16,7 +16,7 @@ const struct SpriteSpawn sTourian_13_SpriteLayer1[4] = {
     SPRITE_SPAWN_TERMINATOR
 };
 
-const u8 sTourian_13_Bg1[280] = {
+const u8 sTourian_13_Bg1[] = {
     #include "extracted/data/rooms/tourian/tourian_13_bg1.gfx.inc"
 };
 

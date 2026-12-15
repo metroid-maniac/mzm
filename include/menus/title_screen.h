@@ -39,4 +39,16 @@ void TitleScreenDrawString(const u8* pString, u16* dst, u8 palette);
 void TitleScreenDrawDebugText(void);
 #endif // DEBUG
 
+#if defined(NDS) || defined(DUAL_MODE)
+extern u8 gNdsDualTitleActive;
+extern u8 gNdsDualTitleMenuAlpha;
+extern u8 gNdsDualTitleFadeInMain;
+extern u8 gNdsFileSelectOnSub;
+void TitleScreenPrepareForDualFileSelect(void);
+void TitleScreenRestoreFromFileSelect(void);
+void TitleScreenInitSettledForDualFileSelect(u8 startDimmed);
+void TitleScreenSetMainMenuAlpha(u8 eva, u8 showBg0);
+void TitleScreenTickDualBackground(void);
+#endif
+
 #endif /* TITLE_SCREEN_MENU_H */

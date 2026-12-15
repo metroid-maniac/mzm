@@ -231,7 +231,8 @@ struct Sram {
     struct SaveDemo demoSave;
 
     struct SaveValue controlSchemeSave;
-    u8 padding_7a80[1264 - sizeof(struct SaveValue)];
+    struct SaveValue screenModeSave;
+    u8 padding_7a80[1264 - 2 * sizeof(struct SaveValue)];
 
     struct SaveBootDebug bootDebugSave;
     u8 MetZeroSramCheck_Text[SRAM_TEXT_SIZE];

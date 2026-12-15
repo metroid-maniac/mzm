@@ -111,6 +111,41 @@ static u32 sArray_7603b8[8] = {
     [7] = 15 << 7 * sizeof(u32)
 };
 
+#if defined(NDS) || defined(DUAL_MODE)
+#define CHAR_A_BUTTON 0x0308
+#define CHAR_B_BUTTON 0x030A
+
+// 14x14 Y button glyph in 4bpp tile format (2 passes x 2 tiles),
+// matching the style and shading of A_button (0x0308) and B_button (0x030A).
+static const u32 sNdsYButtonGfx[2][16] = {
+    {
+        0x00000000u, 0x11100000u, 0x33311000u, 0x22423100u,
+        0x22244310u, 0x24114210u, 0x24114431u, 0x11124421u,
+        0x00000000u, 0x00000001u, 0x00000113u, 0x00001322u,
+        0x00013222u, 0x00012411u, 0x00132411u, 0x00132241u,
+    },
+    {
+        0x11224421u, 0x11224431u, 0x11224210u, 0x22222310u,
+        0x22223100u, 0x33311000u, 0x11100000u, 0x00000000u,
+        0x00132224u, 0x00133224u, 0x00013224u, 0x00013322u,
+        0x00001332u, 0x00000113u, 0x00000001u, 0x00000000u,
+    },
+};
+
+static const u32* TextGetCharacterGfx(u16 charId, s32 pass)
+{
+    if (IS_NDS() && gNdsControlScheme)
+    {
+        if (charId == CHAR_A_BUTTON)
+            charId = CHAR_B_BUTTON;
+        else if (charId == CHAR_B_BUTTON)
+            return sNdsYButtonGfx[pass];
+    }
+
+    return (const u32*)&sCharactersGfx[charId * 32 + pass * 0x400];
+}
+#endif
+
 /**
  * @brief 6e460 | 24 | Gets the width of a character
  * 
@@ -161,8 +196,12 @@ void TextDrawCharacter(u16 charId, u32* dst, u16 indent, u8 color)
         else
             dstGfx = gCurrentCharacterGfx;
 
+#if defined(NDS) || defined(DUAL_MODE)
+        srcGfx = TextGetCharacterGfx(charId, pass);
+#else
         pixelSrc = charId * 32 + pass * 0x400;
         srcGfx = (const u32*)&sCharactersGfx[pixelSrc];
+#endif
         
         if (width > 8)
             size = 16;
@@ -438,8 +477,12 @@ void TextDrawMessageCharacter(u16 charId, u32* dst, u16 indent, u8 color)
         else
             dstGfx = gCurrentCharacterGfx + 0;
 
+#if defined(NDS) || defined(DUAL_MODE)
+        srcGfx = TextGetCharacterGfx(charId, pass);
+#else
         pixelDst = charId * 0x20 + pass * 0x400;
         srcGfx = (const u32*)&sCharactersGfx[pixelDst];
+#endif
         
         if (width > 8)
             size = 16;

@@ -17,6 +17,10 @@ extern u8 gNdsSram[32 * 1024];
 #define NDS_SCREEN_WIDTH  256
 #define NDS_SCREEN_HEIGHT 192
 
+/* Number of high-priority bitmap OAM sprites used to mask 256x192 -> centered 240x160 */
+#define NDS_BORDER_OAM_COUNT        14u
+#define NDS_CUSTOM_BORDER_OAM_COUNT 26u
+
 /* Target 2D engine for HAL I/O, VRAM, PalRAM, and OAM translation */
 #define NDS_ENGINE_MAIN 0
 #define NDS_ENGINE_SUB  1
@@ -24,12 +28,34 @@ extern u8 gNdsSram[32 * 1024];
 void nds_hal_set_engine(u8 engine);
 u8 nds_hal_get_engine(void);
 
+/* Per-screen GBA/Custom (240x160 masked) vs NDS (256x192 wide) viewport helpers */
+u8 nds_hal_is_engine_gba(u8 engine);
+u8 nds_hal_is_engine_custom(u8 engine);
+u32 nds_border_oam_count(u8 engine);
+u8 nds_hal_is_vram_d_claimed(void);
+void nds_border_write_oam(vu16 *oamDst, u8 isSub, u8 hideGameSprites);
+void nds_hal_refresh_border(u8 engine);
+#if defined(NDS) && !defined(DUAL_MODE)
+u8 nds_custom_border_is_loaded(u8 engine);
+void nds_custom_border_render_sub_bg3(u16 *vramDst);
+#endif
+#ifdef DUAL_MODE
+u8 nds_hal_is_current_engine_wide_impl(void);
+static inline u8 nds_hal_is_current_engine_wide(void) { return IS_NDS() ? nds_hal_is_current_engine_wide_impl() : 0; }
+#else
+u8 nds_hal_is_current_engine_wide(void);
+#endif
+#define IS_NDS_WIDE() nds_hal_is_current_engine_wide()
+
 /* Bottom (Sub) screen power/visibility control and Top (Main) screen pause dimming */
 void nds_sub_screen_prepare_vram(void);
 void nds_sub_screen_set_enabled(u8 enabled);
+void nds_sub_screen_set_enabled_bg_only(u8 enabled);
 void nds_sub_screen_set_enabled_immediate(u8 enabled);
 u8 nds_sub_screen_is_enabled(void);
+u8 nds_sub_screen_is_fading_out(void);
 void nds_hal_claim_vram_d_for_title(void);
+void nds_hal_release_vram_d_to_sub_sprite(void);
 void nds_main_screen_set_dim(u8 level); /* 0 = normal, 1..16 = darker */
 void nds_main_screen_set_dim_immediate(u8 level);
 void nds_main_screen_set_undim_scanline(u16 y); /* 0..191 = undim from scanline y downward, >=192 = disabled */
@@ -57,6 +83,10 @@ u8 nds_sub_map_is_seamless_pause(void);
 #endif
 void nds_sub_map_enter_pause(void);
 void nds_sub_map_exit_pause(u8 prevPauseFlag);
+void nds_sub_chozo_bg_show(void);
+u8 nds_sub_chozo_bg_is_active(void);
+void nds_sub_chozo_bg_mark_active(void);
+void nds_sub_chozo_bg_clear_flag(void);
 void nds_upload_visor_top_32x24(const u16 *top2rows);
 void nds_upload_visor_bg1_32x24(const u16 *src30x20, const u16 *top2rows);
 void nds_upload_visor_bg2_32x24(const u16 *src30x20, u8 isWorldMap);
@@ -64,6 +94,8 @@ void PauseScreenLoadStaticSubVram(void);
 
 /* Load 256x392 8bpp (4bpp-palette) Title Screen bitmap into VRAM_D+B for Mode 3 BG3 */
 void nds_title_load_bg3_bitmap(void);
+void nds_title_snapshot_to_vram_b(u32 scrollY);
+void nds_title_load_settled_vram_b(u32 scrollY);
 void nds_mode3_set_active(u8 active);
 void nds_mode3_load_bg3_bitmap(const u32 *lzData, u32 height);
 void nds_credits_load_wall_bitmap(void);

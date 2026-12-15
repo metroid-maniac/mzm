@@ -262,10 +262,18 @@ $(NITRO_DIR)/mzm_vrom.bin: $(BUILD)/$(TARGET).elf
 	@$(OBJCOPY) -O binary -j .vrom $< $@
 	@ls -lh $@
 
-$(TARGET).nds: $(BUILD)/$(TARGET)_arm9.elf $(NITRO_DIR)/mzm_vrom.bin port/assets/icon.bmp
+$(BUILD)/$(TARGET)_arm7.elf: port/arm7/nds_arm7.c port/linker/nds_arm7.ld port/linker/nds_arm7.specs
+	@mkdir -p $(dir $@)
+	@echo "[CC+LD ARM7] $@"
+	@$(CC) -marm -mthumb-interwork -mcpu=arm7tdmi -Os -DARM7 -I$(LIBNDS)/include \
+		-specs=port/linker/nds_arm7.specs \
+		port/arm7/nds_arm7.c -L$(LIBNDS)/lib -lnds7 -o $@
+
+$(TARGET).nds: $(BUILD)/$(TARGET)_arm9.elf $(BUILD)/$(TARGET)_arm7.elf $(NITRO_DIR)/mzm_vrom.bin port/assets/icon.bmp
 	@echo "[NDSTOOL] $@"
 	@$(NDSTOOL) -c $@ \
 		-9 $(BUILD)/$(TARGET)_arm9.elf \
+		-7 $(BUILD)/$(TARGET)_arm7.elf \
 		-g AMHP 01 "METROID ZM" \
 		-b port/assets/icon.bmp "Metroid: Zero Mission;Nintendo" \
 		-d $(NITRO_DIR)

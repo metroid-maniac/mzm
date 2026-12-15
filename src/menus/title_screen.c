@@ -27,6 +27,10 @@
 static void TitleScreenSetMenuPalette(TitleScreenMenuOption param0);
 #endif // REGION_EU
 
+#if defined(NDS) || defined(DUAL_MODE)
+static u8 sTitleBg3Snapshotted;
+#endif
+
 static struct TitleScreenAnimatedPalette sTitleScreenAnimatedPaletteTemplates[4] = {
     [0] = {
         .paletteRow = 0,
@@ -1151,6 +1155,14 @@ u32 TitleScreenHandler(void)
 
             if (TITLE_SCREEN_DATA.animatedPalettes[2].paletteRow == 0 && TITLE_SCREEN_DATA.timer > 40)
             {
+#if defined(NDS) || defined(DUAL_MODE)
+                if (IS_NDS() && NDS_TOUCH_ENABLED() && gSubGameMode2 == 1)
+                {
+                    TitleScreenPrepareForDualFileSelect();
+                    leaving = TRUE;
+                    break;
+                }
+#endif
                 unk_76710(TRUE);
                 gSubGameMode1++;
                 TITLE_SCREEN_DATA.timer = 0;
@@ -1417,6 +1429,12 @@ void TitleScreenInit(void)
 
     TitleScreenResetOam();
     TitleScreenCallProcessOam();
+#if defined(NDS) || defined(DUAL_MODE)
+    sTitleBg3Snapshotted = 0;
+    gNdsDualTitleActive = 0;
+    gNdsDualTitleMenuAlpha = 0;
+    gNdsDualTitleFadeInMain = 0;
+#endif
     TitleScreenVBlank();
     unk_76710(FALSE);
 
@@ -1431,6 +1449,319 @@ void TitleScreenInit(void)
 
     CallbackSetVblank(TitleScreenVBlank);
 }
+
+#if defined(NDS) || defined(DUAL_MODE)
+u8 gNdsDualTitleActive = 0;
+u8 gNdsDualTitleMenuAlpha = 0;
+u8 gNdsDualTitleFadeInMain = 0;
+u8 gNdsFileSelectOnSub = 0;
+
+static struct TitleScreenData sSavedTitleScreenData;
+static u8 sTitleBg3Snapshotted = 0;
+static u16 sSavedTitleDispcnt = 0;
+
+static void TitleScreenMoveMenuToBg0(void)
+{
+    u16* bg1 = (u16*)(VRAM_BASE + sTitleScreenPageData[0].tiletablePage * 0x800);
+    u16* bg0 = (u16*)(VRAM_BASE + 3 * 0x800);
+    u16 i;
+
+    BitFill(3, 0, bg0, 0x800, 16);
+
+    // Move "START GAME" (12x2 tiles at byte offset 0x352 = u16 offset 0x1A9)
+    for (i = 0; i < 12; i++)
+    {
+        bg0[0x1A9 + i] = bg1[0x1A9 + i];
+        bg0[0x1A9 + 0x20 + i] = bg1[0x1A9 + 0x20 + i];
+        bg1[0x1A9 + i] = 0;
+        bg1[0x1A9 + 0x20 + i] = 0;
+    }
+
+#ifdef REGION_EU
+    // Move "LANGUAGE" (8x2 tiles at byte offset 0x3D6 = u16 offset 0x1EB)
+    for (i = 0; i < 8; i++)
+    {
+        bg0[0x1EB + i] = bg1[0x1EB + i];
+        bg0[0x1EB + 0x20 + i] = bg1[0x1EB + 0x20 + i];
+        bg1[0x1EB + i] = 0;
+        bg1[0x1EB + 0x20 + i] = 0;
+    }
+#endif
+
+    WRITE_16(REG_BG0CNT, CREATE_BGCNT(sTitleScreenPageData[0].graphicsPage, 3, 0, 0));
+    WRITE_16(REG_BG0HOFS, SUB_PIXEL_TO_PIXEL(gBg1HOFS_NonGameplay));
+    WRITE_16(REG_BG0VOFS, SUB_PIXEL_TO_PIXEL(gBg1VOFS_NonGameplay));
+}
+
+static void TitleScreenMoveMenuBackToBg1(void)
+{
+    u16* bg1 = (u16*)(VRAM_BASE + sTitleScreenPageData[0].tiletablePage * 0x800);
+    u16* bg0 = (u16*)(VRAM_BASE + 3 * 0x800);
+    u16 i;
+
+    for (i = 0; i < 12; i++)
+    {
+        if (bg0[0x1A9 + i] != 0)
+        {
+            bg1[0x1A9 + i] = bg0[0x1A9 + i];
+            bg1[0x1A9 + 0x20 + i] = bg0[0x1A9 + 0x20 + i];
+        }
+    }
+
+#ifdef REGION_EU
+    for (i = 0; i < 8; i++)
+    {
+        if (bg0[0x1EB + i] != 0)
+        {
+            bg1[0x1EB + i] = bg0[0x1EB + i];
+            bg1[0x1EB + 0x20 + i] = bg0[0x1EB + 0x20 + i];
+        }
+    }
+#endif
+
+    BitFill(3, 0, bg0, 0x800, 16);
+}
+
+void TitleScreenSetMainMenuAlpha(u8 eva, u8 showBg0)
+{
+    u8 prevEngine = nds_hal_get_engine();
+    nds_hal_set_engine(NDS_ENGINE_MAIN);
+
+    if (showBg0)
+    {
+        u8 evb = (eva <= 16) ? (u8)(16 - eva) : 0;
+        WRITE_16(REG_DISPCNT, sSavedTitleDispcnt | DCNT_BG0);
+        WRITE_16(REG_BLDCNT, BLDCNT_BG0_FIRST_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT |
+            BLDCNT_BG1_SECOND_TARGET_PIXEL | BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_BACKDROP_SECOND_TARGET_PIXEL);
+        WRITE_16(REG_BLDALPHA, C_16_2_8(evb, eva));
+    }
+    else
+    {
+        WRITE_16(REG_DISPCNT, sSavedTitleDispcnt & ~DCNT_BG0);
+        WRITE_16(REG_BLDCNT, 0);
+        WRITE_16(REG_BLDALPHA, C_16_2_8(0, 16));
+    }
+
+    nds_hal_set_engine(prevEngine);
+}
+
+void TitleScreenPrepareForDualFileSelect(void)
+{
+    u32 scrollY = SUB_PIXEL_TO_PIXEL(gBg3VOFS_NonGameplay);
+
+    /* Stop TitleScreenVBlank immediately so it cannot overwrite REG_DISPCNT or REG_BG3Y
+     * on the VBlank between TitleScreenHandler and FileSelectInit. */
+    CallbackSetVblank(TitleScreenVBlank_Empty);
+    nds_hal_set_engine(NDS_ENGINE_MAIN);
+
+    /* Ensure Start Game / Language have clean idle palettes before moving to BG0 */
+#ifdef REGION_EU
+    TitleScreenSetMenuPalette(TITLE_SCREEN_DATA.oamTimings[2].menuOption);
+#endif
+
+    if (!sTitleBg3Snapshotted)
+    {
+        nds_title_snapshot_to_vram_b(scrollY);
+        sTitleBg3Snapshotted = 1;
+    }
+    else
+    {
+        nds_hal_release_vram_d_to_sub_sprite();
+    }
+
+    gBg3HOFS_NonGameplay = 0;
+    gBg3VOFS_NonGameplay = 0;
+
+    TitleScreenMoveMenuToBg0();
+
+    sSavedTitleDispcnt = TITLE_SCREEN_DATA.dispcnt & ~DCNT_BG0;
+    sSavedTitleScreenData = TITLE_SCREEN_DATA;
+
+    gNdsDualTitleActive = 1;
+    gNdsDualTitleMenuAlpha = 16;
+    gNdsDualTitleFadeInMain = 0;
+
+    TitleScreenSetMainMenuAlpha(16, TRUE);
+}
+
+void TitleScreenRestoreFromFileSelect(void)
+{
+    CallbackSetVblank(TitleScreenVBlank_Empty);
+    nds_hal_set_engine(NDS_ENGINE_MAIN);
+
+    TITLE_SCREEN_DATA = sSavedTitleScreenData;
+    TitleScreenMoveMenuBackToBg1();
+
+    TITLE_SCREEN_DATA.dispcnt = sSavedTitleDispcnt;
+    TITLE_SCREEN_DATA.bldcnt = 0;
+    TITLE_SCREEN_DATA.demoTimer = 0;
+    TITLE_SCREEN_DATA.timer = 0;
+    TITLE_SCREEN_DATA.unk_F = FALSE;
+    TITLE_SCREEN_DATA.animatedPalettes[2] = sTitleScreenAnimatedPaletteTemplates[2];
+
+    gBg0HOFS_NonGameplay = gBg0VOFS_NonGameplay = 0;
+    gBg1HOFS_NonGameplay = gBg1VOFS_NonGameplay = 0;
+    gBg2HOFS_NonGameplay = gBg2VOFS_NonGameplay = 0;
+    gBg3HOFS_NonGameplay = gBg3VOFS_NonGameplay = 0;
+    gWrittenToBldy_NonGameplay = 0;
+    gWrittenToBldalpha_L = 16;
+    gWrittenToBldalpha_H = 0;
+
+    /* Rebuild gOamData from live Title Screen sparkle state before enabling TitleScreenVBlank
+     * (do NOT call TitleScreenResetOam, which would wipe active mid-animation sparkle positions to 0,0) */
+    gNextOamSlot = 0;
+    ResetFreeOam();
+    TitleScreenCallProcessOam();
+    DMA3_COPY_32(gOamData, OAM_BASE, OAM_SIZE / sizeof(u32));
+
+    /* Ensure Main Mode 3 stays active for the 256x256 snapshot in upper VRAM_A */
+    nds_mode3_set_active(1u);
+    *(vu16 *)0x0400000Eu = 0x4483u;
+    WRITE_16(REG_BG3HOFS, 0);
+    WRITE_16(REG_BG3VOFS, 0);
+    WRITE_16(REG_DISPCNT, TITLE_SCREEN_DATA.dispcnt);
+    WRITE_16(REG_BLDCNT, 0);
+    WRITE_16(REG_BLDALPHA, C_16_2_8(0, 16));
+    WRITE_16(REG_BLDY, 0);
+
+    gNdsDualTitleActive = 0;
+    gNdsDualTitleMenuAlpha = 0;
+    gNdsDualTitleFadeInMain = 0;
+
+    gMainGameMode = GM_TITLE;
+    gSubGameMode1 = 2;
+    gSubGameMode2 = 0;
+
+    CallbackSetVblank(TitleScreenVBlank);
+    PlayMusic(MUSIC_TITLE_SCREEN, 2);
+}
+
+void TitleScreenInitSettledForDualFileSelect(u8 startDimmed)
+{
+    u8 prevEngine = nds_hal_get_engine();
+    nds_hal_set_engine(NDS_ENGINE_MAIN);
+
+    nds_main_screen_set_dim_immediate(startDimmed ? 16u : 0u);
+    WRITE_16(REG_DISPCNT, 0);
+    WRITE_16(REG_BLDCNT, 0);
+    WRITE_16(REG_BLDY, 0);
+
+    DmaTransfer(3, sTitleScreenPal, PALRAM_BASE, sizeof(sTitleScreenPal), 16);
+    DmaTransfer(3, sTitleScreenPal, PALRAM_OBJ, sizeof(sTitleScreenPal), 16);
+    SET_BACKDROP_COLOR(COLOR_BLACK);
+#ifdef REGION_EU
+    DmaTransfer(3, &sTitleScreenUnselectedMenuPal, PALRAM_BASE + 0x1E0, sizeof(sTitleScreenUnselectedMenuPal), 16);
+#endif
+
+    TitleScreenLoadPageData(&sTitleScreenPageData[0]);
+    TitleScreenSetCopyrightSymbol(TITLE_SCREEN_COPYRIGHT_SYMBOL_TRADEMARK);
+    CallLZ77UncompVram(sTitleScreenTitleGfx, VRAM_BASE + 0xC000);
+    CallLZ77UncompVram(sTitleScreenSparklesGfx, VRAM_OBJ);
+#ifdef REGION_EU
+    CallLZ77UncompVram(sTitleScreenMenuGfxPointers[(gLanguage - LANGUAGE_ENGLISH) * 2], VRAM_BASE + 0xE800);
+    CallLZ77UncompVram(sTitleScreenMenuGfxPointers[(gLanguage - LANGUAGE_ENGLISH) * 2 + 1], VRAM_BASE + 0xEC00);
+    TitleScreenSetMenuPalette(TITLE_SCREEN_MENU_OPTION_START_GAME);
+#endif
+
+    /* Load settled 256x192 Title Screen BG3 into VRAM_B without touching VRAM_D (Sub OBJ) */
+    nds_mode3_set_active(1u);
+    nds_title_load_settled_vram_b(200u);
+    sTitleBg3Snapshotted = 1;
+
+    TitleScreenSetBGCNTPageData(&sTitleScreenPageData[0]);
+    TitleScreenMoveMenuToBg0();
+
+    WRITE_16(REG_BG1HOFS, 0);
+    WRITE_16(REG_BG1VOFS, 0);
+
+    /* Clear Main OAM so no stale sprites remain */
+    BitFill(3, 0x200, (void *)0x07000000u, 0x400, 16);
+
+    BitFill(3, 0, &sSavedTitleScreenData, sizeof(sSavedTitleScreenData), 32);
+    sSavedTitleDispcnt = DCNT_BG1 | DCNT_BG3 | DCNT_OBJ;
+    sSavedTitleScreenData.dispcnt = sSavedTitleDispcnt;
+    sSavedTitleScreenData.oamTimings[2].stage = TITLE_SCREEN_IDLE_STAGE_IDLE;
+    sSavedTitleScreenData.oamTimings[2].menuOption = TITLE_SCREEN_MENU_OPTION_START_GAME;
+    sSavedTitleScreenData.activeAnimatedPalettes = TITLE_SCREEN_ANIMATED_PALETTE_SKY_DECORATIONS | TITLE_SCREEN_ANIMATED_PALETTE_PROMPT;
+    sSavedTitleScreenData.animatedPalettes[0] = sTitleScreenAnimatedPaletteTemplates[0];
+    sSavedTitleScreenData.animatedPalettes[1] = sTitleScreenAnimatedPaletteTemplates[1];
+    sSavedTitleScreenData.animatedPalettes[2] = sTitleScreenAnimatedPaletteTemplates[2];
+
+    WRITE_16(REG_DISPCNT, sSavedTitleDispcnt);
+
+    gNdsDualTitleActive = 1;
+    gNdsDualTitleMenuAlpha = 0;
+    gNdsDualTitleFadeInMain = startDimmed ? 1 : 0;
+
+    nds_hal_set_engine(prevEngine);
+}
+
+void TitleScreenTickDualBackground(void)
+{
+    static union OamData sSavedFileSelectOam[128];
+    static struct TitleScreenData sSavedFileSelectHead;
+    u8 prevEngine;
+    u8 savedNextOamSlot;
+    s16 savedOamX;
+    s16 savedOamY;
+    u32 i;
+
+    if (!gNdsDualTitleActive)
+        return;
+
+    prevEngine = nds_hal_get_engine();
+    nds_hal_set_engine(NDS_ENGINE_MAIN);
+
+    /* Preserve overlapping head of gNonGameplayRam (FileSelectData) and gOamData */
+    sSavedFileSelectHead = TITLE_SCREEN_DATA;
+    for (i = 0; i < 128; i++)
+        sSavedFileSelectOam[i] = gOamData[i];
+    savedNextOamSlot = gNextOamSlot;
+    savedOamX = gOamXOffset_NonGameplay;
+    savedOamY = gOamYOffset_NonGameplay;
+
+    /* Restore Title Screen state and advance sky glow, logo sheen, and sparkle animations */
+    TITLE_SCREEN_DATA = sSavedTitleScreenData;
+    gOamXOffset_NonGameplay = 0;
+    gOamYOffset_NonGameplay = 0;
+
+    TITLE_SCREEN_DATA.effectsTimer++;
+    if ((TITLE_SCREEN_DATA.type & TITLE_SCREEN_TYPE_ALL_SPARKLES_ENDED) == TITLE_SCREEN_TYPE_ALL_SPARKLES_ENDED)
+    {
+        TITLE_SCREEN_DATA.effectsTimer = 0;
+        TITLE_SCREEN_DATA.type ^= TITLE_SCREEN_TYPE_ALL_SPARKLES_ENDED;
+    }
+    else if (TITLE_SCREEN_DATA.effectsTimer == 60 * 4)
+    {
+        TITLE_SCREEN_DATA.activeAnimatedPalettes |= TITLE_SCREEN_ANIMATED_PALETTE_TITLE;
+    }
+    else if (TITLE_SCREEN_DATA.effectsTimer == 60 * 6)
+    {
+        TITLE_SCREEN_DATA.type |= TITLE_SCREEN_TYPE_TOP_SPARKLE_ACTIVE | TITLE_SCREEN_TYPE_BOTTOM_SPARKLE_ACTIVE;
+        TITLE_SCREEN_DATA.oamTimings[0].stage = 0;
+        TITLE_SCREEN_DATA.oamTimings[0].timer = 0;
+        TITLE_SCREEN_DATA.oamTimings[1].stage = 0;
+        TITLE_SCREEN_DATA.oamTimings[1].timer = 0;
+    }
+
+    TitleScreenUpdateAnimatedPalette();
+    TitleScreenProcessOam();
+    TitleScreenCallProcessOam();
+    DMA3_COPY_32(gOamData, OAM_BASE, OAM_SIZE / sizeof(u32));
+
+    sSavedTitleScreenData = TITLE_SCREEN_DATA;
+
+    /* Restore FileSelectData head, gOamData, and engine */
+    TITLE_SCREEN_DATA = sSavedFileSelectHead;
+    for (i = 0; i < 128; i++)
+        gOamData[i] = sSavedFileSelectOam[i];
+    gNextOamSlot = savedNextOamSlot;
+    gOamXOffset_NonGameplay = savedOamX;
+    gOamYOffset_NonGameplay = savedOamY;
+
+    nds_hal_set_engine(prevEngine);
+}
+#endif
 
 /**
  * @brief 776fc | d0 | Title screen V-blank code

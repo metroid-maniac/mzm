@@ -580,12 +580,9 @@ static u8 IntroExterminate(void)
     {
         case 0:
 #if defined(NDS) || defined(DUAL_MODE)
-            /* Clear tile 0 and story-text tile region (0x7000..0x7FFF) so expanded intro BG tiles never leak onto BG1 */
-            if (IS_NDS())
-            {
-                BitFill(3, 0, VRAM_BASE, 0x20, 32);
-                BitFill(3, 0, VRAM_BASE + 0x7000, 0x1000, 32);
-            }
+            /* Clear tile 0 and story-text tile region (0x7000..0x7FFF) so previous intro BG tiles never leak onto BG1 (also needed when dual ROM runs in GBA mode) */
+            BitFill(3, 0, VRAM_BASE, 0x20, 32);
+            BitFill(3, 0, VRAM_BASE + 0x7000, 0x1000, 32);
 #endif
             INTRO_DATA.dispcnt = DCNT_OBJ;
             if (gLanguage != LANGUAGE_ENGLISH)
@@ -752,8 +749,8 @@ static u8 IntroViewOfZebes(void)
             DMA3_COPY_16(sIntroViewOfZebesPal, PALRAM_OBJ, ARRAY_SIZE(sIntroViewOfZebesPal));
 #endif // REGION_EU
 #if defined(NDS) || defined(DUAL_MODE)
-            /* Keep 256px-wide Zebes tilemap aligned to x=0..255 on NDS (HOFS = 8 - 8 = 0) with no left/right wrap */
-            gBg0XPosition = IS_NDS() ? 8 : QUARTER_BLOCK_SIZE;
+            /* Keep 256px-wide Zebes tilemap aligned to x=0..255 on NDS wide mode (HOFS = 8 - 8 = 0) with no left/right wrap */
+            gBg0XPosition = IS_NDS_WIDE() ? 8 : QUARTER_BLOCK_SIZE;
 #else
             gBg0XPosition = QUARTER_BLOCK_SIZE;
 #endif
@@ -775,7 +772,7 @@ static u8 IntroViewOfZebes(void)
     }
 
 #if defined(NDS) || defined(DUAL_MODE)
-    if (!IS_NDS() && INTRO_DATA.unk_A++ > 4)
+    if (!IS_NDS_WIDE() && INTRO_DATA.unk_A++ > 4)
 #else
     if (INTRO_DATA.unk_A++ > 4)
 #endif
@@ -810,11 +807,8 @@ static u8 IntroDefeat(void)
     {
         case 0:
 #if defined(NDS) || defined(DUAL_MODE)
-            if (IS_NDS())
-            {
-                BitFill(3, 0, VRAM_BASE, 0x20, 32);
-                BitFill(3, 0, VRAM_BASE + 0x7000, 0x1000, 32);
-            }
+            BitFill(3, 0, VRAM_BASE, 0x20, 32);
+            BitFill(3, 0, VRAM_BASE + 0x7000, 0x1000, 32);
 #endif
             LZ77UncompVram(sIntroTextAndShipFlyingInGfx, VRAM_OBJ);
             if (gLanguage != LANGUAGE_ENGLISH)
@@ -882,8 +876,8 @@ static u8 IntroMotherBrain(void)
             LZ77UncompVram(sIntroMotherBrainTileTable, VRAM_BASE + 0x8000);
             gBg0XPosition = 0;
 #if defined(NDS) || defined(DUAL_MODE)
-            /* 256px tall Mother Brain on 192px NDS screen: scroll VOFS 64->0 (gBg0YPosition 0x50->0x10) with zero wrap */
-            gBg0YPosition = IS_NDS() ? 0x50 : 0x60;
+            /* 256px tall Mother Brain on 192px NDS wide screen: scroll VOFS 64->0 (gBg0YPosition 0x50->0x10) with zero wrap */
+            gBg0YPosition = IS_NDS_WIDE() ? 0x50 : 0x60;
 #else
             gBg0YPosition = 0x60;
 #endif
@@ -912,7 +906,7 @@ static u8 IntroMotherBrain(void)
     }
 
 #if defined(NDS) || defined(DUAL_MODE)
-    if (INTRO_DATA.timer > TWO_THIRD_SECOND && gBg0YPosition > (IS_NDS() ? 0x10 : 0))
+    if (INTRO_DATA.timer > TWO_THIRD_SECOND && gBg0YPosition > (IS_NDS_WIDE() ? 0x10 : 0))
 #else
     if (INTRO_DATA.timer > TWO_THIRD_SECOND && gBg0YPosition != 0)
 #endif

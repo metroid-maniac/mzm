@@ -164,11 +164,19 @@ extern const u32 sMotherShipExplodingFlashGfx[2588];
 extern const u32 sMotherShipExplodingFlashTileTable[561];
 extern const u32 sMotherShipBlowingUpExplosionsGfx[1761];
 
+#if defined(NDS) || defined(DUAL_MODE)
+extern const u32 sTourianEscapeSamusInHerShipSuitGfx[];
+extern const u32 sTourianEscapeSamusInHerShipSuitTileTable[];
+extern const u32 sTourianEscapeSamusInHerShipSuitlessGfx[4280];
+extern const u32 sTourianEscapeSamusInHerShipSuitlessTileTable[];
+extern const u32 sTourianEscapeSamusInHerShipSuitlessEyesOpenedTileTable[];
+#else
 extern const u32 sTourianEscapeSamusInHerShipSuitGfx[3108];
 extern const u32 sTourianEscapeSamusInHerShipSuitTileTable[368];
 extern const u32 sTourianEscapeSamusInHerShipSuitlessGfx[4280];
 extern const u32 sTourianEscapeSamusInHerShipSuitlessTileTable[368];
 extern const u32 sTourianEscapeSamusInHerShipSuitlessEyesOpenedTileTable[368];
+#endif
 
 extern const u32 sTourianEscapeZebesGfx[3442];
 extern const u32 sTourianEscapeZebesTileTable[577];
@@ -177,12 +185,21 @@ extern const u32 sTourianEscapeZebesExplodingShipAndExplosionsGfx[1297];
 
 extern const u32 sTourianEscapeSamusChasedBackgroundGfx[5470];
 extern const u32 sTourianEscapeSamusChasedBackgroundTileTable[577];
+#if defined(NDS) || defined(DUAL_MODE)
+extern const u32 sTourianEscapeSamusSurroundedBackgroundGfx[];
+extern const u32 sTourianEscapeSamusSurroundedBackgroundTileTable[551];
+
+extern const u32 sTourianEscapeSamusSamusInHerShipLookingGfx[4090];
+extern const u32 sTourianEscapeSamusSamusInHerShipLookingLeftTileTable[];
+extern const u32 sTourianEscapeSamusSamusInHerShipLookingRightTileTable[];
+#else
 extern const u32 sTourianEscapeSamusSurroundedBackgroundGfx[2337];
 extern const u32 sTourianEscapeSamusSurroundedBackgroundTileTable[551];
 
 extern const u32 sTourianEscapeSamusSamusInHerShipLookingGfx[4090];
 extern const u32 sTourianEscapeSamusSamusInHerShipLookingLeftTileTable[368];
 extern const u32 sTourianEscapeSamusSamusInHerShipLookingRightTileTable[368];
+#endif
 
 extern const u32 sTourianEscape_49cb90[3064];
 extern const u32 sTourianEscape_49fb70[113];
@@ -209,7 +226,11 @@ extern const u32 sTourianEscapeSamusLookingAtSkyGfx[4060];
 extern const u32 sTourianEscapeSamusLookingAtSkyTopTileTable[430];
 extern const u32 sTourianEscapeSamusLookingAtSkyBottomTileTable[185];
 
+#if defined(NDS) || defined(DUAL_MODE)
+extern const u32 sTourianEscapeSamusLookingAtMotherShipGfx[];
+#else
 extern const u32 sTourianEscapeSamusLookingAtMotherShipGfx[2153];
+#endif
 extern const u32 sTourianEscapeSamusLookingAtMotherShipTileTable[577];
 extern const u32 sTourianEscapeSamusLookingAtMotherShipMotherShipGfx[3112];
 extern const u32 sTourianEscapeSamusLookingAtMotherShipMotherShipTileTable[577];

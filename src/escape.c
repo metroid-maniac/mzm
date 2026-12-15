@@ -109,8 +109,13 @@ void EscapeStart(void)
 
     // Escape timer uses absolute position, which isn't converted to pixel coordinates when drawing,
     // hence pixel coordinates are used when creating it
+#if defined(NDS) || defined(DUAL_MODE)
+    ParticleSet(SUB_PIXEL_TO_PIXEL(EIGHTH_BLOCK_SIZE) + ((IS_NDS() && NDS_TOP_IS_GBA()) ? VIEWPORT_OFFSET_Y : 0),
+        SUB_PIXEL_TO_PIXEL(BLOCK_SIZE * 8 + THREE_QUARTER_BLOCK_SIZE + PIXEL_SIZE) + VIEWPORT_OFFSET_X, PE_ESCAPE);
+#else
     ParticleSet(SUB_PIXEL_TO_PIXEL(EIGHTH_BLOCK_SIZE),
         SUB_PIXEL_TO_PIXEL(BLOCK_SIZE * 8 + THREE_QUARTER_BLOCK_SIZE + PIXEL_SIZE) + VIEWPORT_OFFSET_X, PE_ESCAPE);
+#endif
 }
 
 /**

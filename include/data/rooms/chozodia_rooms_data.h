@@ -28,7 +28,7 @@ extern const u8 sChozodia_2_Bg0[23];
 extern const u8 sChozodia_1_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sChozodia_3_Clipdata[258];
 extern const u8 sChozodia_3_Bg2[370];
-extern const u8 sChozodia_3_Bg1[725];
+extern const u8 sChozodia_3_Bg1[];
 extern const struct SpriteSpawn sChozodia_3_SpriteLayer0[8];
 extern const u8 sChozodia_3_Bg0[17];
 
@@ -93,9 +93,9 @@ extern const struct SpriteSpawn sChozodia_12_SpriteLayer0[3];
 extern const u8 sChozodia_9_Scrolls[SCROLL_DATA_SIZE(5)];
 extern const u8 sChozodia_13_Clipdata[680];
 extern const struct SpriteSpawn sChozodia_13_SpriteLayer2[4];
-extern const u8 sChozodia_13_Bg2[1468];
+extern const u8 sChozodia_13_Bg2[];
 extern const struct SpriteSpawn sChozodia_13_SpriteLayer1[8];
-extern const u8 sChozodia_13_Bg1[1694];
+extern const u8 sChozodia_13_Bg1[];
 extern const struct SpriteSpawn sChozodia_13_SpriteLayer0[3];
 extern const u8 sChozodia_13_Bg0[187];
 
@@ -103,7 +103,7 @@ extern const u8 sChozodia_10_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sChozodia_14_Clipdata[286];
 extern const u8 sChozodia_14_Bg2[368];
 extern const struct SpriteSpawn sChozodia_14_SpriteLayer1[6];
-extern const u8 sChozodia_14_Bg1[776];
+extern const u8 sChozodia_14_Bg1[];
 extern const struct SpriteSpawn sChozodia_14_SpriteLayer0[3];
 extern const u8 sChozodia_14_Bg0[185];
 
@@ -122,7 +122,7 @@ extern const u8 sChozodia_16_Bg0[16];
 
 extern const u8 sChozodia_11_Scrolls[SCROLL_DATA_SIZE(1)];
 extern const u8 sChozodia_17_Clipdata[145];
-extern const u8 sChozodia_17_Bg2[271];
+extern const u8 sChozodia_17_Bg2[];
 extern const struct SpriteSpawn sChozodia_17_SpriteLayer1[2];
 extern const u8 sChozodia_17_Bg1[364];
 extern const struct SpriteSpawn sChozodia_17_SpriteLayer0[2];
@@ -138,8 +138,8 @@ extern const u8 sChozodia_18_Bg0[17];
 
 extern const u8 sChozodia_13_Scrolls[SCROLL_DATA_SIZE(1)];
 extern const u8 sChozodia_19_Clipdata[165];
-extern const u8 sChozodia_19_Bg2[395];
-extern const u8 sChozodia_19_Bg1[371];
+extern const u8 sChozodia_19_Bg2[];
+extern const u8 sChozodia_19_Bg1[];
 extern const struct SpriteSpawn sChozodia_19_SpriteLayer0[2];
 extern const u8 sChozodia_19_Bg0[185];
 
@@ -165,7 +165,7 @@ extern const u8 sChozodia_22_Bg0[95];
 extern const u8 sChozodia_15_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sChozodia_23_Clipdata[401];
 extern const u8 sChozodia_23_Bg2[401];
-extern const u8 sChozodia_23_Bg1[1441];
+extern const u8 sChozodia_23_Bg1[];
 extern const struct SpriteSpawn sChozodia_23_SpriteLayer0[4];
 extern const u8 sChozodia_23_Bg0[15];
 
@@ -286,7 +286,7 @@ extern const struct SpriteSpawn sChozodia_41_SpriteLayer0[2];
 extern const u8 sChozodia_27_Scrolls[SCROLL_DATA_SIZE(3)];
 extern const u8 sChozodia_42_Clipdata[184];
 extern const u8 sChozodia_42_Bg2[569];
-extern const u8 sChozodia_42_Bg1[305];
+extern const u8 sChozodia_42_Bg1[];
 extern const struct SpriteSpawn sChozodia_42_SpriteLayer0[2];
 
 extern const u8 sChozodia_43_Clipdata[105];
@@ -308,7 +308,7 @@ extern const struct SpriteSpawn sChozodia_45_SpriteLayer0[1];
 
 extern const u8 sChozodia_46_Clipdata[83];
 extern const u8 sChozodia_46_Bg2[230];
-extern const u8 sChozodia_46_Bg1[207];
+extern const u8 sChozodia_46_Bg1[];
 extern const struct SpriteSpawn sChozodia_46_SpriteLayer0[2];
 extern const u8 sChozodia_46_Bg0[66];
 
@@ -338,7 +338,7 @@ extern const u8 sChozodia_50_Bg1[171];
 extern const struct SpriteSpawn sChozodia_50_SpriteLayer0[1];
 
 extern const u8 sChozodia_51_Clipdata[449];
-extern const u8 sChozodia_51_Bg2[1632];
+extern const u8 sChozodia_51_Bg2[];
 extern const struct SpriteSpawn sChozodia_51_SpriteLayer1[8];
 extern const u8 sChozodia_51_Bg1[999];
 extern const struct SpriteSpawn sChozodia_51_SpriteLayer0[7];
@@ -354,7 +354,7 @@ extern const u8 sChozodia_34_Scrolls[SCROLL_DATA_SIZE(1)];
 extern const u8 sChozodia_53_Clipdata[162];
 extern const u8 sChozodia_53_Bg2[495];
 extern const struct SpriteSpawn sChozodia_53_SpriteLayer1[3];
-extern const u8 sChozodia_53_Bg1[561];
+extern const u8 sChozodia_53_Bg1[];
 extern const struct SpriteSpawn sChozodia_53_SpriteLayer0[5];
 
 extern const u8 sChozodia_35_Scrolls[SCROLL_DATA_SIZE(2)];
@@ -385,7 +385,7 @@ extern const u8 sChozodia_57_Bg0[456];
 
 extern const u8 sChozodia_58_Clipdata[138];
 extern const u8 sChozodia_58_Bg2[428];
-extern const u8 sChozodia_58_Bg1[320];
+extern const u8 sChozodia_58_Bg1[];
 extern const struct SpriteSpawn sChozodia_58_SpriteLayer0[6];
 extern const u8 sChozodia_58_Bg0[88];
 
@@ -448,32 +448,32 @@ extern const struct SpriteSpawn sChozodia_68_SpriteLayer0[1];
 extern const u8 sChozodia_41_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sChozodia_69_Clipdata[157];
 extern const u8 sChozodia_69_Bg2[497];
-extern const u8 sChozodia_69_Bg1[435];
+extern const u8 sChozodia_69_Bg1[];
 extern const struct SpriteSpawn sChozodia_69_SpriteLayer0[2];
 extern const u8 sChozodia_69_Bg0[91];
 
 extern const u8 sChozodia_70_Clipdata[126];
 extern const u8 sChozodia_70_Bg2[56];
-extern const u8 sChozodia_70_Bg1[223];
+extern const u8 sChozodia_70_Bg1[];
 extern const struct SpriteSpawn sChozodia_70_SpriteLayer0[1];
 extern const u8 sChozodia_70_Bg0[56];
 
 extern const u8 sChozodia_42_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sChozodia_71_Clipdata[186];
 extern const u8 sChozodia_71_Bg2[499];
-extern const u8 sChozodia_71_Bg1[727];
+extern const u8 sChozodia_71_Bg1[];
 extern const struct SpriteSpawn sChozodia_71_SpriteLayer0[19];
 extern const u8 sChozodia_71_Bg0[17];
 
 extern const u8 sChozodia_43_Scrolls[SCROLL_DATA_SIZE(1)];
 extern const u8 sChozodia_72_Clipdata[106];
-extern const u8 sChozodia_72_Bg2[95];
+extern const u8 sChozodia_72_Bg2[];
 extern const u8 sChozodia_72_Bg1[112];
 extern const struct SpriteSpawn sChozodia_72_SpriteLayer0[2];
 
 extern const u8 sChozodia_73_Clipdata[143];
 extern const u8 sChozodia_73_Bg2[139];
-extern const u8 sChozodia_73_Bg1[450];
+extern const u8 sChozodia_73_Bg1[];
 extern const struct SpriteSpawn sChozodia_73_SpriteLayer0[4];
 extern const u8 sChozodia_73_Bg0[108];
 
@@ -495,7 +495,7 @@ extern const struct SpriteSpawn sChozodia_76_SpriteLayer0[2];
 
 extern const u8 sChozodia_44_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sChozodia_77_Clipdata[251];
-extern const u8 sChozodia_77_Bg2[436];
+extern const u8 sChozodia_77_Bg2[];
 extern const u8 sChozodia_77_Bg1[502];
 extern const struct SpriteSpawn sChozodia_77_SpriteLayer0[3];
 
@@ -547,7 +547,7 @@ extern const u8 sChozodia_84_Bg0[119];
 extern const u8 sChozodia_51_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sChozodia_85_Clipdata[423];
 extern const u8 sChozodia_85_Bg2[401];
-extern const u8 sChozodia_85_Bg1[1438];
+extern const u8 sChozodia_85_Bg1[];
 extern const struct SpriteSpawn sChozodia_85_SpriteLayer0[4];
 
 extern const u8 sChozodia_52_Scrolls[SCROLL_DATA_SIZE(1)];
@@ -604,7 +604,7 @@ extern const u8 sChozodia_94_Bg0[60];
 
 extern const u8 sChozodia_57_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sChozodia_95_Clipdata[572];
-extern const u8 sChozodia_95_Bg1[971];
+extern const u8 sChozodia_95_Bg1[];
 extern const struct SpriteSpawn sChozodia_95_SpriteLayer0[6];
 
 extern const u8 sChozodia_96_Clipdata[222];
@@ -642,7 +642,7 @@ extern const u8 sChozodia_Bg3_5[848];
 extern const u8 sChozodia_Bg3_6[1064];
 extern const u8 sChozodia_Bg3_7[788];
 extern const u8 sChozodia_Bg3_8[1364];
-extern const u8 sChozodia_Bg3_9[1040];
-extern const u8 sChozodia_Bg3_10[676];
+extern const u8 sChozodia_Bg3_9[];
+extern const u8 sChozodia_Bg3_10[];
 
 #endif /* CHOZODIA_ROOMS_DATA_H */

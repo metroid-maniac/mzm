@@ -1,6 +1,11 @@
 #include <nds.h>
 #include <stdio.h>
 #include <string.h>
+#ifndef DUAL_MODE
+#include <fat.h>
+#include <fcntl.h>
+#include <unistd.h>
+#endif
 #ifdef DUAL_MODE
 #include "dual_ipc.h"
 #endif
@@ -13,6 +18,13 @@ u8 gNdsSram[32 * 1024]   __attribute__((aligned(4)));
 
 #define NDS_SCREEN_OFFSET_X 8
 #define NDS_SCREEN_OFFSET_Y 16
+#define NDS_BORDER_OAM_COUNT        14u
+#define NDS_CUSTOM_BORDER_OAM_COUNT 26u
+#define NDS_ENGINE_MAIN 0u
+#define NDS_ENGINE_SUB  1u
+
+void nds_hal_release_vram_d_to_sub_sprite(void);
+u16 nds_io_write16(void *addr, u16 val);
 
 /* Upstream MZM interrupt callbacks */
 extern void CallbackCallVblank(void);
@@ -123,9 +135,438 @@ void nds_main_screen_set_undim_scanline(u16 y)
 }
 
 extern u16 gMainGameMode;
+extern u8 gNdsFileSelectOnSub;
+extern u8 gNdsTopScreenMode;
+extern u8 gNdsTouchScreenMode;
 
 static u8 sNdsMode3Bg3Active = 0u;
 static u16 sNdsMode3GameMode = 0xFFFFu;
+static u8 sVramDClaimedForMain __attribute__((section(".dtcm"))) = 0u;
+
+#ifndef DUAL_MODE
+/* Custom 15-bit 256x192 border bitmaps packed as 26 1D bitmap sprites (21,504 bytes = 0x5400 each):
+ *   0.. 7: Top bar    (8 x 32x16 = 8192 bytes, tileNum 288 + i*8)
+ *   8..15: Bottom bar (8 x 32x16 = 8192 bytes, tileNum 352 + (i-8)*8)
+ *  16..20: Left bar   (5 x  8x32 = 2560 bytes, tileNum 416 + (i-16)*4)
+ *  21..25: Right bar  (5 x  8x32 = 2560 bytes, tileNum 436 + (i-21)*4)
+ */
+#define NDS_CUSTOM_BORDER_PIXELS (8u * 32u * 16u * 2u + 5u * 8u * 32u * 2u)
+#define NDS_CUSTOM_BORDER_BYTES  (NDS_CUSTOM_BORDER_PIXELS * 2u)
+/* Store Touch custom border (21 KB) in unused VRAM_H_LCD (32 KB @ 0x06898000),
+ * and Top custom border (21 KB) directly in Main OBJ VRAM_E (0x06409000) -> 0 bytes of Main RAM BSS! */
+#define NDS_CUSTOM_TOUCH_STORE   ((u16 *)0x06898000u)
+static u8 sCustomTopLoaded = 0u;
+static u8 sCustomTouchLoaded = 0u;
+
+static u16 bmp_read_le16(const u8 *p)
+{
+    return (u16)((u16)p[0] | ((u16)p[1] << 8));
+}
+
+static u32 bmp_read_le32(const u8 *p)
+{
+    return (u32)p[0] | ((u32)p[1] << 8) | ((u32)p[2] << 16) | ((u32)p[3] << 24);
+}
+
+static int open_custom_bmp(const char *romPath, const char *suffix)
+{
+    static const char * const sPrefixes[4] = {
+        "mzm_nds", "/mzm_nds", "fat:/mzm_nds", "sd:/mzm_nds"
+    };
+    char pathBuf[256];
+    size_t slen = strlen(suffix);
+    u32 i;
+    int fd;
+
+    if (romPath != NULL && romPath[0] != '\0')
+    {
+        size_t len = strlen(romPath);
+        if (len >= 4 && romPath[len - 4] == '.' &&
+            (romPath[len - 3] == 'n' || romPath[len - 3] == 'N') &&
+            (romPath[len - 2] == 'd' || romPath[len - 2] == 'D') &&
+            (romPath[len - 1] == 's' || romPath[len - 1] == 'S'))
+        {
+            len -= 4;
+        }
+        if (len + slen < sizeof(pathBuf))
+        {
+            memcpy(pathBuf, romPath, len);
+            memcpy(pathBuf + len, suffix, slen + 1);
+            fd = open(pathBuf, O_RDONLY);
+            if (fd >= 0)
+                return fd;
+        }
+    }
+
+    for (i = 0; i < 4; i++)
+    {
+        size_t plen = strlen(sPrefixes[i]);
+        memcpy(pathBuf, sPrefixes[i], plen);
+        memcpy(pathBuf + plen, suffix, slen + 1);
+        fd = open(pathBuf, O_RDONLY);
+        if (fd >= 0)
+            return fd;
+    }
+    return -1;
+}
+
+static u8 nds_load_custom_border_bmp(const char *romPath, const char *suffix, u16 *dst)
+{
+    u8 hdr[70];
+    u16 rowBuf[256];
+    u32 bfOffBits, biSize, biCompression;
+    s32 biWidth, biHeight;
+    u16 biPlanes, biBitCount;
+    u8 fmt = 0u; /* 0 = X1R5G5B5 (standard 15-bit BMP), 1 = X1B5G5R5, 2 = RGB565 */
+    u32 rowIdx;
+    int fd;
+
+    fd = open_custom_bmp(romPath, suffix);
+    if (fd < 0)
+        return 0u;
+
+    memset(hdr, 0, sizeof(hdr));
+    if (read(fd, hdr, sizeof(hdr)) < 54)
+    {
+        close(fd);
+        return 0u;
+    }
+
+    if (hdr[0] != 'B' || hdr[1] != 'M')
+    {
+        close(fd);
+        return 0u;
+    }
+
+    bfOffBits     = bmp_read_le32(hdr + 10);
+    biSize        = bmp_read_le32(hdr + 14);
+    biWidth       = (s32)bmp_read_le32(hdr + 18);
+    biHeight      = (s32)bmp_read_le32(hdr + 22);
+    biPlanes      = bmp_read_le16(hdr + 26);
+    biBitCount    = bmp_read_le16(hdr + 28);
+    biCompression = bmp_read_le32(hdr + 30);
+
+    if (biSize < 40u || biWidth != 256 || (biHeight != 192 && biHeight != -192) ||
+        biPlanes != 1u || biBitCount != 16u)
+    {
+        close(fd);
+        return 0u;
+    }
+
+    if (biCompression == 0u)
+    {
+        fmt = 0u;
+    }
+    else if (biCompression == 3u)
+    {
+        u32 rMask = bmp_read_le32(hdr + 54);
+        u32 gMask = bmp_read_le32(hdr + 58);
+        u32 bMask = bmp_read_le32(hdr + 62);
+        if (rMask == 0x7C00u && gMask == 0x03E0u && bMask == 0x001Fu)
+            fmt = 0u;
+        else if (rMask == 0x001Fu && gMask == 0x03E0u && bMask == 0x7C00u)
+            fmt = 1u;
+        else if (rMask == 0xF800u && gMask == 0x07E0u && bMask == 0x001Fu)
+            fmt = 2u;
+        else
+        {
+            close(fd);
+            return 0u;
+        }
+    }
+    else
+    {
+        close(fd);
+        return 0u;
+    }
+
+    if (lseek(fd, (off_t)bfOffBits, SEEK_SET) != (off_t)bfOffBits)
+    {
+        close(fd);
+        return 0u;
+    }
+
+    for (rowIdx = 0; rowIdx < 192u; rowIdx++)
+    {
+        u32 got = 0u;
+        u32 sy = (biHeight > 0) ? (191u - rowIdx) : rowIdx;
+        u32 x;
+
+        while (got < sizeof(rowBuf))
+        {
+            ssize_t n = read(fd, (u8 *)rowBuf + got, sizeof(rowBuf) - got);
+            if (n <= 0)
+            {
+                close(fd);
+                return 0u;
+            }
+            got += (u32)n;
+        }
+
+        if (sy < 16u || sy >= 176u)
+        {
+            u32 baseOff = (sy < 16u) ? 0u : 4096u;
+            u32 ly = (sy < 16u) ? sy : (sy - 176u);
+            for (x = 0; x < 256u; x++)
+            {
+                u16 raw = rowBuf[x];
+                u16 ndsPx;
+                if (fmt == 0u)
+                    ndsPx = (u16)(0x8000u | ((raw & 0x001Fu) << 10) | (raw & 0x03E0u) | ((raw >> 10) & 0x001Fu));
+                else if (fmt == 1u)
+                    ndsPx = (u16)(0x8000u | (raw & 0x7FFFu));
+                else
+                    ndsPx = (u16)(0x8000u | ((raw & 0x001Fu) << 10) | ((raw >> 1) & 0x03E0u) | ((raw >> 11) & 0x001Fu));
+                dst[baseOff + (x >> 5) * 512u + ly * 32u + (x & 31u)] = ndsPx;
+            }
+        }
+        else
+        {
+            u32 relY = sy - 16u;
+            u32 seg = relY >> 5;
+            u32 ly = relY & 31u;
+            for (x = 0; x < 8u; x++)
+            {
+                u16 rawL = rowBuf[x];
+                u16 rawR = rowBuf[248u + x];
+                u16 pxL, pxR;
+                if (fmt == 0u)
+                {
+                    pxL = (u16)(0x8000u | ((rawL & 0x001Fu) << 10) | (rawL & 0x03E0u) | ((rawL >> 10) & 0x001Fu));
+                    pxR = (u16)(0x8000u | ((rawR & 0x001Fu) << 10) | (rawR & 0x03E0u) | ((rawR >> 10) & 0x001Fu));
+                }
+                else if (fmt == 1u)
+                {
+                    pxL = (u16)(0x8000u | (rawL & 0x7FFFu));
+                    pxR = (u16)(0x8000u | (rawR & 0x7FFFu));
+                }
+                else
+                {
+                    pxL = (u16)(0x8000u | ((rawL & 0x001Fu) << 10) | ((rawL >> 1) & 0x03E0u) | ((rawL >> 11) & 0x001Fu));
+                    pxR = (u16)(0x8000u | ((rawR & 0x001Fu) << 10) | ((rawR >> 1) & 0x03E0u) | ((rawR >> 11) & 0x001Fu));
+                }
+                dst[8192u + seg * 256u + ly * 8u + x] = pxL;
+                dst[9472u + seg * 256u + ly * 8u + x] = pxR;
+            }
+        }
+    }
+
+    close(fd);
+    return 1u;
+}
+
+static void nds_custom_border_upload_vram(u32 vramAddr, const u16 *src)
+{
+    const u32 *s32 = (const u32 *)src;
+    vu32 *d32 = (vu32 *)vramAddr;
+    u32 i;
+    for (i = 0; i < (NDS_CUSTOM_BORDER_BYTES / 4u); i++)
+        d32[i] = s32[i];
+}
+
+static void nds_custom_border_init(const char *romPath)
+{
+    if (!nds_vrom_is_dldi())
+        fatInit(4, true);
+
+    vramSetBankH(VRAM_H_LCD);
+
+    sCustomTopLoaded = nds_load_custom_border_bmp(romPath, ".top.bmp", (u16 *)0x06409000u);
+
+    sCustomTouchLoaded = nds_load_custom_border_bmp(romPath, ".touch.bmp", NDS_CUSTOM_TOUCH_STORE);
+    if (sCustomTouchLoaded)
+        nds_custom_border_upload_vram(0x06609000u, NDS_CUSTOM_TOUCH_STORE);
+}
+
+u8 nds_custom_border_is_loaded(u8 engine)
+{
+    return engine ? sCustomTouchLoaded : sCustomTopLoaded;
+}
+
+void nds_custom_border_render_sub_bg3(u16 *vramDst)
+{
+    const u16 *src = NDS_CUSTOM_TOUCH_STORE;
+    u32 y, x;
+    /* Clear center 240x160 to 0x0000 (transparent) and unpack 26 custom border sprites into 256x192 BG3 */
+    for (y = 0; y < 16u; y++)
+    {
+        for (x = 0; x < 256u; x++)
+            vramDst[y * 256u + x] = src[(x >> 5) * 512u + y * 32u + (x & 31u)];
+    }
+    for (y = 16u; y < 176u; y++)
+    {
+        u32 relY = y - 16u;
+        u32 seg = relY >> 5;
+        u32 ly = relY & 31u;
+        for (x = 0; x < 8u; x++)
+            vramDst[y * 256u + x] = src[8192u + seg * 256u + ly * 8u + x];
+        for (x = 8u; x < 248u; x++)
+            vramDst[y * 256u + x] = 0u;
+        for (x = 0; x < 8u; x++)
+            vramDst[y * 256u + 248u + x] = src[9472u + seg * 256u + ly * 8u + x];
+    }
+    for (y = 176u; y < 192u; y++)
+    {
+        u32 ly = y - 176u;
+        for (x = 0; x < 256u; x++)
+            vramDst[y * 256u + x] = src[4096u + (x >> 5) * 512u + ly * 32u + (x & 31u)];
+    }
+}
+#endif
+
+u8 nds_hal_is_engine_custom(u8 engine)
+{
+#ifndef DUAL_MODE
+    if (engine)
+        return (gNdsTouchScreenMode == 3u && sCustomTouchLoaded) ? 1u : 0u;
+    return (gNdsTopScreenMode == 2u && sCustomTopLoaded) ? 1u : 0u;
+#else
+    (void)engine;
+    return 0u;
+#endif
+}
+
+u8 nds_hal_is_engine_gba(u8 engine)
+{
+    if (engine)
+        return (gNdsTouchScreenMode == 1u || gNdsTouchScreenMode == 3u) ? 1u : 0u;
+    return (gNdsTopScreenMode != 0u) ? 1u : 0u;
+}
+
+u32 nds_border_oam_count(u8 engine)
+{
+    if (!nds_hal_is_engine_gba(engine))
+        return 0u;
+    if (nds_hal_is_engine_custom(engine) && !(engine && sVramDClaimedForMain))
+        return NDS_CUSTOM_BORDER_OAM_COUNT;
+    return NDS_BORDER_OAM_COUNT;
+}
+
+#ifdef DUAL_MODE
+u8 nds_hal_is_current_engine_wide_impl(void)
+#else
+u8 nds_hal_is_current_engine_wide(void)
+#endif
+{
+    return nds_hal_is_engine_gba(sNdsTargetEngine) ? 0u : 1u;
+}
+
+u8 nds_hal_is_vram_d_claimed(void)
+{
+    return sVramDClaimedForMain;
+}
+
+static void nds_border_fill_vram(u32 vramAddr)
+{
+    vu32 *dst = (vu32 *)vramAddr;
+    u32 i;
+    /* 4096 bytes = 64x32 or 32x64 16-bit direct color bitmap of 0x8000 (opaque pure black) */
+    for (i = 0; i < (4096u / 4u); i++)
+        dst[i] = 0x80008000u;
+}
+
+/* 14 high-priority pure black 1D Bitmap OBJs covering 256x192 outside centered 240x160 [8..247]x[16..175]:
+ *  0.. 3: Top bar    (64x32 at y=240/-16, x=0,64,128,192 -> covers y=0..15, x=0..255)
+ *  4.. 7: Bottom bar (64x32 at y=176,     x=0,64,128,192 -> covers y=176..191, x=0..255)
+ *  8..10: Left bar   (32x64 at x=488/-24, y=16,80,144    -> covers x=0..7, y=16..175)
+ * 11..13: Right bar  (32x64 at x=248,     y=16,80,144    -> covers x=248..255, y=16..175)
+ */
+static const u16 sNdsBorderOamAttr01[NDS_BORDER_OAM_COUNT][2] = {
+    { 0x4C00u | 240u, 0xC000u |   0u },
+    { 0x4C00u | 240u, 0xC000u |  64u },
+    { 0x4C00u | 240u, 0xC000u | 128u },
+    { 0x4C00u | 240u, 0xC000u | 192u },
+    { 0x4C00u | 176u, 0xC000u |   0u },
+    { 0x4C00u | 176u, 0xC000u |  64u },
+    { 0x4C00u | 176u, 0xC000u | 128u },
+    { 0x4C00u | 176u, 0xC000u | 192u },
+    { 0x8C00u |  16u, 0xC000u | 488u },
+    { 0x8C00u |  80u, 0xC000u | 488u },
+    { 0x8C00u | 144u, 0xC000u | 488u },
+    { 0x8C00u |  16u, 0xC000u | 248u },
+    { 0x8C00u |  80u, 0xC000u | 248u },
+    { 0x8C00u | 144u, 0xC000u | 248u },
+};
+
+#ifndef DUAL_MODE
+static const u16 sNdsCustomBorderOam[NDS_CUSTOM_BORDER_OAM_COUNT][3] = {
+    /* Top bar: 8 x 32x16 (Horizontal, size 2) at y=0, x=0..224, tileNum=288..344 */
+    { 0x4C00u |   0u, 0x8000u |   0u, 0xF000u | 288u },
+    { 0x4C00u |   0u, 0x8000u |  32u, 0xF000u | 296u },
+    { 0x4C00u |   0u, 0x8000u |  64u, 0xF000u | 304u },
+    { 0x4C00u |   0u, 0x8000u |  96u, 0xF000u | 312u },
+    { 0x4C00u |   0u, 0x8000u | 128u, 0xF000u | 320u },
+    { 0x4C00u |   0u, 0x8000u | 160u, 0xF000u | 328u },
+    { 0x4C00u |   0u, 0x8000u | 192u, 0xF000u | 336u },
+    { 0x4C00u |   0u, 0x8000u | 224u, 0xF000u | 344u },
+    /* Bottom bar: 8 x 32x16 (Horizontal, size 2) at y=176, x=0..224, tileNum=352..408 */
+    { 0x4C00u | 176u, 0x8000u |   0u, 0xF000u | 352u },
+    { 0x4C00u | 176u, 0x8000u |  32u, 0xF000u | 360u },
+    { 0x4C00u | 176u, 0x8000u |  64u, 0xF000u | 368u },
+    { 0x4C00u | 176u, 0x8000u |  96u, 0xF000u | 376u },
+    { 0x4C00u | 176u, 0x8000u | 128u, 0xF000u | 384u },
+    { 0x4C00u | 176u, 0x8000u | 160u, 0xF000u | 392u },
+    { 0x4C00u | 176u, 0x8000u | 192u, 0xF000u | 400u },
+    { 0x4C00u | 176u, 0x8000u | 224u, 0xF000u | 408u },
+    /* Left bar: 5 x 8x32 (Vertical, size 1) at x=0, y=16..144, tileNum=416..432 */
+    { 0x8C00u |  16u, 0x4000u |   0u, 0xF000u | 416u },
+    { 0x8C00u |  48u, 0x4000u |   0u, 0xF000u | 420u },
+    { 0x8C00u |  80u, 0x4000u |   0u, 0xF000u | 424u },
+    { 0x8C00u | 112u, 0x4000u |   0u, 0xF000u | 428u },
+    { 0x8C00u | 144u, 0x4000u |   0u, 0xF000u | 432u },
+    /* Right bar: 5 x 8x32 (Vertical, size 1) at x=248, y=16..144, tileNum=436..452 */
+    { 0x8C00u |  16u, 0x4000u | 248u, 0xF000u | 436u },
+    { 0x8C00u |  48u, 0x4000u | 248u, 0xF000u | 440u },
+    { 0x8C00u |  80u, 0x4000u | 248u, 0xF000u | 444u },
+    { 0x8C00u | 112u, 0x4000u | 248u, 0xF000u | 448u },
+    { 0x8C00u | 144u, 0x4000u | 248u, 0xF000u | 452u },
+};
+#endif
+
+void nds_border_write_oam(vu16 *oamDst, u8 isSub, u8 hideGameSprites)
+{
+    u32 count;
+    u32 i;
+
+#ifndef DUAL_MODE
+    if (nds_hal_is_engine_custom(isSub) && !(isSub && sVramDClaimedForMain))
+    {
+        count = NDS_CUSTOM_BORDER_OAM_COUNT;
+        for (i = 0; i < count; i++)
+        {
+            oamDst[i * 4u + 0u] = sNdsCustomBorderOam[i][0];
+            oamDst[i * 4u + 1u] = sNdsCustomBorderOam[i][1];
+            oamDst[i * 4u + 2u] = sNdsCustomBorderOam[i][2];
+        }
+    }
+    else
+#endif
+    {
+        /* Priority 0, Alpha 15 (16/16 opaque), 1D Bitmap tileNum: 0 in VRAM_I (if VRAM_D claimed on Sub), else 256 (0x8000) */
+        u16 attr2 = (u16)(0xF000u | ((isSub && sVramDClaimedForMain) ? 0u : 256u));
+        count = NDS_BORDER_OAM_COUNT;
+        for (i = 0; i < count; i++)
+        {
+            oamDst[i * 4u + 0u] = sNdsBorderOamAttr01[i][0];
+            oamDst[i * 4u + 1u] = sNdsBorderOamAttr01[i][1];
+            oamDst[i * 4u + 2u] = attr2;
+        }
+    }
+
+    if (hideGameSprites)
+    {
+        for (i = count; i < 128u; i++)
+            oamDst[i * 4u + 0u] = 0x0200u;
+    }
+}
+
+void nds_hal_refresh_border(u8 engine)
+{
+    u8 prev = sNdsTargetEngine;
+    sNdsTargetEngine = engine;
+    nds_io_write16((void *)0x04000000u, engine ? sSubDispcnt : sGbaDispcnt);
+    sNdsTargetEngine = prev;
+}
 
 void nds_sub_screen_prepare_vram(void)
 {
@@ -133,7 +574,7 @@ void nds_sub_screen_prepare_vram(void)
 
     sNdsMode3Bg3Active = 0u;
     sNdsMode3GameMode = 0xFFFFu;
-    vramSetBankD(VRAM_D_SUB_SPRITE);
+    nds_hal_release_vram_d_to_sub_sprite();
     if ((*(vu32 *)0x04000000u & 7u) == 3u)
         *(vu32 *)0x04000000u &= ~7u;
 
@@ -164,21 +605,26 @@ void nds_mode3_set_active(u8 active)
     }
 }
 
-static inline u8 nds_mode3_bg3_is_active(void)
+static u8 __attribute__((noinline)) nds_mode3_bg3_is_active(void)
 {
     if (sNdsMode3Bg3Active && gMainGameMode != sNdsMode3GameMode)
-        nds_mode3_set_active(0u);
+    {
+        if (!((sNdsMode3GameMode == 2u && gMainGameMode == 3u && gNdsFileSelectOnSub) ||
+              (sNdsMode3GameMode == 3u && gMainGameMode == 2u)))
+            nds_mode3_set_active(0u);
+    }
     return (gMainGameMode == 2u || sNdsMode3Bg3Active) ? 1u : 0u;
 }
 
-void nds_sub_screen_set_enabled(u8 enabled)
+static void nds_sub_screen_set_enabled_internal(u8 enabled, u8 claimSubSprite)
 {
     u32 oldIme;
     u8 needPowerOn = 0u;
 
     if (enabled)
     {
-        vramSetBankD(VRAM_D_SUB_SPRITE);
+        if (claimSubSprite)
+            nds_hal_release_vram_d_to_sub_sprite();
 
         oldIme = *(vu32 *)0x04000208u;
         *(vu32 *)0x04000208u = 0u;
@@ -212,6 +658,16 @@ void nds_sub_screen_set_enabled(u8 enabled)
     }
 }
 
+void nds_sub_screen_set_enabled(u8 enabled)
+{
+    nds_sub_screen_set_enabled_internal(enabled, 1u);
+}
+
+void nds_sub_screen_set_enabled_bg_only(u8 enabled)
+{
+    nds_sub_screen_set_enabled_internal(enabled, 0u);
+}
+
 void nds_sub_screen_set_enabled_immediate(u8 enabled)
 {
     u32 oldIme;
@@ -219,7 +675,7 @@ void nds_sub_screen_set_enabled_immediate(u8 enabled)
     if (enabled)
     {
         u8 needPowerOn = 0u;
-        vramSetBankD(VRAM_D_SUB_SPRITE);
+        nds_hal_release_vram_d_to_sub_sprite();
 
         oldIme = *(vu32 *)0x04000208u;
         *(vu32 *)0x04000208u = 0u;
@@ -267,10 +723,37 @@ u8 nds_sub_screen_is_enabled(void)
     return sSubScreenEnabled;
 }
 
+u8 nds_sub_screen_is_fading_out(void)
+{
+    return sSubFadeOutPendingOff;
+}
+
 void nds_hal_claim_vram_d_for_title(void)
 {
-    nds_sub_screen_set_enabled_immediate(0u);
+    /* Only disable Sub screen if it is using Sub OBJ (VRAM_D); BG-only Chozo screen in VRAM_C can stay active. */
+    if (sSubScreenEnabled && (sSubDispcnt & (1u << 12)))
+        nds_sub_screen_set_enabled_immediate(0u);
     vramSetBankD(VRAM_D_MAIN_BG_0x06020000);
+    sVramDClaimedForMain = 1u;
+    /* Map VRAM_I (16 KB) to Sub Sprite 0x06600000 so Sub Engine GBA border sprites remain available during BG-only Chozo screen */
+    vramSetBankI(VRAM_I_SUB_SPRITE);
+    nds_border_fill_vram(0x06600000u);
+    if (sSubScreenEnabled && nds_hal_is_engine_gba(NDS_ENGINE_SUB))
+        nds_border_write_oam((vu16 *)0x07000400u, 1u, 1u);
+}
+
+void nds_hal_release_vram_d_to_sub_sprite(void)
+{
+    vramSetBankI(VRAM_I_LCD);
+    vramSetBankD(VRAM_D_SUB_SPRITE);
+    sVramDClaimedForMain = 0u;
+    nds_border_fill_vram(0x06608000u);
+#ifndef DUAL_MODE
+    if (sCustomTouchLoaded)
+        nds_custom_border_upload_vram(0x06609000u, NDS_CUSTOM_TOUCH_STORE);
+#endif
+    if (sSubScreenEnabled && nds_hal_is_engine_gba(NDS_ENGINE_SUB) && !(sSubDispcnt & (1u << 12)))
+        nds_border_write_oam((vu16 *)0x07000400u, 1u, 1u);
 }
 
 static void __attribute__((noinline)) nds_sub_fade_vblank_step(void)
@@ -341,15 +824,18 @@ static void __attribute__((section(".itcm"))) nds_vblank_isr(void)
 
 /* Upstream MZM state for viewport mode & bottom-screen debug display */
 extern u8 gSubGameMode1;
+extern u8 gSubGameModeStage;
 extern u16 gFrameCounter16Bit;
 
 extern u8 nds_sub_map_is_seamless_pause(void);
 
-u8 __attribute__((section(".itcm"))) nds_hal_is_native_viewport(void)
+u8 __attribute__((section(".itcm"), noinline)) nds_hal_is_native_viewport(void)
 {
     u16 mode = gMainGameMode;
-    /* GM_INGAME (4), GM_DEMO (11), and seamless pause (Main still displays native 256x192 gameplay) */
-    return (mode == 4u || mode == 11u || nds_sub_map_is_seamless_pause()) ? 1u : 0u;
+    /* GM_INGAME (4), GM_DEMO (11), seamless pause (Main still displays native 256x192 gameplay),
+     * and GM_CUTSCENE (10) pre-init fade-out (stages 0..1 still display the in-game frame) */
+    return (mode == 4u || mode == 11u || nds_sub_map_is_seamless_pause() ||
+            (mode == 10u && gSubGameModeStage < 2u)) ? 1u : 0u;
 }
 
 static void __attribute__((section(".itcm"))) nds_hblank_isr(void)
@@ -448,6 +934,10 @@ void nds_hal_init(const char *romPath)
     memset((void *)0x05000000, 0, 0x800);
     memset((void *)0x07000000, 0, 0x800);
 
+    /* Populate opaque pure-black 1D Bitmap OBJ tiles in unused upper OBJ VRAM for GBA-mode border masking */
+    nds_border_fill_vram(0x06408000u);
+    nds_border_fill_vram(0x06608000u);
+
     /* Start with Main Engine blanked in 2D mode, normal brightness; Sub Engine turned off */
     *(vu32 *)0x04000000 = (1u << 16) | (1u << 7);
     *(vu16 *)0x0400006C = 0; /* Main Engine REG_MASTER_BRIGHT = 0 */
@@ -459,6 +949,9 @@ void nds_hal_init(const char *romPath)
 
     /* Initialize Save Memory (Cartridge Flash/EEPROM on emulators, DLDI .sav on flashcarts) */
     nds_sram_init(romPath, (u8)nds_vrom_is_dldi());
+
+    /* Load optional custom 15-bit 256x192 border BMPs (<romname>.top.bmp / <romname>.touch.bmp) */
+    nds_custom_border_init(romPath);
 #else
     (void)romPath;
     nds_sram_init(NULL, 0);
@@ -588,6 +1081,12 @@ u16 __attribute__((section(".itcm"))) nds_io_write16(void *addr, u16 val)
                 u32 nds_cnt = ((u32)val & 0xFF87u) | (1u << 16);
                 if (val & (1u << 6)) /* GBA DCNT_OBJ_1D -> NDS DISPLAY_SPR_1D (bit 4) */
                     nds_cnt |= (1u << 4);
+                if (nds_hal_is_engine_gba(NDS_ENGINE_SUB) && (val & 0x1F00u))
+                {
+                    nds_cnt |= (1u << 6) | (1u << 12); /* DISPLAY_SPR_1D_BMP + DCNT_OBJ */
+                    if (!(val & (1u << 12)))
+                        nds_border_write_oam((vu16 *)0x07000400u, 1u, 1u);
+                }
                 *(vu32 *)0x04001000u = nds_cnt;
                 break;
             }
@@ -621,6 +1120,12 @@ u16 __attribute__((section(".itcm"))) nds_io_write16(void *addr, u16 val)
             /* On Title Screen (GM_TITLE == 2) or active Mode 3 scene, use NDS Mode 3 so BG3 is 8bpp bitmap in VRAM_D+B */
             if (nds_mode3_bg3_is_active() && (nds_cnt & 7u) == 0u && (nds_cnt & (1u << 11)))
                 nds_cnt |= 3u;
+            if (nds_hal_is_engine_gba(NDS_ENGINE_MAIN) && (val & 0x1F00u))
+            {
+                nds_cnt |= (1u << 6) | (1u << 12); /* DISPLAY_SPR_1D_BMP + DCNT_OBJ */
+                if (!(val & (1u << 12)))
+                    nds_border_write_oam((vu16 *)0x07000000u, 0u, 1u);
+            }
             *(vu32 *)0x04000000u = nds_cnt;
             break;
         }

@@ -43,6 +43,14 @@ void HudUpdateOam(void)
     u32 oamSlot;
     u16* dst;
     struct Equipment* pEquipment = &gEquipment;
+#if defined(NDS) || defined(DUAL_MODE)
+    s32 hudOffX = (IS_NDS() && NDS_TOP_IS_GBA()) ? VIEWPORT_OFFSET_X : 0;
+    s32 hudOffY = (IS_NDS() && NDS_TOP_IS_GBA()) ? VIEWPORT_OFFSET_Y : 0;
+    s32 minimapX = (IS_NDS() && NDS_TOP_IS_GBA())
+        ? (VIEWPORT_OFFSET_X + SCREEN_SIZE_X - SUB_PIXEL_TO_PIXEL(BLOCK_SIZE + HALF_BLOCK_SIZE + EIGHTH_BLOCK_SIZE))
+        : HUD_MINIMAP_X;
+    s32 minimapY = HUD_MINIMAP_Y + hudOffY;
+#endif
     
     oamSlot = 0;
 
@@ -52,11 +60,19 @@ void HudUpdateOam(void)
 
         // Left part of health bar
         *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+        gOamData[oamSlot].split.y = HUD_HEALTH_BAR_Y + hudOffY;
+#else
         gOamData[oamSlot].split.y = HUD_HEALTH_BAR_Y;
+#endif
         gOamData[oamSlot].split.shape = OAM_SHAPE_HORIZONTAL;
 
         *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+        gOamData[oamSlot].split.x = HUD_HEALTH_BAR_X + hudOffX;
+#else
         gOamData[oamSlot].split.x = HUD_HEALTH_BAR_X;
+#endif
         gOamData[oamSlot].split.size = OAM_SIZE_H_32x8;
         
         *dst++ = 0;
@@ -68,11 +84,19 @@ void HudUpdateOam(void)
 
         // Right part of health bar
         *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+        gOamData[oamSlot].split.y = HUD_HEALTH_BAR_Y + hudOffY;
+#else
         gOamData[oamSlot].split.y = HUD_HEALTH_BAR_Y;
+#endif
         gOamData[oamSlot].split.shape = OAM_SHAPE_HORIZONTAL;
 
         *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+        gOamData[oamSlot].split.x = HUD_HEALTH_BAR_X + 32 + hudOffX;
+#else
         gOamData[oamSlot].split.x = HUD_HEALTH_BAR_X + 32;
+#endif
         gOamData[oamSlot].split.size = OAM_SIZE_H_32x8;
         
         *dst++ = 0;
@@ -86,11 +110,19 @@ void HudUpdateOam(void)
         {
             // Left part of charge bar
             *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+            gOamData[oamSlot].split.y = HUD_CHARGE_BAR_Y + hudOffY;
+#else
             gOamData[oamSlot].split.y = HUD_CHARGE_BAR_Y;
+#endif
             gOamData[oamSlot].split.shape = OAM_SHAPE_HORIZONTAL;
             
             *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+            gOamData[oamSlot].split.x = HUD_CHARGE_BAR_X + hudOffX;
+#else
             gOamData[oamSlot].split.x = HUD_CHARGE_BAR_X;
+#endif
             gOamData[oamSlot].split.size = OAM_SIZE_H_32x8;
             
             *dst++ = 0;
@@ -102,11 +134,19 @@ void HudUpdateOam(void)
             
             // Right part of charge bar
             *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+            gOamData[oamSlot].split.y = HUD_CHARGE_BAR_Y + hudOffY;
+#else
             gOamData[oamSlot].split.y = HUD_CHARGE_BAR_Y;
+#endif
             gOamData[oamSlot].split.shape = OAM_SHAPE_HORIZONTAL;
             
             *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+            gOamData[oamSlot].split.x = HUD_CHARGE_BAR_X + 32 + hudOffX;
+#else
             gOamData[oamSlot].split.x = HUD_CHARGE_BAR_X + 32;
+#endif
             gOamData[oamSlot].split.size = OAM_SIZE_H_32x8;
             
             *dst++ = 0;
@@ -123,11 +163,19 @@ void HudUpdateOam(void)
                 // Missile digits
                 
                 *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+                gOamData[oamSlot].split.y = HUD_MISSILES_Y + hudOffY;
+#else
                 gOamData[oamSlot].split.y = HUD_MISSILES_Y;
+#endif
                 gOamData[oamSlot].split.shape = OAM_SHAPE_HORIZONTAL;
 
                 *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+                gOamData[oamSlot].split.x = HUD_MISSILES_X + hudOffX;
+#else
                 gOamData[oamSlot].split.x = HUD_MISSILES_X;
+#endif
                 gOamData[oamSlot].split.size = OAM_SIZE_H_32x8;
 
                 *dst++ = 0;
@@ -143,11 +191,19 @@ void HudUpdateOam(void)
                 // Super missile digits
 
                 *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+                gOamData[oamSlot].split.y = HUD_SUPER_MISSILES_Y + hudOffY;
+#else
                 gOamData[oamSlot].split.y = HUD_SUPER_MISSILES_Y;
+#endif
                 gOamData[oamSlot].split.shape = OAM_SHAPE_HORIZONTAL;
 
                 *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+                gOamData[oamSlot].split.x = HUD_SUPER_MISSILES_X + hudOffX;
+#else
                 gOamData[oamSlot].split.x = HUD_SUPER_MISSILES_X;
+#endif
                 gOamData[oamSlot].split.size = OAM_SIZE_H_32x8;
 
                 *dst++ = 0;
@@ -163,11 +219,19 @@ void HudUpdateOam(void)
                 // Power bomb digits
 
                 *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+                gOamData[oamSlot].split.y = HUD_POWER_BOMBS_Y + hudOffY;
+#else
                 gOamData[oamSlot].split.y = HUD_POWER_BOMBS_Y;
+#endif
                 gOamData[oamSlot].split.shape = OAM_SHAPE_HORIZONTAL;
 
                 *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+                gOamData[oamSlot].split.x = HUD_POWER_BOMBS_X + hudOffX;
+#else
                 gOamData[oamSlot].split.x = HUD_POWER_BOMBS_X;
+#endif
                 gOamData[oamSlot].split.size = OAM_SIZE_H_32x8;
 
                 *dst++ = 0;
@@ -181,11 +245,19 @@ void HudUpdateOam(void)
 
         // Minimap white square
         *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+        gOamData[oamSlot].split.y = minimapY + SUB_PIXEL_TO_PIXEL(BLOCK_SIZE);
+#else
         gOamData[oamSlot].split.y = HUD_MINIMAP_SQUARE_Y;
+#endif
         gOamData[oamSlot].split.shape = OAM_SHAPE_SQUARE;
 
         *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+        gOamData[oamSlot].split.x = minimapX + SUB_PIXEL_TO_PIXEL(HALF_BLOCK_SIZE);
+#else
         gOamData[oamSlot].split.x = HUD_MINIMAP_SQUARE_X;
+#endif
         gOamData[oamSlot].split.size = OAM_SIZE_S_8x8;
 
         *dst++ = 0;
@@ -202,11 +274,19 @@ void HudUpdateOam(void)
 
         // Minimap
         *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+        gOamData[oamSlot].split.y = minimapY;
+#else
         gOamData[oamSlot].split.y = HUD_MINIMAP_Y;
+#endif
         gOamData[oamSlot].split.shape = OAM_SHAPE_SQUARE;
 
         *dst++ = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+        gOamData[oamSlot].split.x = minimapX;
+#else
         gOamData[oamSlot].split.x = HUD_MINIMAP_X;
+#endif
         gOamData[oamSlot].split.size = OAM_SIZE_S_32x32;
 
         *dst = 0;

@@ -78,7 +78,13 @@ const struct OamArray sRidleySpawnOam[RIDLEY_SPAWN_OAM_ID_COUNT] = {
     [RIDLEY_SPAWN_OAM_ID_SAMUS] = {
         .pOam = sRidleySpawnOam_Samus,
         .preAction = OAM_ARRAY_PRE_ACTION_RESET_FRAME
+    },
+#if defined(NDS) || defined(DUAL_MODE)
+    [RIDLEY_SPAWN_OAM_ID_SAMUS_NDS] = {
+        .pOam = sRidleySpawnOam_SamusNds,
+        .preAction = OAM_ARRAY_PRE_ACTION_RESET_FRAME
     }
+#endif
 };
 
 const u16 sRidleySpawnOam_Samus_Frame0[OAM_DATA_SIZE(4)] = {
@@ -107,6 +113,32 @@ const struct FrameData sRidleySpawnOam_Samus[2] = {
     },
     [1] = FRAME_DATA_TERMINATOR
 };
+
+#if defined(NDS) || defined(DUAL_MODE)
+const u16 sRidleySpawnOam_SamusNds_Frame0[OAM_DATA_SIZE(10)] = {
+    10,
+    OAM_ENTRY(-64, -48, OAM_DIMS_64x64, OAM_NO_FLIP, 0x0, 0, 0),
+    OAM_ENTRY(0, -48, OAM_DIMS_64x64, OAM_NO_FLIP, 0x8, 0, 0),
+    /* Split bottom 64x64 pair into 64x32 rows so double-sized affine zoom never wraps past Y=256 */
+    OAM_ENTRY(-64, 16, OAM_DIMS_64x32, OAM_NO_FLIP, 0x10, 1, 0),
+    OAM_ENTRY(0, 16, OAM_DIMS_64x32, OAM_NO_FLIP, 0x18, 1, 0),
+    OAM_ENTRY(-64, 48, OAM_DIMS_64x32, OAM_NO_FLIP, 0x90, 1, 0),
+    OAM_ENTRY(0, 48, OAM_DIMS_64x32, OAM_NO_FLIP, 0x98, 1, 0),
+    /* Extended bottom 128x8 border for 256x192 NDS viewport (VRAM row 20, 0x280..0x28F) */
+    OAM_ENTRY(-64, 80, OAM_DIMS_32x8, OAM_NO_FLIP, 0x280, 1, 0),
+    OAM_ENTRY(-32, 80, OAM_DIMS_32x8, OAM_NO_FLIP, 0x284, 1, 0),
+    OAM_ENTRY(0, 80, OAM_DIMS_32x8, OAM_NO_FLIP, 0x288, 1, 0),
+    OAM_ENTRY(32, 80, OAM_DIMS_32x8, OAM_NO_FLIP, 0x28c, 1, 0)
+};
+
+const struct FrameData sRidleySpawnOam_SamusNds[2] = {
+    [0] = {
+        .pFrame = sRidleySpawnOam_SamusNds_Frame0,
+        .timer = CONVERT_SECONDS(1.f / 15)
+    },
+    [1] = FRAME_DATA_TERMINATOR
+};
+#endif
 
 const u16 sRidleySpawnOam_RidleyFlying_Frame0[OAM_DATA_SIZE(4)] = {
     4,

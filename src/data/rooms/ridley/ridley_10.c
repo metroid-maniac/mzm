@@ -21,7 +21,7 @@ const u8 sRidley_10_Bg2[14] = {
     #include "extracted/data/rooms/ridley/ridley_10_bg2.gfx.inc"
 };
 
-const u8 sRidley_10_Bg1[855] = {
+const u8 sRidley_10_Bg1[] = {
     #include "extracted/data/rooms/ridley/ridley_10_bg1.gfx.inc"
 };
 

@@ -944,8 +944,13 @@ void BlockUpdateBrokenBlockAnimation(struct BrokenBlock* pBlock)
 
     // Check is on screen, no need to update the tilemap if off screen, that can be delegated to the room tilemap update functions
     offset = SUB_PIXEL_TO_BLOCK(gBg1YPosition);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (offset - (IS_NDS() ? 2 : 4) > pBlock->yPosition || pBlock->yPosition > offset + 13)
+        return;
+#else
     if (offset - 4 > pBlock->yPosition || pBlock->yPosition > offset + 13)
         return;
+#endif
 
     offset = SUB_PIXEL_TO_BLOCK(gBg1XPosition);
     if (offset - 4 > pBlock->xPosition || pBlock->xPosition > offset + 18)
@@ -1438,8 +1443,13 @@ void BlockBrokenBlockRemoveCollision(u16 yPosition, u16 xPosition)
     gBgPointersAndDimensions.pClipDecomp[position] = 0;
     gBgPointersAndDimensions.backgrounds[1].pDecomp[position] = 0;
 
+#if defined(NDS) || defined(DUAL_MODE)
+    if (gBg1YPosition / BLOCK_SIZE - (IS_NDS() ? 2 : 4) > yPosition)
+        return;
+#else
     if (gBg1YPosition / BLOCK_SIZE - 4 > yPosition)
         return;
+#endif
     
     if (yPosition > gBg1YPosition / BLOCK_SIZE + 13)
         return;

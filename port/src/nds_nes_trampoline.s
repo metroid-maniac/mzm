@@ -27,6 +27,9 @@
 .set SAVE_SP_IRQ,     0x10
 .set SAVE_SP_SVC,     0x14
 .set SAVE_IE,         0x18
+.set SAVE_DTCM,       0x1C
+.set SAVE_MPU_R2,     0x20
+.set SAVE_ICACHE,     0x24
 
 .set BANK_C_BACKUP,   0x06840000
 
@@ -65,15 +68,30 @@ nds_nes_enter_asm:
     str     sp, [r5, #SAVE_SP_SVC]
     msr     cpsr_c, r8              /* Back to SYS mode */
 
-    /* If dual mode: back up 32 KB at 0x03000000..0x03007FFF to Bank C,
-     * then move DTCM from 0x03004000 to 0x0B000000 so 0x03000000..0x03FFFFFF
-     * is 100% pure 32 KB-mirrored Shared WRAM (required by 6502 SP flags). */
-    cmp     r4, #0
-    beq     1f
+    /* Save current DTCM config, MPU Region 2, and I-cacheable region mask */
+    mrc     p15, 0, r6, c9, c1, 0
+    str     r6, [r5, #SAVE_DTCM]
+    mrc     p15, 0, r6, c6, c2, 0
+    str     r6, [r5, #SAVE_MPU_R2]
+    mrc     p15, 0, r6, c2, c0, 1
+    str     r6, [r5, #SAVE_ICACHE]
 
-    /* Flush D-cache before moving DTCM */
+    /* Drain write buffer before changing MPU / moving DTCM */
     mov     r6, #0
-    mcr     p15, 0, r6, c7, c10, 4  /* Drain write buffer */
+    mcr     p15, 0, r6, c7, c10, 4
+
+    /* Dual mode vs standalone NDS setup:
+     * - Dual mode: back up 32 KB at 0x03000000..0x03007FFF to Bank C (MPU Region 6
+     *   already maps 0x03000000..0x03FFFFFF in dual_crt0.s) and enable I-cache on
+     *   Region 5 (VRAM) & Region 6 (Shared WRAM) so the 6502 core & VRAM code run at
+     *   full 67 MHz without VRAM bus contention on real hardware.
+     * - Standalone NDS: libnds DS-mode MPU leaves 0x03000000..0x03FFFFFF unmapped,
+     *   while Region 2 is just an unused 4 KB region at 0x00000000 (RW/RX, uncached).
+     *   Repurpose Region 2 to map 0x03000000..0x03FFFFFF (16 MB, 0x0300002F) and
+     *   enable I-cache (NOT D-cache) on Region 0 (VRAM) & Region 2 (Shared WRAM).
+     *   Bank C already holds MZM Main RAM backup. */
+    cmp     r4, #0
+    beq     10f
 
     /* Copy 32 KB (0x03000000..0x03007FFF) -> 0x06840000 */
     ldr     r6, =0x03000000
@@ -85,7 +103,26 @@ nds_nes_enter_asm:
     cmp     r6, r9
     blo     2b
 
-    /* Relocate DTCM to 0x0B000000 (size 16 KB -> encoding 0x0A) */
+    /* Dual mode: enable I-cache (NOT D-cache) on Region 6 (Shared WRAM) only */
+    ldr     r6, [r5, #SAVE_ICACHE]
+    orr     r6, r6, #0x40
+    mcr     p15, 0, r6, c2, c0, 1
+    b       11f
+
+10:
+    /* Standalone NDS: map 0x03000000..0x03FFFFFF (16 MB, RW/RX) in MPU Region 2 */
+    ldr     r6, =0x0300002F
+    mcr     p15, 0, r6, c6, c2, 0
+
+    /* Standalone NDS: enable I-cache (NOT D-cache) on Region 2 (Shared WRAM) only;
+     * keep Region 0 (I/O + VRAM) uncached to avoid VRAM burst-fetch issues on DS Fat. */
+    ldr     r6, [r5, #SAVE_ICACHE]
+    orr     r6, r6, #0x04
+    mcr     p15, 0, r6, c2, c0, 1
+
+11:
+    /* Relocate DTCM to 0x0B000000 (size 16 KB -> encoding 0x0A) for both modes,
+     * since the NES emulator hardcodes DTCM IRQ vector/flags at 0x0B003FF8/0x0B003FFC. */
     ldr     r6, =0x0B00000A
     mcr     p15, 0, r6, c9, c1, 0
 
@@ -99,7 +136,7 @@ nds_nes_enter_asm:
     msr     cpsr_c, r10
     ldr     sp, =0x0B003FA0
     msr     cpsr_c, r8
-1:
+
     /* Save old DTCM IRQ vector (0x0B003FFC) */
     ldr     r6, =0x0B003FFC
     ldr     r7, [r6]
@@ -169,13 +206,20 @@ _nds_nes_return:
     ldr     r7, =0x04000247
     strb    r6, [r7]
 
-    /* If dual mode: move DTCM back to 0x03004000 and restore 32 KB from Bank C */
+    /* Restore I-cacheable region mask and invalidate I-cache */
+    ldr     r6, [r5, #SAVE_ICACHE]
+    mcr     p15, 0, r6, c2, c0, 1
+    mov     r6, #0
+    mcr     p15, 0, r6, c7, c5, 0
+
+    /* Restore DTCM back to its original address (0x02FF0000 standalone / 0x03004000 dual) */
+    ldr     r6, [r5, #SAVE_DTCM]
+    mcr     p15, 0, r6, c9, c1, 0
+
+    /* Dual mode: restore 32 KB from Bank C; Standalone NDS: restore MPU Region 0 */
     ldr     r4, [r5, #SAVE_IS_DUAL]
     cmp     r4, #0
-    beq     5f
-
-    ldr     r6, =0x0300400A
-    mcr     p15, 0, r6, c9, c1, 0
+    beq     7f
 
     ldr     r6, =BANK_C_BACKUP
     ldr     r7, =0x03000000
@@ -185,6 +229,11 @@ _nds_nes_return:
     stmia   r7!, {r10, r11}
     cmp     r7, r9
     blo     6b
+    b       5f
+
+7:
+    ldr     r6, [r5, #SAVE_MPU_R2]
+    mcr     p15, 0, r6, c6, c2, 0
 5:
     /* Restore IRQ and SVC stacks */
     mrs     r8, cpsr

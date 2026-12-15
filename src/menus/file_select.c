@@ -1,4 +1,7 @@
 #include "menus/file_select.h"
+#if defined(NDS) || defined(DUAL_MODE)
+#include "menus/title_screen.h"
+#endif
 #include "dma.h"
 #include "oam_id.h"
 #include "macros.h"
@@ -45,6 +48,10 @@ static u8 OptionsStereoHandler(void);
 #if defined(NDS) || defined(DUAL_MODE)
 static u8 OptionsControlsHandler(void);
 static void OptionsDrawControlsText(u8 active);
+static u8 OptionsTopScreenHandler(void);
+static void OptionsDrawTopScreenText(u8 active);
+static u8 OptionsTouchScreenHandler(void);
+static void OptionsDrawTouchScreenText(u8 active);
 #endif
 static u8 OptionsSoundTestHandler(void);
 static u32 OptionsSoundTestCheckNotAlreadyPlaying(void);
@@ -260,6 +267,47 @@ static u16 sOptionsCursorPosition[7][2] = {
         BLOCK_SIZE * 8 + QUARTER_BLOCK_SIZE + 8
     }
 };
+
+#if defined(NDS) || defined(DUAL_MODE)
+static u16 sNdsOptionsCursorPosition[9][2] = {
+    [0] = {
+        BLOCK_SIZE * 2 + QUARTER_BLOCK_SIZE,
+        BLOCK_SIZE * 2 + QUARTER_BLOCK_SIZE + 8
+    },
+    [1] = {
+        BLOCK_SIZE * 2 + QUARTER_BLOCK_SIZE,
+        BLOCK_SIZE * 3 + QUARTER_BLOCK_SIZE + 8
+    },
+    [2] = {
+        BLOCK_SIZE * 2 + QUARTER_BLOCK_SIZE,
+        BLOCK_SIZE * 4 + QUARTER_BLOCK_SIZE + 8
+    },
+    [3] = {
+        BLOCK_SIZE * 2 + QUARTER_BLOCK_SIZE,
+        BLOCK_SIZE * 5 + QUARTER_BLOCK_SIZE + 8
+    },
+    [4] = {
+        BLOCK_SIZE * 2 + QUARTER_BLOCK_SIZE,
+        BLOCK_SIZE * 6 + QUARTER_BLOCK_SIZE + 8
+    },
+    [5] = {
+        BLOCK_SIZE * 2 + QUARTER_BLOCK_SIZE,
+        BLOCK_SIZE * 7 + QUARTER_BLOCK_SIZE + 8
+    },
+    [6] = {
+        BLOCK_SIZE * 2 + QUARTER_BLOCK_SIZE,
+        BLOCK_SIZE * 8 + QUARTER_BLOCK_SIZE + 8
+    },
+    [7] = {
+        BLOCK_SIZE * 2 + QUARTER_BLOCK_SIZE,
+        BLOCK_SIZE * 9 + QUARTER_BLOCK_SIZE + 8
+    },
+    [8] = {
+        BLOCK_SIZE * 2 + QUARTER_BLOCK_SIZE,
+        BLOCK_SIZE * 10 + QUARTER_BLOCK_SIZE + 8
+    }
+};
+#endif
 
 // x_pos, y_pos, idle_id, active_id
 static u16 sStereoOamData[2][4] = {
@@ -800,8 +848,18 @@ static void OptionsUpdateCursor(CursorOptionsPose cursorPose)
             SoundPlay(SOUND_SUB_MENU_CURSOR);
 
         case CURSOR_OPTIONS_POSE_MOVING:
-            FILE_SELECT_DATA.optionsOam[OPTIONS_OAM_CURSOR].xPosition = sOptionsCursorPosition[gOptionsOptionSelected][0];
-            FILE_SELECT_DATA.optionsOam[OPTIONS_OAM_CURSOR].yPosition = sOptionsCursorPosition[gOptionsOptionSelected][1];
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS())
+            {
+                FILE_SELECT_DATA.optionsOam[OPTIONS_OAM_CURSOR].xPosition = sNdsOptionsCursorPosition[gOptionsOptionSelected][0];
+                FILE_SELECT_DATA.optionsOam[OPTIONS_OAM_CURSOR].yPosition = sNdsOptionsCursorPosition[gOptionsOptionSelected][1];
+            }
+            else
+#endif
+            {
+                FILE_SELECT_DATA.optionsOam[OPTIONS_OAM_CURSOR].xPosition = sOptionsCursorPosition[gOptionsOptionSelected][0];
+                FILE_SELECT_DATA.optionsOam[OPTIONS_OAM_CURSOR].yPosition = sOptionsCursorPosition[gOptionsOptionSelected][1];
+            }
             FILE_SELECT_DATA.optionsOam[OPTIONS_OAM_CURSOR].boundBackground = 2;
 
             if (FILE_SELECT_DATA.optionsOam[OPTIONS_OAM_CURSOR].oamId != OPTIONS_OAM_ID_CURSOR)
@@ -971,6 +1029,10 @@ static void FileScreenProcessText(void)
                     if (sFileScreenMessagesInfo[FILE_SELECT_DATA.messageInfoIdQueue[0]][1] == 2)
                         dst += 0x100;
                 }
+#if defined(NDS) || defined(DUAL_MODE)
+                if (IS_NDS())
+                    dst = (u32*)nds_translate_vram_ptr(dst);
+#endif
             }
 
             if (i == 0)
@@ -2522,8 +2584,18 @@ static u32 FileSelectCorruptedFileHandler(void)
 static void unk_79ecc(void)
 {
 #if defined(NDS) || defined(DUAL_MODE)
-    DmaTransfer(3, (void*)sEwramPointer + 0x5100, VRAM_BASE + 0xF000, 0x500, 16);
-    BitFill(3, 0, VRAM_BASE + 0xF000 + 0x500, 0x300, 16);
+    if (IS_NDS())
+    {
+        DmaTransfer(3, (void*)sEwramPointer + 0x5100, VRAM_BASE + 0xF000, 0x580, 16);
+        BitFill(3, 0, VRAM_BASE + 0xF000 + 0x580, 0x280, 16);
+        OptionsDrawTopScreenText(FALSE);
+        OptionsDrawTouchScreenText(FALSE);
+    }
+    else
+    {
+        DmaTransfer(3, (void*)sEwramPointer + 0x5100, VRAM_BASE + 0xF000, 0x500, 16);
+        BitFill(3, 0, VRAM_BASE + 0xF000 + 0x500, 0x300, 16);
+    }
 #else
     DmaTransfer(3, (void*)sEwramPointer + 0x5100, VRAM_BASE + 0xF000, 0x800, 16);
 #endif
@@ -2556,7 +2628,9 @@ static u16 sOptionsOptionsTilemapOffsets[OPTION_COUNT] = {
     [OPTION_FUSION_LINK] = BLOCK_SIZE * 13,
 #if defined(NDS) || defined(DUAL_MODE)
     [OPTION_NES_METROID] = BLOCK_SIZE * 15,
-    [OPTION_CONTROLS] = 0
+    [OPTION_CONTROLS] = 0,
+    [OPTION_TOP_SCREEN] = 0,
+    [OPTION_TOUCH_SCREEN] = 0
 #else
     [OPTION_NES_METROID] = BLOCK_SIZE * 15
 #endif
@@ -2589,7 +2663,11 @@ static void OptionsSetupTiletable(void)
     *pOptions++ = OPTION_STEREO_SELECT;
 #if defined(NDS) || defined(DUAL_MODE)
     if (IS_NDS())
+    {
         *pOptions++ = OPTION_CONTROLS;
+        *pOptions++ = OPTION_TOP_SCREEN;
+        *pOptions++ = OPTION_TOUCH_SCREEN;
+    }
 #endif
 
 #if defined(NDS) || defined(DUAL_MODE)
@@ -2682,30 +2760,82 @@ static void OptionsSetupTiletable(void)
     }
 
     // Setup tiletable for the whole screen
+#if defined(NDS) || defined(DUAL_MODE)
+    {
+        u8 rowOffset = 0;
+        for (i = 0; FILE_SELECT_DATA.optionsUnlocked[i] != OPTION_NONE; i++)
+        {
+            if (FILE_SELECT_DATA.optionsUnlocked[i] == OPTION_CONTROLS)
+            {
+                dst = (u16*)((void*)sEwramPointer + 0x5200 + rowOffset * 0x80);
+                for (j = 0; j < 64; j++)
+                    dst[j] = 0;
+                for (j = 0; j < 26; j++)
+                {
+                    dst[4 + j] = 0xF000 | (0x20 + j);
+                    dst[32 + 4 + j] = 0xF000 | (0x40 + j);
+                }
+                OptionsDrawControlsText(FALSE);
+                rowOffset += 1;
+            }
+            else if (FILE_SELECT_DATA.optionsUnlocked[i] == OPTION_TOP_SCREEN)
+            {
+                dst = (u16*)((void*)sEwramPointer + 0x5200 + rowOffset * 0x80);
+                for (j = 0; j < 64; j++)
+                    dst[j] = 0;
+                for (j = 0; j < 26; j++)
+                {
+                    dst[4 + j] = 0xF000 | (0x380 + j);
+                    dst[32 + 4 + j] = 0xF000 | (0x3A0 + j);
+                }
+                OptionsDrawTopScreenText(FALSE);
+                rowOffset += 1;
+            }
+            else if (FILE_SELECT_DATA.optionsUnlocked[i] == OPTION_TOUCH_SCREEN)
+            {
+                dst = (u16*)((void*)sEwramPointer + 0x5200 + rowOffset * 0x80);
+                for (j = 0; j < 64; j++)
+                    dst[j] = 0;
+                for (j = 0; j < 26; j++)
+                {
+                    dst[4 + j] = 0xF000 | (0x3C0 + j);
+                    dst[32 + 4 + j] = 0xF000 | (0x3E0 + j);
+                }
+                OptionsDrawTouchScreenText(FALSE);
+                rowOffset += 1;
+            }
+            else if (sOptionsOptionsTilemapOffsets[FILE_SELECT_DATA.optionsUnlocked[i]] != 0)
+            {
+                DmaTransfer(3, (u16*)((void*)sEwramPointer + 0x5100) + sOptionsOptionsTilemapOffsets[FILE_SELECT_DATA.optionsUnlocked[i]],
+                    (void*)sEwramPointer + 0x5200 + rowOffset * 0x80, 0x80, 16);
+                rowOffset += 1;
+            }
+            else
+            {
+                rowOffset += 1;
+            }
+        }
+        if (IS_NDS())
+        {
+            while (rowOffset < 9)
+            {
+                dst = (u16*)((void*)sEwramPointer + 0x5200 + rowOffset * 0x80);
+                for (j = 0; j < 64; j++)
+                    dst[j] = 0;
+                rowOffset++;
+            }
+        }
+    }
+#else
     for (i = 0; FILE_SELECT_DATA.optionsUnlocked[i] != OPTION_NONE; i++)
     {
-#if defined(NDS) || defined(DUAL_MODE)
-        if (FILE_SELECT_DATA.optionsUnlocked[i] == OPTION_CONTROLS)
-        {
-            dst = (u16*)((void*)sEwramPointer + 0x5200 + i * 0x80);
-            for (j = 0; j < 64; j++)
-                dst[j] = 0;
-            for (j = 0; j < 26; j++)
-            {
-                dst[4 + j] = 0xF000 | (0x20 + j);
-                dst[32 + 4 + j] = 0xF000 | (0x40 + j);
-            }
-            OptionsDrawControlsText(FALSE);
-        }
-        else if (sOptionsOptionsTilemapOffsets[FILE_SELECT_DATA.optionsUnlocked[i]] != 0)
-#else
         if (sOptionsOptionsTilemapOffsets[FILE_SELECT_DATA.optionsUnlocked[i]] != 0)
-#endif
         {
             DmaTransfer(3, (u16*)((void*)sEwramPointer + 0x5100) + sOptionsOptionsTilemapOffsets[FILE_SELECT_DATA.optionsUnlocked[i]],
                 (void*)sEwramPointer + 0x5200 + i * 0x80, 0x80, 16);
         }
     }
+#endif
 }
 
 /**
@@ -3086,6 +3216,14 @@ static struct OptionsSubMenuInfo sOptionsSubMenuInfo[OPTION_COUNT + 1] = {
         .pFunction = OptionsControlsHandler,
         .gameMode = 0
     },
+    [OPTION_TOP_SCREEN] = {
+        .pFunction = OptionsTopScreenHandler,
+        .gameMode = 0
+    },
+    [OPTION_TOUCH_SCREEN] = {
+        .pFunction = OptionsTouchScreenHandler,
+        .gameMode = 0
+    },
     [OPTION_COUNT] = {
         .pFunction = OptionsSubMenu_Empty,
         .gameMode = 0
@@ -3111,7 +3249,11 @@ static u8 OptionsHandler(void)
     {
         case 0:
             // Check in bounds/not on a non existant option
+#if defined(NDS) || defined(DUAL_MODE)
+            if (FILE_SELECT_DATA.optionsUnlocked[gOptionsOptionSelected] == 0 || gOptionsOptionSelected < 0 || (u8)gOptionsOptionSelected > 8)
+#else
             if (FILE_SELECT_DATA.optionsUnlocked[gOptionsOptionSelected] == 0 || gOptionsOptionSelected < 0 || (u8)gOptionsOptionSelected > 6)
+#endif
                 gOptionsOptionSelected = 0;
 
             // Update cursor
@@ -3204,6 +3346,13 @@ static u8 OptionsHandler(void)
             }
             else
             {
+#if defined(NDS) || defined(DUAL_MODE)
+                if (IS_NDS() && FILE_SELECT_DATA.optionsUnlocked[gOptionsOptionSelected] == OPTION_TIME_ATTACK)
+                {
+                    OptionsDrawTopScreenText(FALSE);
+                    OptionsDrawTouchScreenText(FALSE);
+                }
+#endif
                 OptionsUpdateCursor(CURSOR_OPTIONS_POSE_DESELECTING);
                 FILE_SELECT_DATA.currentSubMenu = 2;
             }
@@ -3318,7 +3467,20 @@ static u8 OptionsNesMetroidHandler(void)
             if (gIsNds)
             {
                 extern void nds_nes_metroid_launch(const void *sNesMetroidPtr);
+                u8 wasOnSub = gNdsFileSelectOnSub;
+                if (wasOnSub)
+                {
+                    nds_sub_screen_set_enabled_immediate(0u);
+                    nds_main_screen_set_dim_immediate(0u);
+                    nds_hal_set_engine(NDS_ENGINE_MAIN);
+                }
                 nds_nes_metroid_launch(sNesMetroid);
+                if (wasOnSub)
+                {
+                    TitleScreenInitSettledForDualFileSelect(FALSE);
+                    nds_hal_set_engine(NDS_ENGINE_SUB);
+                    nds_sub_screen_set_enabled(1u);
+                }
                 FILE_SELECT_DATA.dispcnt |= (DCNT_BG0 | DCNT_BG1 | DCNT_BG2 | DCNT_BG3 | DCNT_OBJ);
                 FILE_SELECT_DATA.subMenuStage = 0;
                 FILE_SELECT_DATA.subMenuTimer = 0;
@@ -3328,7 +3490,20 @@ static u8 OptionsNesMetroidHandler(void)
 #elif defined(NDS)
             {
                 extern void nds_nes_metroid_launch(const void *sNesMetroidPtr);
+                u8 wasOnSub = gNdsFileSelectOnSub;
+                if (wasOnSub)
+                {
+                    nds_sub_screen_set_enabled_immediate(0u);
+                    nds_main_screen_set_dim_immediate(0u);
+                    nds_hal_set_engine(NDS_ENGINE_MAIN);
+                }
                 nds_nes_metroid_launch(sNesMetroid);
+                if (wasOnSub)
+                {
+                    TitleScreenInitSettledForDualFileSelect(FALSE);
+                    nds_hal_set_engine(NDS_ENGINE_SUB);
+                    nds_sub_screen_set_enabled(1u);
+                }
                 FILE_SELECT_DATA.dispcnt |= (DCNT_BG0 | DCNT_BG1 | DCNT_BG2 | DCNT_BG3 | DCNT_OBJ);
                 FILE_SELECT_DATA.subMenuStage = 0;
                 FILE_SELECT_DATA.subMenuTimer = 0;
@@ -3507,8 +3682,8 @@ static void OptionsDrawControlsText(u8 active)
     const char* valueStr;
     u8 valueColor;
 
-    dst = VRAM_BASE + 0x400;
-    BitFill(3, 0, dst, 0x800, 16);
+    dst = (u32*)nds_translate_vram_ptr(VRAM_BASE + 0x400);
+    BitFill(3, 0, VRAM_BASE + 0x400, 0x800, 16);
 
     OptionsDrawAsciiLine("CONTROLS", dst, 0, 4);
 
@@ -3557,6 +3732,387 @@ static u8 OptionsControlsHandler(void)
         case 2:
             OptionsDrawControlsText(FALSE);
             SramWrite_ControlScheme();
+            FILE_SELECT_DATA.subMenuStage++;
+            break;
+
+        case 3:
+            FILE_SELECT_DATA.subMenuTimer = 0;
+            FILE_SELECT_DATA.subMenuStage = 0;
+            return TRUE;
+    }
+
+    return FALSE;
+}
+
+static u8 sPendingTopScreenMode;
+static u8 sPendingTouchScreenMode;
+
+static void OptionsDrawTopScreenText(u8 active)
+{
+    u32* dst;
+    const char* valueStr;
+    u8 valueColor;
+    u8 mode = active ? sPendingTopScreenMode : gNdsTopScreenMode;
+
+    dst = (u32*)nds_translate_vram_ptr(VRAM_BASE + 0x7000);
+    BitFill(3, 0, VRAM_BASE + 0x7000, 0x800, 16);
+
+    OptionsDrawAsciiLine("TOP SCREEN", dst, 0, 4);
+
+    if (active)
+    {
+#if defined(NDS) && !defined(DUAL_MODE)
+        if (mode == NDS_SCREEN_CUSTOM)
+            valueStr = "[CUSTOM]";
+        else
+#endif
+        if (mode == NDS_SCREEN_GBA)
+            valueStr = "[GBA]";
+        else
+            valueStr = "[NDS]";
+        valueColor = 10;
+    }
+    else
+    {
+#if defined(NDS) && !defined(DUAL_MODE)
+        if (mode == NDS_SCREEN_CUSTOM)
+            valueStr = "CUSTOM";
+        else
+#endif
+        if (mode == NDS_SCREEN_GBA)
+            valueStr = "GBA";
+        else
+            valueStr = "NDS";
+        valueColor = 5;
+    }
+
+    OptionsDrawAsciiLine(valueStr, dst, 96, valueColor);
+}
+
+static void OptionsDrawTouchScreenText(u8 active)
+{
+    u32* dst;
+    const char* valueStr;
+    u8 valueColor;
+    u8 mode = active ? sPendingTouchScreenMode : gNdsTouchScreenMode;
+
+    dst = (u32*)nds_translate_vram_ptr(VRAM_BASE + 0x7800);
+    BitFill(3, 0, VRAM_BASE + 0x7800, 0x800, 16);
+
+    OptionsDrawAsciiLine("TOUCH SCREEN", dst, 0, 4);
+
+    if (active)
+    {
+#if defined(NDS) && !defined(DUAL_MODE)
+        if (mode == NDS_TOUCH_CUSTOM)
+            valueStr = "[CUSTOM]";
+        else
+#endif
+        if (mode == NDS_TOUCH_OFF)
+            valueStr = "[OFF]";
+        else if (mode == NDS_TOUCH_GBA)
+            valueStr = "[GBA]";
+        else
+            valueStr = "[NDS]";
+        valueColor = 10;
+    }
+    else
+    {
+#if defined(NDS) && !defined(DUAL_MODE)
+        if (mode == NDS_TOUCH_CUSTOM)
+            valueStr = "CUSTOM";
+        else
+#endif
+        if (mode == NDS_TOUCH_OFF)
+            valueStr = "OFF";
+        else if (mode == NDS_TOUCH_GBA)
+            valueStr = "GBA";
+        else
+            valueStr = "NDS";
+        valueColor = 5;
+    }
+
+    OptionsDrawAsciiLine(valueStr, dst, 96, valueColor);
+}
+
+static void FileSelectSwitchScreenMode(void)
+{
+    u32 i;
+
+    CallbackSetVblank(FileSelectVBlank_Empty);
+
+    if (!NDS_TOUCH_ENABLED())
+    {
+        /* Switching Dual -> Single (Touch Off): migrate live File Select from Sub Engine to Main Engine */
+        if (gNdsFileSelectOnSub)
+        {
+            const u32* srcBg  = (const u32*)0x06200000u;
+            u32*       dstBg  = (u32*)0x06000000u;
+            const u32* srcObj = (const u32*)0x06600000u;
+            u32*       dstObj = (u32*)0x06400000u;
+            const u16* srcPal = (const u16*)0x05000400u;
+            u16*       dstPal = (u16*)0x05000000u;
+            const u16* srcOam = (const u16*)0x07000400u;
+            u16*       dstOam = (u16*)0x07000000u;
+
+            nds_hal_set_engine(NDS_ENGINE_MAIN);
+            nds_mode3_set_active(0u);
+            WRITE_16(REG_DISPCNT, 0);
+
+            for (i = 0; i < 0x10000u / 4u; i++)
+                dstBg[i] = srcBg[i];
+            for (i = 0; i < 0x8000u / 4u; i++)
+                dstObj[i] = srcObj[i];
+            for (i = 0; i < 0x400u / 2u; i++)
+                dstPal[i] = srcPal[i];
+            for (i = 0; i < 0x400u / 2u; i++)
+                dstOam[i] = srcOam[i];
+
+            gNdsFileSelectOnSub = 0;
+            gNdsDualTitleActive = 0;
+            gNdsDualTitleMenuAlpha = 0;
+            gNdsDualTitleFadeInMain = 0;
+
+            WRITE_16(REG_BG3CNT, FILE_SELECT_DATA.bg3cnt);
+            nds_main_screen_set_dim_immediate(0u);
+            FileSelectVBlank();
+
+            nds_sub_chozo_bg_clear_flag();
+            nds_sub_screen_set_enabled_immediate(0u);
+        }
+    }
+    else
+    {
+        /* Switching Single -> Dual (Touch NDS/GBA): migrate live File Select from Main Engine to Sub Engine,
+         * and display settled Title Screen on Main Engine. */
+        if (!gNdsFileSelectOnSub)
+        {
+            const u32* srcBg  = (const u32*)0x06000000u;
+            u32*       dstBg  = (u32*)0x06200000u;
+            const u32* srcObj = (const u32*)0x06400000u;
+            u32*       dstObj = (u32*)0x06600000u;
+            const u16* srcPal = (const u16*)0x05000000u;
+            u16*       dstPal = (u16*)0x05000400u;
+            const u16* srcOam = (const u16*)0x07000000u;
+            u16*       dstOam = (u16*)0x07000400u;
+
+            nds_hal_release_vram_d_to_sub_sprite();
+
+            for (i = 0; i < 0x10000u / 4u; i++)
+                dstBg[i] = srcBg[i];
+            for (i = 0; i < 0x8000u / 4u; i++)
+                dstObj[i] = srcObj[i];
+            for (i = 0; i < 0x400u / 2u; i++)
+                dstPal[i] = srcPal[i];
+            for (i = 0; i < 0x400u / 2u; i++)
+                dstOam[i] = srcOam[i];
+
+            gNdsFileSelectOnSub = 1;
+
+            nds_hal_set_engine(NDS_ENGINE_SUB);
+            WRITE_16(REG_BG3CNT, FILE_SELECT_DATA.bg3cnt);
+            FileSelectVBlank();
+            nds_sub_screen_set_enabled_immediate(1u);
+
+            /* Load settled Title Screen on Main Engine while keeping Sub Engine active */
+            TitleScreenInitSettledForDualFileSelect(FALSE);
+            nds_hal_set_engine(NDS_ENGINE_SUB);
+        }
+        else
+        {
+            /* Already on Sub Engine (switching between Touch NDS and Touch GBA): refresh Sub border immediately */
+            nds_hal_refresh_border(NDS_ENGINE_SUB);
+            FileSelectVBlank();
+            nds_hal_set_engine(NDS_ENGINE_SUB);
+        }
+    }
+
+    nds_hal_refresh_border(NDS_ENGINE_MAIN);
+    nds_hal_set_engine(gNdsFileSelectOnSub ? NDS_ENGINE_SUB : NDS_ENGINE_MAIN);
+    CallbackSetVblank(FileSelectVBlank);
+}
+
+static u8 OptionsTopScreenHandler(void)
+{
+#if defined(NDS) && !defined(DUAL_MODE)
+    static const u8 sTopCycle[3] = { NDS_SCREEN_NDS, NDS_SCREEN_GBA, NDS_SCREEN_CUSTOM };
+    const s32 cycleLen = 3;
+#else
+    static const u8 sTopCycle[2] = { NDS_SCREEN_NDS, NDS_SCREEN_GBA };
+    const s32 cycleLen = 2;
+#endif
+    s32 curIdx;
+
+    switch (FILE_SELECT_DATA.subMenuStage)
+    {
+        case 0:
+            sPendingTopScreenMode = gNdsTopScreenMode;
+            OptionsDrawTopScreenText(TRUE);
+            FILE_SELECT_DATA.subMenuStage++;
+            break;
+
+        case 1:
+            if (!gChangedInput)
+                break;
+
+            if (gChangedInput & KEY_A)
+            {
+#if defined(NDS) && !defined(DUAL_MODE)
+                if (sPendingTopScreenMode == NDS_SCREEN_CUSTOM && !nds_custom_border_is_loaded(NDS_ENGINE_MAIN))
+                {
+                    SoundPlay(SOUND_REFUSE_MENU);
+                    break;
+                }
+#endif
+                SoundPlay(SOUND_ACCEPT_CONFIRM_MENU);
+                FILE_SELECT_DATA.subMenuStage++;
+                break;
+            }
+
+            if (gChangedInput & KEY_B)
+            {
+#if defined(NDS) && !defined(DUAL_MODE)
+                if (sPendingTopScreenMode == NDS_SCREEN_CUSTOM && !nds_custom_border_is_loaded(NDS_ENGINE_MAIN))
+                {
+                    sPendingTopScreenMode = gNdsTopScreenMode;
+                    SoundPlay(SOUND_REFUSE_MENU);
+                    FILE_SELECT_DATA.subMenuStage++;
+                    break;
+                }
+#endif
+                SoundPlay(SOUND_ACCEPT_CONFIRM_MENU);
+                FILE_SELECT_DATA.subMenuStage++;
+                break;
+            }
+
+            if (gChangedInput & (KEY_LEFT | KEY_RIGHT))
+            {
+                curIdx = 0;
+                for (curIdx = 0; curIdx < cycleLen; curIdx++)
+                {
+                    if (sTopCycle[curIdx] == sPendingTopScreenMode)
+                        break;
+                }
+                if (curIdx >= cycleLen)
+                    curIdx = 0;
+
+                if (gChangedInput & KEY_LEFT)
+                    curIdx = (curIdx + cycleLen - 1) % cycleLen;
+                else
+                    curIdx = (curIdx + 1) % cycleLen;
+
+                sPendingTopScreenMode = sTopCycle[curIdx];
+                SoundPlay(SOUND_SUB_MENU_CURSOR);
+#if defined(NDS) && !defined(DUAL_MODE)
+                if (sPendingTopScreenMode != NDS_SCREEN_CUSTOM || nds_custom_border_is_loaded(NDS_ENGINE_MAIN))
+#endif
+                {
+                    gNdsTopScreenMode = sPendingTopScreenMode;
+                    nds_hal_refresh_border(NDS_ENGINE_MAIN);
+                }
+                OptionsDrawTopScreenText(TRUE);
+            }
+            break;
+
+        case 2:
+            OptionsDrawTopScreenText(FALSE);
+            SramWrite_ScreenMode();
+            FILE_SELECT_DATA.subMenuStage++;
+            break;
+
+        case 3:
+            FILE_SELECT_DATA.subMenuTimer = 0;
+            FILE_SELECT_DATA.subMenuStage = 0;
+            return TRUE;
+    }
+
+    return FALSE;
+}
+
+static u8 OptionsTouchScreenHandler(void)
+{
+#if defined(NDS) && !defined(DUAL_MODE)
+    static const u8 sTouchCycle[4] = { NDS_TOUCH_OFF, NDS_TOUCH_NDS, NDS_TOUCH_GBA, NDS_TOUCH_CUSTOM };
+    const s32 cycleLen = 4;
+#else
+    static const u8 sTouchCycle[3] = { NDS_TOUCH_OFF, NDS_TOUCH_NDS, NDS_TOUCH_GBA };
+    const s32 cycleLen = 3;
+#endif
+    s32 curIdx;
+
+    switch (FILE_SELECT_DATA.subMenuStage)
+    {
+        case 0:
+            sPendingTouchScreenMode = gNdsTouchScreenMode;
+            OptionsDrawTouchScreenText(TRUE);
+            FILE_SELECT_DATA.subMenuStage++;
+            break;
+
+        case 1:
+            if (!gChangedInput)
+                break;
+
+            if (gChangedInput & KEY_A)
+            {
+#if defined(NDS) && !defined(DUAL_MODE)
+                if (sPendingTouchScreenMode == NDS_TOUCH_CUSTOM && !nds_custom_border_is_loaded(NDS_ENGINE_SUB))
+                {
+                    SoundPlay(SOUND_REFUSE_MENU);
+                    break;
+                }
+#endif
+                SoundPlay(SOUND_ACCEPT_CONFIRM_MENU);
+                FILE_SELECT_DATA.subMenuStage++;
+                break;
+            }
+
+            if (gChangedInput & KEY_B)
+            {
+#if defined(NDS) && !defined(DUAL_MODE)
+                if (sPendingTouchScreenMode == NDS_TOUCH_CUSTOM && !nds_custom_border_is_loaded(NDS_ENGINE_SUB))
+                {
+                    sPendingTouchScreenMode = gNdsTouchScreenMode;
+                    SoundPlay(SOUND_REFUSE_MENU);
+                    FILE_SELECT_DATA.subMenuStage++;
+                    break;
+                }
+#endif
+                SoundPlay(SOUND_ACCEPT_CONFIRM_MENU);
+                FILE_SELECT_DATA.subMenuStage++;
+                break;
+            }
+
+            if (gChangedInput & (KEY_LEFT | KEY_RIGHT))
+            {
+                for (curIdx = 0; curIdx < cycleLen; curIdx++)
+                {
+                    if (sTouchCycle[curIdx] == sPendingTouchScreenMode)
+                        break;
+                }
+                if (curIdx >= cycleLen)
+                    curIdx = 0;
+
+                if (gChangedInput & KEY_LEFT)
+                    curIdx = (curIdx + cycleLen - 1) % cycleLen;
+                else
+                    curIdx = (curIdx + 1) % cycleLen;
+
+                sPendingTouchScreenMode = sTouchCycle[curIdx];
+                SoundPlay(SOUND_SUB_MENU_CURSOR);
+#if defined(NDS) && !defined(DUAL_MODE)
+                if (sPendingTouchScreenMode != NDS_TOUCH_CUSTOM || nds_custom_border_is_loaded(NDS_ENGINE_SUB))
+#endif
+                {
+                    gNdsTouchScreenMode = sPendingTouchScreenMode;
+                    FileSelectSwitchScreenMode();
+                }
+                OptionsDrawTouchScreenText(TRUE);
+            }
+            break;
+
+        case 2:
+            OptionsDrawTouchScreenText(FALSE);
+            SramWrite_ScreenMode();
             FILE_SELECT_DATA.subMenuStage++;
             break;
 
@@ -4104,7 +4660,11 @@ static void OptionsTimeAttackLoadRecord(u8 id)
     // Draw time attack time in this format :
     // HH:MM:SS
 
+#if defined(NDS) || defined(DUAL_MODE)
+    dst = IS_NDS() ? (u16*)nds_translate_vram_ptr(VRAM_BASE + 0xE108) : (u16*)(VRAM_BASE + 0xE108);
+#else
     dst = VRAM_BASE + 0xE108;
+#endif
     // Palette 5
     baseTile = 5 << 12;
 
@@ -4469,8 +5029,18 @@ static u8 OptionsMetroidFusionLinkHandler(void)
             {
                 OptionsSetupTiletable();
             #if defined(NDS) || defined(DUAL_MODE)
-    DmaTransfer(3, (void*)sEwramPointer + 0x5100, VRAM_BASE + 0xF000, 0x500, 16);
-    BitFill(3, 0, VRAM_BASE + 0xF000 + 0x500, 0x300, 16);
+    if (IS_NDS())
+    {
+        DmaTransfer(3, (void*)sEwramPointer + 0x5100, VRAM_BASE + 0xF000, 0x580, 16);
+        BitFill(3, 0, VRAM_BASE + 0xF000 + 0x580, 0x280, 16);
+        OptionsDrawTopScreenText(FALSE);
+        OptionsDrawTouchScreenText(FALSE);
+    }
+    else
+    {
+        DmaTransfer(3, (void*)sEwramPointer + 0x5100, VRAM_BASE + 0xF000, 0x500, 16);
+        BitFill(3, 0, VRAM_BASE + 0xF000 + 0x500, 0x300, 16);
+    }
 #else
     DmaTransfer(3, (void*)sEwramPointer + 0x5100, VRAM_BASE + 0xF000, 0x800, 16);
 #endif
@@ -4695,6 +5265,120 @@ static u32 FileSelectUpdateFading(void)
 
     APPLY_DELTA_TIME_INC(FILE_SELECT_DATA.fadingTimer);
 
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS() && gNdsFileSelectOnSub)
+    {
+        switch (FILE_SELECT_DATA.fadingStage)
+        {
+            case FILE_SELECT_FADING_STAGE_FADE_IN:
+            {
+                u8 step = FILE_SELECT_DATA.colorToApply;
+                if (step > 16)
+                    step = 16;
+
+                FILE_SELECT_DATA.bldcnt = BLDCNT_BG0_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL |
+                    BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_OBJ_FIRST_TARGET_PIXEL |
+                    BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_BACKDROP_SECOND_TARGET_PIXEL;
+                gWrittenToBldalpha_L = step;
+                gWrittenToBldalpha_H = (u8)(16 - step);
+
+                if (gNdsDualTitleMenuAlpha > 0)
+                {
+                    u8 mainEva = (u8)(16 - step);
+                    TitleScreenSetMainMenuAlpha(mainEva, mainEva > 0);
+                    if (step >= 16)
+                        gNdsDualTitleMenuAlpha = 0;
+                }
+                else if (gNdsDualTitleFadeInMain)
+                {
+                    nds_main_screen_set_dim_immediate((u8)(16 - step));
+                    if (step >= 16)
+                        gNdsDualTitleFadeInMain = 0;
+                }
+
+                if (step >= 16)
+                {
+                    FILE_SELECT_DATA.bldcnt = 0;
+                    gWrittenToBldalpha_L = 16;
+                    gWrittenToBldalpha_H = 0;
+                    FILE_SELECT_DATA.colorToApply = 0;
+                    FILE_SELECT_DATA.fadingStage = 0;
+                    ended = TRUE;
+                }
+                else
+                {
+                    FILE_SELECT_DATA.colorToApply++;
+                }
+                return ended;
+            }
+
+            case FILE_SELECT_FADING_STAGE_FADE_OUT:
+            {
+                u8 step = FILE_SELECT_DATA.colorToApply;
+                if (step > 16)
+                    step = 16;
+
+                if (gSubGameMode2 == 4 || gSubGameMode2 == 5)
+                {
+                    /* Entering Gallery / Fusion Gallery:
+                     * fade out File Select overlays on Sub (leaving Chozo BG),
+                     * while fading Top Title Screen to black. */
+                    if (step == 0 && !NDS_TOUCH_ENABLED())
+                        nds_sub_screen_set_enabled(0u);
+
+                    FILE_SELECT_DATA.bldcnt = BLDCNT_BG0_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL |
+                        BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_OBJ_FIRST_TARGET_PIXEL |
+                        BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_BACKDROP_SECOND_TARGET_PIXEL;
+                    gWrittenToBldalpha_L = (u8)(16 - step);
+                    gWrittenToBldalpha_H = step;
+
+                    nds_main_screen_set_dim_immediate(step);
+
+                    if (step >= 16)
+                    {
+                        FILE_SELECT_DATA.dispcnt = DCNT_BG3;
+                        FILE_SELECT_DATA.bldcnt = 0;
+                        gWrittenToBldalpha_L = 16;
+                        gWrittenToBldalpha_H = 0;
+                        gNdsDualTitleActive = 0;
+                        FILE_SELECT_DATA.colorToApply = 0;
+                        FILE_SELECT_DATA.fadingStage = 0;
+                        ended = TRUE;
+                    }
+                    else
+                    {
+                        FILE_SELECT_DATA.colorToApply++;
+                    }
+                    return ended;
+                }
+                else
+                {
+                    /* Starting or continuing game: fade both Top and Bottom screens to black */
+                    if (step == 0)
+                        nds_sub_screen_set_enabled(0u);
+
+                    nds_main_screen_set_dim_immediate(step);
+
+                    if (step >= 16)
+                    {
+                        gNdsDualTitleActive = 0;
+                        nds_sub_chozo_bg_clear_flag();
+                        nds_sub_screen_set_enabled_immediate(0u);
+                        FILE_SELECT_DATA.colorToApply = 0;
+                        FILE_SELECT_DATA.fadingStage = 0;
+                        ended = TRUE;
+                    }
+                    else
+                    {
+                        FILE_SELECT_DATA.colorToApply++;
+                    }
+                    return ended;
+                }
+            }
+        }
+    }
+#endif
+
     switch (FILE_SELECT_DATA.fadingStage)
     {
         case FILE_SELECT_FADING_STAGE_FADE_IN:
@@ -4807,6 +5491,20 @@ static void FileSelectInitFading(u8 fadingOut)
 
     if (!fadingOut)
     {
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS() && gNdsFileSelectOnSub)
+        {
+            FILE_SELECT_DATA.fadingStage = FILE_SELECT_FADING_STAGE_FADE_IN;
+            FILE_SELECT_DATA.fadingIntensity = 1;
+            FILE_SELECT_DATA.fadingFrequency = 0;
+            FILE_SELECT_DATA.bldcnt = BLDCNT_BG0_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL |
+                BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_OBJ_FIRST_TARGET_PIXEL |
+                BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_BACKDROP_SECOND_TARGET_PIXEL;
+            gWrittenToBldalpha_L = 0;
+            gWrittenToBldalpha_H = 16;
+            return;
+        }
+#endif
         DmaTransfer(3, PALRAM_BASE, (void*)sEwramPointer, PALRAM_SIZE, 16);
         BitFill(3, 0, PALRAM_BASE, PALRAM_SIZE, 16);
         DmaTransfer(3, PALRAM_BASE, (void*)sEwramPointer + 0x400, PALRAM_SIZE, 16);
@@ -4884,13 +5582,35 @@ static void FileSelectInit(void)
 
     BitFill(3, 0, &gNonGameplayRam, sizeof(gNonGameplayRam), 32);
 
-    WRITE_16(REG_DISPCNT, FILE_SELECT_DATA.dispcnt = 0);
-    WRITE_16(REG_BLDY, gWrittenToBldy_NonGameplay = BLDY_MAX_VALUE);
-    WRITE_16(REG_BLDCNT, FILE_SELECT_DATA.bldcnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS() && gNdsFileSelectOnSub)
+    {
+        nds_hal_release_vram_d_to_sub_sprite();
+        if (!gNdsDualTitleActive)
+            TitleScreenInitSettledForDualFileSelect(TRUE);
 
-    gNextOamSlot = 0;
-    ClearGfxRam();
-    ResetFreeOam();
+        /* Keep Chozo BG (BG3) visible on Sub Engine without a black flash */
+        WRITE_16(REG_DISPCNT, FILE_SELECT_DATA.dispcnt = DCNT_BG3);
+        WRITE_16(REG_BLDY, gWrittenToBldy_NonGameplay = 0);
+        WRITE_16(REG_BLDCNT, FILE_SELECT_DATA.bldcnt = 0);
+
+        gNextOamSlot = 0;
+        BitFill(3, 0, VRAM_BASE, 0x8000, 32);
+        BitFill(3, 0, VRAM_BASE + 0xD800, 0x2000, 32);
+        BitFill(3, 0, VRAM_OBJ, 0x8000, 32);
+        ResetFreeOam();
+    }
+    else
+#endif
+    {
+        WRITE_16(REG_DISPCNT, FILE_SELECT_DATA.dispcnt = 0);
+        WRITE_16(REG_BLDY, gWrittenToBldy_NonGameplay = BLDY_MAX_VALUE);
+        WRITE_16(REG_BLDCNT, FILE_SELECT_DATA.bldcnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT);
+
+        gNextOamSlot = 0;
+        ClearGfxRam();
+        ResetFreeOam();
+    }
 
     gOamXOffset_NonGameplay = gOamYOffset_NonGameplay = 0;
 
@@ -4975,7 +5695,11 @@ static void FileSelectInit(void)
     }
     else
     {
+#if defined(NDS) || defined(DUAL_MODE)
+        if (FILE_SELECT_DATA.optionsUnlocked[gOptionsOptionSelected] && gOptionsOptionSelected > 0 && (u8)gOptionsOptionSelected < 9)
+#else
         if (FILE_SELECT_DATA.optionsUnlocked[gOptionsOptionSelected] && gOptionsOptionSelected > 0 && (u8)gOptionsOptionSelected < 7)
+#endif
         {
             gSubGameMode1 = 10;
             OptionsSoundTestCheckNotAlreadyPlaying();
@@ -5042,8 +5766,20 @@ static void FileSelectInit(void)
     FileSelectProcessOam();
     FileSelectInitFading(FALSE);
 
-    WRITE_16(REG_BLDY, gWrittenToBldy_NonGameplay = 0);
-    WRITE_16(REG_BLDCNT, FILE_SELECT_DATA.bldcnt = 0);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS() && gNdsFileSelectOnSub)
+    {
+        WRITE_16(REG_BLDY, gWrittenToBldy_NonGameplay = 0);
+        WRITE_16(REG_BLDCNT, FILE_SELECT_DATA.bldcnt);
+        WRITE_16(REG_BLDALPHA, C_16_2_8(gWrittenToBldalpha_H, gWrittenToBldalpha_L));
+        nds_sub_screen_set_enabled(1u);
+    }
+    else
+#endif
+    {
+        WRITE_16(REG_BLDY, gWrittenToBldy_NonGameplay = 0);
+        WRITE_16(REG_BLDCNT, FILE_SELECT_DATA.bldcnt = 0);
+    }
 
     FileSelectVBlank();
     CallbackSetVblank(FileSelectVBlank);
@@ -5055,6 +5791,10 @@ static void FileSelectInit(void)
  */
 static void FileSelectVBlank(void)
 {
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS() && gNdsFileSelectOnSub)
+        nds_hal_set_engine(NDS_ENGINE_SUB);
+#endif
     if (gIoTransferInfo.linkInProgress)
         LinkVSync();
 
@@ -5076,6 +5816,10 @@ static void FileSelectVBlank(void)
     WRITE_16(REG_BG0CNT, FILE_SELECT_DATA.bg0cnt);
     WRITE_16(REG_BG1CNT, FILE_SELECT_DATA.bg1cnt);
     WRITE_16(REG_BG2CNT, FILE_SELECT_DATA.bg2cnt);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS() && gNdsFileSelectOnSub)
+        nds_hal_set_engine(NDS_ENGINE_MAIN);
+#endif
 }
 
 /**

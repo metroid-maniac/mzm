@@ -35,6 +35,11 @@ INC_DIR = os.path.join(ROOT, "port/include/extracted/data")
 # protected secondary tiletables, and full-frame animation tiletables to mirror margins into.
 OVERRIDES = {
     "mecha_sees_samus_256x192.png": dict(max_cb_tiles=960),
+    "enter_tourian_bg_256x192.png": dict(
+        orig_w_tiles=31,
+        pad_l_tiles=1,
+        extra_margin_tiles=[(0, 0)],
+    ),
     "enter_tourian_fg_256x192.png": dict(max_cb_tiles=768, use_pal0_as_transparent=True),
     "ridley_spawn_bg_256x192.png": dict(max_cb_tiles=832),
     "ridley_in_space_ridley_suspicious_256x192.png": dict(
@@ -45,7 +50,7 @@ OVERRIDES = {
         max_cb_tiles=768, use_pal0_as_transparent=True,
     ),
     "ridley_spawn_samus_helmet_256x192.png": dict(
-        max_cb_tiles=1024, protect_tts=["samus_face.tt"],
+        max_cb_tiles=1024, use_pal0_as_transparent=True, protect_tts=["samus_face.tt"],
     ),
     "kraid_rising_close_up_256x192.png": dict(
         max_cb_tiles=1024,
@@ -98,9 +103,11 @@ def pack_cutscene_4bpp(
     use_pal0_as_transparent: bool = False,
     protect_tts: list = None,
     mirror_margin_tts: list = None,
+    extra_margin_tiles: list = None,
 ):
     protect_tts = protect_tts or []
     mirror_margin_tts = mirror_margin_tts or []
+    extra_margin_set = set(extra_margin_tiles or [])
 
     tt_raw = decompress_lz77(open(f"{DATA_DIR}/{rel_dir}/{tt_name}", "rb").read())
     n_tt = len(tt_raw) // 2
@@ -155,6 +162,8 @@ def pack_cutscene_4bpp(
 
         for r in range(orig_h_tiles):
             for c in range(orig_w_tiles):
+                if (c, r) in extra_margin_set:
+                    continue
                 e = tt[r * 32 + c]
                 tid = e & 0x3FF
                 if tid not in old_to_new:
@@ -177,6 +186,8 @@ def pack_cutscene_4bpp(
     used_global = set(protected_globals)
     for r in range(orig_h_tiles):
         for c in range(orig_w_tiles):
+            if (c, r) in extra_margin_set:
+                continue
             used_global.add(tt[r * 32 + c] & 0x3FF)
     if not dedup_interior:
         for t in range(tile_offset, tile_offset + len(gfx) // 32):
@@ -201,10 +212,14 @@ def pack_cutscene_4bpp(
     records = []
     for sy in range(th):
         for sx in range(tw):
-            if pad_l_tiles <= sx < pad_l_tiles + orig_w_tiles and pad_t_tiles <= sy < pad_t_tiles + orig_h_tiles:
-                continue
             tm_x = (sx - pad_l_tiles) % 32
             tm_y = (sy - pad_t_tiles) % tt_h
+            if (
+                pad_l_tiles <= sx < pad_l_tiles + orig_w_tiles
+                and pad_t_tiles <= sy < pad_t_tiles + orig_h_tiles
+                and (tm_x, tm_y) not in extra_margin_set
+            ):
+                continue
             tile_f = arr[sy * 8 : (sy + 1) * 8, sx * 8 : (sx + 1) * 8].reshape(64, 3)
 
             best_b = allowed_banks[0]
@@ -363,6 +378,50 @@ def pack_ridley_mothership_oam():
     print(f"  {'ridley_in_space_mother_ship_borders.png':48s}: 80 OAM border tiles -> {rel_dir}/ship.gfx.lz.inc ({n_gfx} u32s, {len(gfx)//32} tiles)")
 
 
+def pack_ridley_spawn_samus_oam():
+    """Pack extended bottom (128x8) Samus OAM border tiles into samus_and_ridley.gfx.lz.inc."""
+    rel_dir = "cutscenes/ridley_spawn"
+    border_path = os.path.join(PNG_DIR, "ridley_spawn_samus_borders.png")
+    if not os.path.exists(border_path):
+        return
+
+    gfx = bytearray(decompress_lz77(open(f"{DATA_DIR}/{rel_dir}/samus_and_ridley.gfx.lz", "rb").read()))
+    pal1 = np.array([c[:3] for c in load_pal(f"{rel_dir}/samus.pal", 0)[16:32]], dtype=np.float32)
+
+    img = Image.open(border_path).convert("RGBA")
+    assert img.size == (128, 136), f"Expected 128x136 border PNG, got {img.size}"
+    arr = np.array(img, dtype=np.float32)
+
+    def quant_tile(px_x, px_y):
+        tile_rgba = arr[px_y : px_y + 8, px_x : px_x + 8].reshape(64, 4)
+        idx = []
+        for p in range(64):
+            if tile_rgba[p, 3] < 128.0:
+                idx.append(0)
+            else:
+                diff = tile_rgba[p, :3] - pal1[1:]
+                dists = 2.0 * diff[:, 0] ** 2 + 4.0 * diff[:, 1] ** 2 + 3.0 * diff[:, 2] ** 2
+                idx.append(int(np.argmin(dists)) + 1)
+        return tile_to_4bpp(idx)
+
+    # Extend from 19 rows (608 tiles) to 21 rows (672 tiles, 0x000..0x29F).
+    # Keep row 19 (0x260..0x27F) zeroed because RidleyFlyingReflection 64x32 OAMs at 0x200..0x210 sample it.
+    needed_bytes = 21 * 32 * 32
+    if len(gfx) < needed_bytes:
+        gfx.extend(b"\x00" * (needed_bytes - len(gfx)))
+
+    # Bottom 128x8 border (canvas x=0..127, y=128..135) -> row 20 (0x280..0x28F)
+    for tx in range(16):
+        tid = 20 * 32 + tx
+        gfx[tid * 32 : (tid + 1) * 32] = quant_tile(tx * 8, 128)
+
+    gfx_comp = compress_lz77(bytes(gfx))
+    assert decompress_lz77(gfx_comp) == bytes(gfx)
+    out_path = f"{INC_DIR}/{rel_dir}/samus_and_ridley.gfx.lz.inc"
+    n_gfx = write_u32_inc(out_path, gfx_comp)
+    print(f"  {'ridley_spawn_samus_borders.png':48s}: 16 OAM border tiles -> {rel_dir}/samus_and_ridley.gfx.lz.inc ({n_gfx} u32s, {len(gfx)//32} tiles)")
+
+
 def main():
     audit = json.load(open(AUDIT_JSON))
     cs = [x for x in audit if x["category"] == "cutscenes"]
@@ -382,9 +441,12 @@ def main():
             n_tt_u32 = write_u32_inc(f"{INC_DIR}/{rel_dir}/{tt_name}.inc", raw_tt)
             print(f"  {png_name:48s}: restored raw -> {rel_dir}/{gfx_name}.inc ({n_gfx} u32s) + {tt_name}.inc ({n_tt_u32} u32s)")
             continue
-        ow, oh = x["orig_size"][0] // 8, x["orig_size"][1] // 8
-        pl, pr, pt, pb = x["padding"]
         ov = OVERRIDES.get(png_name, {})
+        ow = ov.get("orig_w_tiles", x["orig_size"][0] // 8)
+        oh = ov.get("orig_h_tiles", x["orig_size"][1] // 8)
+        pl_tiles = ov.get("pad_l_tiles", x["padding"][0] // 8)
+        pt_tiles = ov.get("pad_t_tiles", x["padding"][2] // 8)
+        ov_rest = {k: v for k, v in ov.items() if k not in ("orig_w_tiles", "orig_h_tiles", "pad_l_tiles", "pad_t_tiles")}
         pack_cutscene_4bpp(
             png_name=png_name,
             rel_dir=rel_dir,
@@ -394,9 +456,9 @@ def main():
             allowed_banks=x["pal_banks"],
             orig_w_tiles=ow,
             orig_h_tiles=oh,
-            pad_l_tiles=pl // 8,
-            pad_t_tiles=pt // 8,
-            **ov,
+            pad_l_tiles=pl_tiles,
+            pad_t_tiles=pt_tiles,
+            **ov_rest,
         )
     if not filters or "ridley_in_space_mother_ship" in filters or "ridley_in_space_mother_ship_borders.png" in filters:
         pack_ridley_mothership_oam()
@@ -404,6 +466,8 @@ def main():
         pack_mother_brain_glass_tt()
     if not filters or "ridley_landing_landfall" in filters or "ridley_landing_mothership_bg" in filters:
         pack_ridley_landing_landfall_tts()
+    if not filters or "ridley_spawn_samus" in filters or "ridley_spawn_samus_borders.png" in filters:
+        pack_ridley_spawn_samus_oam()
 
 
 if __name__ == "__main__":

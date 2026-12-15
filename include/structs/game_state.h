@@ -41,7 +41,32 @@ extern boolu8 gTimeAttackFlag;
 extern u16 gButtonInput;
 extern u16 gPreviousButtonInput;
 extern u16 gChangedInput;
+#if defined(NDS) || defined(DUAL_MODE)
+#define NDS_SCREEN_NDS    0
+#define NDS_SCREEN_GBA    1
+#if defined(NDS) && !defined(DUAL_MODE)
+#define NDS_SCREEN_CUSTOM 2
+#endif
+
+#define NDS_TOUCH_NDS     0
+#define NDS_TOUCH_GBA     1
+#define NDS_TOUCH_OFF     2
+#if defined(NDS) && !defined(DUAL_MODE)
+#define NDS_TOUCH_CUSTOM  3
+#endif
+
+#define NDS_TOUCH_ENABLED() (gNdsTouchScreenMode != NDS_TOUCH_OFF)
+#define NDS_TOP_IS_GBA()    (gNdsTopScreenMode != NDS_SCREEN_NDS)
+#if defined(NDS) && !defined(DUAL_MODE)
+#define NDS_TOUCH_IS_GBA()  (gNdsTouchScreenMode == NDS_TOUCH_GBA || gNdsTouchScreenMode == NDS_TOUCH_CUSTOM)
+#else
+#define NDS_TOUCH_IS_GBA()  (gNdsTouchScreenMode == NDS_TOUCH_GBA)
+#endif
+#endif
+
 extern u8 gNdsControlScheme;
+extern u8 gNdsTopScreenMode;
+extern u8 gNdsTouchScreenMode;
 extern u8 gNdsYButtonInput;
 extern u8 gNdsPreviousYButtonInput;
 extern u8 gNdsYChangedInput;

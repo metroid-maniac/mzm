@@ -11,7 +11,11 @@
 #include "structs/cutscene.h"
 
 extern const u16 sGameOverMenuPal[16 * 5];
+#if defined(NDS) || defined(DUAL_MODE)
+extern const u32 sGameOverTextAndBackgroundGfx[];
+#else
 extern const u32 sGameOverTextAndBackgroundGfx[2738];
+#endif
 extern const u32 sGameOverTextPromptEnglishGfx[333];
 extern const u32 sGameOverTextPromptHiraganaGfx[428];
 extern const u32 sGameOverTextPromptGermanGfx[];

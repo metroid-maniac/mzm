@@ -108,6 +108,11 @@ u8* DoSramOperation(SramOperation operation)
                 diff = SramWriteChecked((u8*)&sSramEwramPointer->controlSchemeSave,
                     (u8*)&sSramFlashPointer->controlSchemeSave, sizeof(struct SaveValue));
                 break;
+
+            case SRAM_OPERATION_SAVE_SCREEN_MODE:
+                diff = SramWriteChecked((u8*)&sSramEwramPointer->screenModeSave,
+                    (u8*)&sSramFlashPointer->screenModeSave, sizeof(struct SaveValue));
+                break;
 #endif
 
             case SRAM_OPERATION_SAVE_TIME_ATTACK:

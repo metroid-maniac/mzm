@@ -51,13 +51,13 @@ extern const u8 sCrateria_6_Bg1[403];
 extern const struct SpriteSpawn sCrateria_6_SpriteLayer0[2];
 
 extern const u8 sCrateria_7_Clipdata[538];
-extern const u8 sCrateria_7_Bg2[1867];
+extern const u8 sCrateria_7_Bg2[];
 extern const u8 sCrateria_7_Bg1[1592];
 extern const struct SpriteSpawn sCrateria_7_SpriteLayer0[20];
 
 extern const u8 sCrateria_8_Clipdata[230];
 extern const u8 sCrateria_8_Bg2[156];
-extern const u8 sCrateria_8_Bg1[744];
+extern const u8 sCrateria_8_Bg1[];
 extern const struct SpriteSpawn sCrateria_8_SpriteLayer0[1];
 extern const u8 sCrateria_8_Bg0[219];
 
@@ -80,7 +80,7 @@ extern const struct SpriteSpawn sCrateria_11_SpriteLayer0[7];
 
 extern const u8 sCrateria_12_Clipdata[48];
 extern const u8 sCrateria_12_Bg2[119];
-extern const u8 sCrateria_12_Bg1[145];
+extern const u8 sCrateria_12_Bg1[];
 extern const struct SpriteSpawn sCrateria_12_SpriteLayer0[2];
 
 extern const u8 sCrateria_13_Clipdata[55];
@@ -102,14 +102,14 @@ extern const u8 sCrateria_15_Bg0[148];
 extern const u8 sCrateria_7_Scrolls[SCROLL_DATA_SIZE(1)];
 extern const u8 sCrateria_16_Clipdata[241];
 extern const u8 sCrateria_16_Bg2[397];
-extern const u8 sCrateria_16_Bg1[759];
+extern const u8 sCrateria_16_Bg1[];
 extern const struct SpriteSpawn sCrateria_16_SpriteLayer0[2];
 extern const u8 sCrateria_16_Bg0[247];
 
 extern const u8 sCrateria_8_Scrolls[SCROLL_DATA_SIZE(1)];
 extern const u8 sCrateria_17_Clipdata[223];
 extern const u8 sCrateria_17_Bg2[527];
-extern const u8 sCrateria_17_Bg1[735];
+extern const u8 sCrateria_17_Bg1[];
 extern const struct SpriteSpawn sCrateria_17_SpriteLayer0[2];
 
 extern const u8 sCrateria_9_Scrolls[SCROLL_DATA_SIZE(1)];
@@ -134,12 +134,12 @@ extern const u8 sCrateria_21_Bg2[383];
 extern const u8 sCrateria_21_Bg1[1614];
 extern const struct SpriteSpawn sCrateria_21_SpriteLayer0[1];
 
-extern const u8 sCrateria_Bg3_0[1040];
+extern const u8 sCrateria_Bg3_0[];
 
 extern const u8 sCrateria_0_Bg0[784];
 
 extern const u8 sCrateria_Bg3_1[1444];
-extern const u8 sCrateria_Bg3_2[1224];
+extern const u8 sCrateria_Bg3_2[];
 extern const u8 sCrateria_Bg3_3[];
 extern const u8 sCrateria_Bg3_4[520];
 extern const u8 sCrateria_Bg3_5[1472];

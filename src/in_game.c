@@ -98,7 +98,7 @@ u32 InGameHandler(void)
                 if ((gChangedInput & gButtonAssignments.pause || gPauseScreenFlag != PAUSE_SCREEN_NONE) && ProcessPauseButtonPress())
                 {
 #if defined(NDS) || defined(DUAL_MODE)
-                    if (IS_NDS() && !gDemoState)
+                    if (IS_NDS() && NDS_TOUCH_ENABLED() && !gDemoState)
                     {
                         nds_sub_map_enter_pause();
                         return FALSE;

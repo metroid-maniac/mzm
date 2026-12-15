@@ -244,6 +244,58 @@ void nds_title_load_bg3_bitmap(void)
     nds_mode3_load_bg3_bitmap(sNdsTitleBg3BitmapLz, 392u);
 }
 
+void nds_title_snapshot_to_vram_b(u32 scrollY)
+{
+    vu32 *vramSrcBase = (vu32 *)0x06020000u;
+    vu32 *vramAHiDst  = (vu32 *)0x06010000u;
+    u32 y, x;
+
+    /* Copy visible 256x192 slice from live 512x512 VRAM_D+B into unused upper VRAM_A (0x06010000, 48 KB).
+     * Because 0x06010000 is completely disjoint from live BG3 scanout (0x06020000+), there is zero flicker. */
+    for (y = 0; y < 192u; y++)
+    {
+        u32 sy = (scrollY + y) & 0x1FFu;
+        const vu32 *srcRow = vramSrcBase + (sy * 512u) / 4u;
+        vu32 *dstRow = vramAHiDst + (y * 256u) / 4u;
+        for (x = 0; x < 256u / 4u; x++)
+            dstRow[x] = srcRow[x];
+    }
+
+    /* Wait for VBlank before atomically flipping BG3 to the 256x256 snapshot at screenBase=4 (0x06010000) */
+    nds_halt_vblank();
+
+    /* Point Main BG3 to 256x256 8bpp bitmap at screenBase=4 (0x06010000), priority 3 */
+    *(vu16 *)0x0400000Eu = 0x4483u;
+    nds_mode3_init_bg3_affine();
+
+    /* Release VRAM_D back to Sub Engine sprites so File Select can run on the Bottom Screen */
+    nds_hal_release_vram_d_to_sub_sprite();
+}
+
+void nds_title_load_settled_vram_b(u32 scrollY)
+{
+    vu32 *tmpSrc     = (vu32 *)0x06040000u;
+    vu32 *vramAHiDst = (vu32 *)0x06010000u;
+    u32 y, x;
+
+    /* Decompress 256x392 (98 KB) into VRAM_B (128 KB) without touching VRAM_D, then extract 256x192 into upper VRAM_A */
+    LZ77UncompVram(sNdsTitleBg3BitmapLz, (void *)0x06040000u);
+
+    for (y = 0; y < 192u; y++)
+    {
+        u32 sy = scrollY + y;
+        if (sy >= 392u)
+            sy = 391u;
+        const vu32 *srcRow = tmpSrc + (sy * 256u) / 4u;
+        vu32 *dstRow = vramAHiDst + (y * 256u) / 4u;
+        for (x = 0; x < 256u / 4u; x++)
+            dstRow[x] = srcRow[x];
+    }
+
+    *(vu16 *)0x0400000Eu = 0x4483u;
+    nds_mode3_init_bg3_affine();
+}
+
 void nds_credits_load_wall_bitmap(void)
 {
     nds_mode3_load_from_gba_tiles(

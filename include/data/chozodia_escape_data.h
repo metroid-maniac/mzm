@@ -43,8 +43,13 @@ extern const u16 sChozodiaEscape_5ca0f8[8][2];
 extern const u16 * const sChozodiaEscapeOamPointers_MissionAccomplished[LANGUAGE_COUNT];
 #endif // REGION_EU
 
+#if defined(NDS) || defined(DUAL_MODE)
+extern const u32 sChozodiaEscapeCraterBackgroundGfx[];
+extern const u32 sChozodiaEscapeCraterBackgroundTileTable[];
+#else
 extern const u32 sChozodiaEscapeCraterBackgroundGfx[5227];
 extern const u32 sChozodiaEscapeCraterBackgroundTileTable[418];
+#endif
 
 extern const u32 sChozodiaEscapeBlueShipVeryCloseGfx[1079];
 

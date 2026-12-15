@@ -28,7 +28,7 @@ const u8 sKraid_29_Bg2[106] = {
     #include "extracted/data/rooms/kraid/kraid_29_bg2.gfx.inc"
 };
 
-const u8 sKraid_29_Bg1[209] = {
+const u8 sKraid_29_Bg1[] = {
     #include "extracted/data/rooms/kraid/kraid_29_bg1.gfx.inc"
 };
 

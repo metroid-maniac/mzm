@@ -40,6 +40,7 @@ void InitializeGame(void)
     SramRead_SoundMode();
 #if defined(NDS) || defined(DUAL_MODE)
     SramRead_ControlScheme();
+    SramRead_ScreenMode();
 #endif
     FileSelectApplyStereo();
 #endif // BUGFIX

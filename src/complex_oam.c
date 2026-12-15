@@ -90,6 +90,15 @@ u8 ProcessComplexOam(u32 oamSlot, s16 xPosition, s16 yPosition, u16 rotation, s1
     // Update rotated x and y in OAM
     gOamData[oamSlot].split.x = MOD_AND(x + xOrigin - BLOCK_SIZE, 512);
     gOamData[oamSlot].split.y = MOD_AND(y + yOrigin - BLOCK_SIZE, 256);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        s32 ndsY = (s32)(y + yOrigin - BLOCK_SIZE) + VIEWPORT_OFFSET_Y;
+        s32 oamH = _doubleSize ? (yHalfRadius * 4) : (yHalfRadius * 2);
+        if (ndsY >= VIEWPORT_SIZE_Y || ndsY + oamH <= 0)
+            gOamData[oamSlot].split.affineMode = OAM_AFFINE_MODE_DISABLE_RENDERING;
+    }
+#endif
 
     if (gOamData[oamSlot].split.xFlip)
     {

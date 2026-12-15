@@ -108,22 +108,26 @@ static inline u16 psg_square_rate_to_hz(u32 rate)
 static inline u8 psg_env_vol_to_nds(u8 ivol)
 {
     /*
-     * Match GBA PSG-to-DirectSound mix ratio (per GBARunner2/GBARunner3 calcChannelVolume):
-     * DirectSound streams hard-L (pan=0, vol=127) and hard-R (pan=127, vol=127) at full 127/side.
-     * Centered PSG (pan=64) outputs vol/2 per side, so vol=60 gives 30/side (1/4 of DirectSound)
-     * at 100% PSG mix, vol=30 gives 15/side (1/8) at 50% PSG mix, vol=15 gives 7.5/side at 25%.
+     * GBA mixer levels (GBATEK): DirectSound at 100% spans +/-0x200 (8-bit sample << 2), while a
+     * PSG channel at envelope 15 / master volume 7 / PSG mix 100% only spans 15 * 8 = 120 peak-to-peak
+     * (~1/8 of DirectSound's 1024 peak-to-peak range).
+     *
+     * The NDS DirectSound stream is hard-panned at vol=127 (full scale per side). A centered NDS voice
+     * contributes ~vol/2 per side, and the NDS PSG square is bipolar (+/-amplitude), so for the GBA's
+     * 120/1024 p-p ratio each side needs a peak of ~15/127 => SCHANNEL_VOL = ivol * 2 at 100% PSG mix
+     * (50% mix: ivol, 25% mix: ivol / 2).
      */
     if (sPsgMixVol >= 2u)
-        return (u8)(ivol * 4u);
-    if (sPsgMixVol == 1u)
         return (u8)(ivol * 2u);
-    return ivol;
+    if (sPsgMixVol == 1u)
+        return ivol;
+    return (u8)(ivol >> 1);
 }
 
 static inline u8 psg_wave_vol_to_nds(u8 level)
 {
-    /* level: 0=0%, 1=25%, 2=50%, 3=75%, 4=100% -> 0..64 (32/side centered) at 100% PSG mix */
-    u8 base = (u8)(level * 16u);
+    /* level: 0=0%, 1=25%, 2=50%, 3=75%, 4=100% -> 0..32 at 100% PSG mix (same scale as squares) */
+    u8 base = (u8)(level * 8u);
     if (sPsgMixVol >= 2u)
         return base;
     if (sPsgMixVol == 1u)

@@ -340,6 +340,8 @@ MAKE_ENUM(u8, OptionId) {
     OPTION_NES_METROID,
 #if defined(NDS) || defined(DUAL_MODE)
     OPTION_CONTROLS,
+    OPTION_TOP_SCREEN,
+    OPTION_TOUCH_SCREEN,
 #endif
 
     OPTION_COUNT

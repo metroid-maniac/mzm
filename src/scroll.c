@@ -1128,6 +1128,17 @@ u32 ScrollGetBg3Scroll(void)
     return C_32_2_16(yScroll, xScroll);
 }
 
+#if defined(NDS) || defined(DUAL_MODE)
+extern const struct RoomEntryRom* sAreaRoomEntryPointers[AREA_ENTRY_COUNT];
+
+static u8 ScrollBg3ClampsAtTop(void)
+{
+    const u8* pBg3 = sAreaRoomEntryPointers[gCurrentArea][gCurrentRoom].pBg3Data;
+
+    return pBg3 == sCrateria_Bg3_0 || pBg3 == sChozodia_Bg3_9 || pBg3 == sChozodia_Bg3_10;
+}
+#endif
+
 /**
  * @brief 58da0 | 124 | Scrolls the background 3
  * 
@@ -1200,7 +1211,15 @@ void ScrollBg3(void)
         else
             gBg3YPosition = DIV_SHIFT(bg1Y - SCREEN_Y_BLOCK_PADDING, 4);
     }
-    gBg3YPosition -= VIEWPORT_OFFSET_Y_SUB_PIXEL;
+    {
+        s32 bg3Y = (s32)(u16)gBg3YPosition - VIEWPORT_OFFSET_Y_SUB_PIXEL;
+
+        // These BG3 maps hold ground at their bottom rows (visible at the bottom of the
+        // screen), which would wrap onto the top of the taller viewport. Don't scroll above row 0.
+        if (bg3Y < 0 && ScrollBg3ClampsAtTop())
+            bg3Y = 0;
+        gBg3YPosition = bg3Y;
+    }
 #else
     if (xScrolling != BG3_SCROLLING_TYPE_NONE)
     {

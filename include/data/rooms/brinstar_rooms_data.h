@@ -48,7 +48,7 @@ extern const struct SpriteSpawn sBrinstar_4_SpriteLayer0[4];
 
 extern const u8 sBrinstar_5_Clipdata[52];
 extern const u8 sBrinstar_5_Bg2[145];
-extern const u8 sBrinstar_5_Bg1[141];
+extern const u8 sBrinstar_5_Bg1[];
 extern const struct SpriteSpawn sBrinstar_5_SpriteLayer0[2];
 
 
@@ -70,7 +70,7 @@ extern const u8 sBrinstar_3_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sBrinstar_8_Clipdata[143];
 extern const u8 sBrinstar_8_Bg2[196];
 extern const struct SpriteSpawn sBrinstar_8_SpriteLayer1[6];
-extern const u8 sBrinstar_8_Bg1[407];
+extern const u8 sBrinstar_8_Bg1[];
 extern const struct SpriteSpawn sBrinstar_8_SpriteLayer0[3];
 extern const u8 sBrinstar_8_Bg0[205];
 
@@ -100,7 +100,7 @@ extern const struct SpriteSpawn sBrinstar_11_SpriteLayer0[2];
 
 extern const u8 sBrinstar_12_Clipdata[379];
 extern const u8 sBrinstar_12_Bg2[337];
-extern const u8 sBrinstar_12_Bg1[1226];
+extern const u8 sBrinstar_12_Bg1[];
 extern const struct SpriteSpawn sBrinstar_12_SpriteLayer0[5];
 extern const u8 sBrinstar_12_Bg0[203];
 
@@ -141,7 +141,7 @@ extern const struct SpriteSpawn sBrinstar_17_SpriteLayer0[6];
 
 extern const u8 sBrinstar_18_Clipdata[52];
 extern const u8 sBrinstar_18_Bg2[172];
-extern const u8 sBrinstar_18_Bg1[135];
+extern const u8 sBrinstar_18_Bg1[];
 extern const struct SpriteSpawn sBrinstar_18_SpriteLayer0[2];
 
 
@@ -180,7 +180,7 @@ extern const u8 sBrinstar_22_Bg0[93];
 extern const u8 sBrinstar_12_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sBrinstar_23_Clipdata[312];
 extern const u8 sBrinstar_23_Bg2[82];
-extern const u8 sBrinstar_23_Bg1[732];
+extern const u8 sBrinstar_23_Bg1[];
 extern const struct SpriteSpawn sBrinstar_23_SpriteLayer0[17];
 extern const u8 sBrinstar_23_Bg0[669];
 
@@ -188,7 +188,7 @@ extern const u8 sBrinstar_23_Bg0[669];
 extern const u8 sBrinstar_13_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sBrinstar_24_Clipdata[118];
 extern const u8 sBrinstar_24_Bg2[140];
-extern const u8 sBrinstar_24_Bg1[417];
+extern const u8 sBrinstar_24_Bg1[];
 extern const struct SpriteSpawn sBrinstar_24_SpriteLayer0[5];
 extern const u8 sBrinstar_24_Bg0[300];
 
@@ -196,20 +196,20 @@ extern const u8 sBrinstar_24_Bg0[300];
 extern const u8 sBrinstar_14_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sBrinstar_25_Clipdata[91];
 extern const u8 sBrinstar_25_Bg2[286];
-extern const u8 sBrinstar_25_Bg1[247];
+extern const u8 sBrinstar_25_Bg1[];
 extern const struct SpriteSpawn sBrinstar_25_SpriteLayer0[2];
 
 
 extern const u8 sBrinstar_15_Scrolls[SCROLL_DATA_SIZE(1)];
 extern const u8 sBrinstar_26_Clipdata[108];
 extern const u8 sBrinstar_26_Bg2[166];
-extern const u8 sBrinstar_26_Bg1[340];
+extern const u8 sBrinstar_26_Bg1[];
 extern const struct SpriteSpawn sBrinstar_26_SpriteLayer0[2];
 
 
 extern const u8 sBrinstar_27_Clipdata[52];
 extern const u8 sBrinstar_27_Bg2[156];
-extern const u8 sBrinstar_27_Bg1[141];
+extern const u8 sBrinstar_27_Bg1[];
 extern const struct SpriteSpawn sBrinstar_27_SpriteLayer0[2];
 
 
@@ -225,7 +225,7 @@ extern const u8 sBrinstar_28_Bg0[94];
 extern const u8 sBrinstar_16_Scrolls[SCROLL_DATA_SIZE(2)];
 extern const u8 sBrinstar_29_Clipdata[113];
 extern const u8 sBrinstar_29_Bg2[14];
-extern const u8 sBrinstar_29_Bg1[287];
+extern const u8 sBrinstar_29_Bg1[];
 extern const struct SpriteSpawn sBrinstar_29_SpriteLayer0[1];
 extern const u8 sBrinstar_29_Bg0[357];
 
@@ -275,7 +275,7 @@ extern const struct SpriteSpawn sBrinstar_36_SpriteLayer0[2];
 
 extern const u8 sBrinstar_37_Clipdata[52];
 extern const u8 sBrinstar_37_Bg2[168];
-extern const u8 sBrinstar_37_Bg1[137];
+extern const u8 sBrinstar_37_Bg1[];
 extern const struct SpriteSpawn sBrinstar_37_SpriteLayer0[2];
 
 
@@ -296,7 +296,7 @@ extern const struct SpriteSpawn sBrinstar_39_SpriteLayer0[2];
 
 extern const u8 sBrinstar_40_Clipdata[93];
 extern const u8 sBrinstar_40_Bg2[14];
-extern const u8 sBrinstar_40_Bg1[236];
+extern const u8 sBrinstar_40_Bg1[];
 extern const struct SpriteSpawn sBrinstar_40_SpriteLayer0[3];
 
 

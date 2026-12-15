@@ -40,8 +40,13 @@ void BgClipSetBgBlockValue(u8 bg, u16 value, u16 yPosition, u16 xPosition)
 
     // Check is on screen, no need to update the tilemap if off screen, that can be delegated to the room tilemap update functions
     offset = SUB_PIXEL_TO_BLOCK(gBg1YPosition);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (offset - (IS_NDS() ? 2 : 4) > yPosition)
+        return;
+#else
     if (offset - 4 > yPosition)
         return;
+#endif
     
     if (yPosition > offset + 13)
         return;
@@ -85,8 +90,13 @@ void BgClipSetBg1BlockValue(u16 value, u16 yPosition, u16 xPosition)
 
     // Check is on screen, no need to update the tilemap if off screen, that can be delegated to the room tilemap update functions
     offset = SUB_PIXEL_TO_BLOCK(gBg1YPosition);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (offset - (IS_NDS() ? 2 : 4) > yPosition)
+        return;
+#else
     if (offset - 4 > yPosition)
         return;
+#endif
     
     if (yPosition > offset + 13)
         return;

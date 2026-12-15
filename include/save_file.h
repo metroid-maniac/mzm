@@ -42,6 +42,9 @@ void SramRead_SoundMode(void);
 void SramWrite_ControlScheme(void);
 void SramRead_ControlScheme(void);
 
+void SramWrite_ScreenMode(void);
+void SramRead_ScreenMode(void);
+
 void SramWrite_Language(void);
 u32 SramRead_Language(void);
 
