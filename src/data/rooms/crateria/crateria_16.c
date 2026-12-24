@@ -30,7 +30,7 @@ const struct SpriteSpawn sCrateria_16_SpriteLayer0[2] = {
     SPRITE_SPAWN_TERMINATOR
 };
 
-const u8 sCrateria_16_Bg0[247] = {
+const u8 sCrateria_16_Bg0[] = {
     #include "extracted/data/rooms/crateria/crateria_16_bg0.gfx.inc"
 };
 

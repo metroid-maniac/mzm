@@ -206,6 +206,11 @@ void TitleScreenResetOam(void)
     TITLE_SCREEN_DATA.oam[0].xPosition = sTitleScreenRomInfoPosition[1];
 }
 
+#if defined(NDS) || defined(DUAL_MODE)
+static u8 sNdsTitlePendingSubDim = 0xFFu;
+static u8 sNdsTitlePendingSubOff = 0u;
+#endif
+
 /**
  * @brief 764c8 | 118 | Handles the title screen fading in
  * 
@@ -243,6 +248,16 @@ u32 TitleScreenFadingIn(void)
                 ApplySpecialBackgroundFadingColor(0, TITLE_SCREEN_DATA.colorToApply, &src, &dst, USHORT_MAX);
 
                 TITLE_SCREEN_DATA.paletteUpdated = TRUE;
+#if defined(NDS) || defined(DUAL_MODE)
+                if (IS_NDS())
+                {
+                    u8 dim = (u8)((32u - TITLE_SCREEN_DATA.colorToApply + 1u) >> 1);
+                    if (dim > 16u)
+                        dim = 16u;
+                    sNdsTitlePendingSubDim = dim;
+                    sNdsTitlePendingSubOff = 0u;
+                }
+#endif
                 if (TITLE_SCREEN_DATA.colorToApply == 31)
                 {
                     TITLE_SCREEN_DATA.colorToApply++;
@@ -259,6 +274,13 @@ u32 TitleScreenFadingIn(void)
             
             DmaTransfer(3, (void*)sEwramPointer + 0x8000, (void*)sEwramPointer + 0x8400, 0x400, 16);
             TITLE_SCREEN_DATA.paletteUpdated = TRUE;
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS())
+            {
+                sNdsTitlePendingSubDim = 0u;
+                sNdsTitlePendingSubOff = 0u;
+            }
+#endif
             TITLE_SCREEN_DATA.fadingStage++;
             break;
 
@@ -318,6 +340,16 @@ u32 TitleScreenFadingOut(u8 intensity, u8 delay)
                 ApplySpecialBackgroundFadingColor(COLOR_FADING_CANCEL, TITLE_SCREEN_DATA.colorToApply, &src, &dst, USHORT_MAX);
 
                 TITLE_SCREEN_DATA.paletteUpdated = TRUE;
+#if defined(NDS) || defined(DUAL_MODE)
+                if (IS_NDS() && gSubGameMode2 != 2)
+                {
+                    u8 dim = (u8)((TITLE_SCREEN_DATA.colorToApply + 1u) >> 1);
+                    if (dim > 16u)
+                        dim = 16u;
+                    sNdsTitlePendingSubDim = dim;
+                    sNdsTitlePendingSubOff = 0u;
+                }
+#endif
                 if (TITLE_SCREEN_DATA.colorToApply == 31)
                 {
                     TITLE_SCREEN_DATA.colorToApply++;
@@ -334,6 +366,13 @@ u32 TitleScreenFadingOut(u8 intensity, u8 delay)
             
             BitFill(3, 0, (void*)sEwramPointer + 0x8400, 0x400, 16);
             TITLE_SCREEN_DATA.paletteUpdated = TRUE;
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS() && gSubGameMode2 != 2)
+            {
+                sNdsTitlePendingSubDim = 16u;
+                sNdsTitlePendingSubOff = 1u;
+            }
+#endif
             TITLE_SCREEN_DATA.fadingStage++;
             break;
 
@@ -366,6 +405,13 @@ void unk_76710(u8 param_1)
         DmaTransfer(3, PALRAM_BASE, (void*)sEwramPointer + 0x8000, 0x400, 16);
 
     TITLE_SCREEN_DATA.fadingStage = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        sNdsTitlePendingSubDim = 0xFFu;
+        sNdsTitlePendingSubOff = 0u;
+    }
+#endif
 }
 
 /**
@@ -378,6 +424,30 @@ void unk_767a4(void)
     {
         DmaTransfer(3, (void*)sEwramPointer + 0x8400, PALRAM_BASE, 0x400, 16);
         TITLE_SCREEN_DATA.paletteUpdated = FALSE;
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS() && NDS_TOUCH_ENABLED() && sNdsTitlePendingSubDim != 0xFFu)
+        {
+            if (gSubGameMode1 == 1)
+            {
+                if (nds_sub_screen_is_enabled() && nds_sub_screen_get_dim() > sNdsTitlePendingSubDim)
+                    nds_sub_screen_set_dim_immediate(sNdsTitlePendingSubDim);
+            }
+            else if (gSubGameMode1 == 4 || gSubGameMode1 == 5)
+            {
+                if (sNdsTitlePendingSubOff)
+                {
+                    nds_sub_chozo_bg_clear_flag();
+                    nds_sub_screen_set_enabled_immediate(0u);
+                }
+                else if (nds_sub_screen_is_enabled())
+                {
+                    nds_sub_screen_set_dim_immediate(sNdsTitlePendingSubDim);
+                }
+            }
+            sNdsTitlePendingSubDim = 0xFFu;
+            sNdsTitlePendingSubOff = 0u;
+        }
+#endif
     }
 }
 
@@ -1095,6 +1165,10 @@ u32 TitleScreenHandler(void)
             unk_767a4();
             if (TitleScreenFadingIn())
             {
+#if defined(NDS) || defined(DUAL_MODE)
+                if (IS_NDS() && NDS_TOUCH_ENABLED() && nds_sub_screen_is_enabled() && nds_sub_screen_get_dim() > 0)
+                    nds_sub_screen_set_dim_immediate(0u);
+#endif
                 UpdateMusicPriority(2);
                 PlayMusic(MUSIC_TITLE_SCREEN, 2);
                 TITLE_SCREEN_DATA.timer = 0;
@@ -1641,7 +1715,7 @@ void TitleScreenInitSettledForDualFileSelect(u8 startDimmed)
     u8 prevEngine = nds_hal_get_engine();
     nds_hal_set_engine(NDS_ENGINE_MAIN);
 
-    nds_main_screen_set_dim_immediate(startDimmed ? 16u : 0u);
+    nds_main_title_set_fade(startDimmed ? 16u : 0u);
     WRITE_16(REG_DISPCNT, 0);
     WRITE_16(REG_BLDCNT, 0);
     WRITE_16(REG_BLDY, 0);

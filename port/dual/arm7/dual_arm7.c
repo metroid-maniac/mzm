@@ -11,6 +11,10 @@
 #include "dual_ipc.h"
 
 #define REG_DISPSTAT    (*(volatile uint16_t *)0x04000004)
+#define REG_TM2CNT_L    (*(volatile uint16_t *)0x04000108)
+#define REG_TM2CNT_H    (*(volatile uint16_t *)0x0400010A)
+#define REG_TM3CNT_L    (*(volatile uint16_t *)0x0400010C)
+#define REG_TM3CNT_H    (*(volatile uint16_t *)0x0400010E)
 #define REG_EXTKEYIN    (*(volatile uint16_t *)0x04000136)
 #define REG_IPC_SYNC    (*(volatile uint16_t *)0x04000180)
 #define REG_SPICNT      (*(volatile uint16_t *)0x040001C0)
@@ -43,7 +47,40 @@
 #define PMIC_BACKLIGHT_BOTTOM   (1u << 2)
 
 #define IRQ_VBLANK      (1u << 0)
+#define IRQ_TIMER3      (1u << 6)
 #define IRQ_IPC_SYNC    (1u << 16)
+
+#define TIMER_DIV_64    1u
+#define TIMER_IRQ_REQ   (1u << 6)
+#define TIMER_ENABLE    (1u << 7)
+
+static int sStreamChR = -1;
+static int sStreamChL = -1;
+
+void dual_arm7_timer3_isr(void)
+{
+    DualIpc *ipc = DUAL_IPC;
+    ipc->stream_frames = ipc->stream_frames + 1u;
+}
+
+static void stream_stop_hw(void)
+{
+    uint32_t old_ime = REG_IME;
+    REG_IME = 0;
+    REG_TM3CNT_H = 0;
+    REG_IE &= ~IRQ_TIMER3;
+    if (sStreamChR >= 0)
+    {
+        SCHANNEL_CR(sStreamChR) = 0;
+        sStreamChR = -1;
+    }
+    if (sStreamChL >= 0)
+    {
+        SCHANNEL_CR(sStreamChL) = 0;
+        sStreamChL = -1;
+    }
+    REG_IME = old_ime;
+}
 
 static void spi_wait_busy(void)
 {
@@ -203,6 +240,79 @@ static void handle_sound_cmd(DualIpc *ipc)
                 SCHANNEL_PAN(ipc->snd_ch) = (uint8_t)(ipc->snd_pan & 127u);
             ipc->snd_ret = 0;
             break;
+
+        case DUAL_SND_STREAM_STOP:
+            stream_stop_hw();
+            ipc->snd_ret = 0;
+            break;
+
+        case DUAL_SND_STREAM_START:
+        {
+            int chR, chL;
+            uint16_t tmrVal;
+            uint32_t fmtBits, crR, crL, old_ime;
+
+            stream_stop_hw();
+
+            if (ipc->snd_len_words == 0 || ipc->snd_timer == 0 || ipc->snd_spf == 0)
+            {
+                ipc->snd_ret = -1;
+                break;
+            }
+
+            chR = find_free_channel(0, 15);
+            if (chR < 0)
+            {
+                ipc->snd_ret = -1;
+                break;
+            }
+            SCHANNEL_CR(chR) = (1u << 31);
+            chL = find_free_channel(0, 15);
+            SCHANNEL_CR(chR) = 0;
+            if (chL < 0)
+            {
+                ipc->snd_ret = -1;
+                break;
+            }
+
+            tmrVal  = (uint16_t)(0u - (uint32_t)ipc->snd_timer);
+            fmtBits = (uint32_t)(ipc->snd_fmt & 3u) << 29;
+            crR     = (1u << 31) | fmtBits | (1u << 27) | (127u << 16) | 127u;
+            crL     = (1u << 31) | fmtBits | (1u << 27) | (0u << 16)   | 127u;
+
+            SCHANNEL_SOURCE(chR) = ipc->snd_data;
+            SCHANNEL_TIMER(chR)  = tmrVal;
+            SCHANNEL_REPEAT(chR) = 0;
+            SCHANNEL_LENGTH(chR) = ipc->snd_len_words;
+
+            SCHANNEL_SOURCE(chL) = ipc->snd_data2;
+            SCHANNEL_TIMER(chL)  = tmrVal;
+            SCHANNEL_REPEAT(chL) = 0;
+            SCHANNEL_LENGTH(chL) = ipc->snd_len_words;
+
+            ipc->stream_frames = 0u;
+
+            /* Single non-cascaded TIMER3 @ DIV_64: (timerTicks * 2 * spf) / 64 = 8,750 exact ticks/frame */
+            {
+                uint32_t tmr3Ticks = ((uint32_t)ipc->snd_timer * 2u * (uint32_t)ipc->snd_spf + 32u) >> 6;
+                REG_TM3CNT_H = 0;
+                REG_TM3CNT_L = (uint16_t)(0u - tmr3Ticks);
+            }
+
+            old_ime = REG_IME;
+            REG_IME = 0;
+            REG_IF = IRQ_TIMER3;
+            REG_IE |= IRQ_TIMER3;
+            SCHANNEL_CR(chR) = crR;
+            SCHANNEL_CR(chL) = crL;
+            REG_TM3CNT_H = TIMER_DIV_64 | TIMER_IRQ_REQ | TIMER_ENABLE;
+            sStreamChR = chR;
+            sStreamChL = chL;
+            REG_IME = old_ime;
+
+            ipc->snd_ret = (int32_t)((chR & 0xFF) | ((chL & 0xFF) << 8));
+            break;
+        }
 
         default:
             ipc->snd_ret = -1;

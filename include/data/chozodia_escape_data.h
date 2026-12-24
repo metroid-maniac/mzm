@@ -53,12 +53,21 @@ extern const u32 sChozodiaEscapeCraterBackgroundTileTable[418];
 
 extern const u32 sChozodiaEscapeBlueShipVeryCloseGfx[1079];
 
+#if defined(NDS) || defined(DUAL_MODE)
+extern const u32 sChozodiaEscapeZebesBackgroundTileTable[];
+extern const u32 sChozodiaEscapeZebesAndSkyGfx[];
+extern const u32 sChozodiaEscapeZebesSkyTileTable[];
+
+extern const u32 sChozodiaEscapeSamusInBlueShipGfx[];
+extern const u32 sChozodiaEscapeSamusInBlueShipTileTable[];
+#else
 extern const u32 sChozodiaEscapeZebesBackgroundTileTable[176];
 extern const u32 sChozodiaEscapeZebesAndSkyGfx[4574];
 extern const u32 sChozodiaEscapeZebesSkyTileTable[418];
 
 extern const u32 sChozodiaEscapeSamusInBlueShipGfx[2699];
 extern const u32 sChozodiaEscapeSamusInBlueShipTileTable[368];
+#endif
 
 extern const u32 sChozodiaEscapeMissionAccomplishedLettersGfx[];
 

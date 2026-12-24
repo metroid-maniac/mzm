@@ -17,7 +17,7 @@ const u8 sBrinstar_10_Clipdata[91] = {
     #include "extracted/data/rooms/brinstar/brinstar_10_clipdata.gfx.inc"
 };
 
-const u8 sBrinstar_10_Bg2[260] = {
+const u8 sBrinstar_10_Bg2[] = {
     #include "extracted/data/rooms/brinstar/brinstar_10_bg2.gfx.inc"
 };
 

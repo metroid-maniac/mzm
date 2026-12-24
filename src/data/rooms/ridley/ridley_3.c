@@ -19,7 +19,7 @@ const struct SpriteSpawn sRidley_3_SpriteLayer2[11] = {
     SPRITE_SPAWN_TERMINATOR
 };
 
-const u8 sRidley_3_Bg2[228] = {
+const u8 sRidley_3_Bg2[] = {
     #include "extracted/data/rooms/ridley/ridley_3_bg2.gfx.inc"
 };
 

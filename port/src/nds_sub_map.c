@@ -64,6 +64,8 @@ static volatile u16 sSubLiveBg3Vofs = 0;
 static u8 sLiveInitialized = 0;
 static u8 sSubVramStaticLoaded = 0;
 static u8 sSubChozoActive = 0;
+static u8 sSubSyncFadeIn = 0;
+static u8 sSubSyncFadeOut = 0;
 static u8 sLastArea = 0xFF;
 static u8 sLastMapX = 0xFF;
 static u8 sLastMapY = 0xFF;
@@ -130,23 +132,32 @@ static u8 pause_banner_pick_gfx_slot(u8* pPalRow)
         u16 tile = attr2 & 0x03FFu;
         u16 pal = (attr2 >> 12) & 0x0Fu;
         {
-            /* Large sprites (e.g. Mecha Ridley) span several 64-tile slots in 1D mapping:
-             * mark every slot covered by [tile, tile + tileCount), not just the first. */
-            static const u8 sTileCount[3][4] = {
-                { 1, 4, 16, 64 },
-                { 2, 4,  8, 32 },
-                { 2, 4,  8, 32 },
+            /* MZM uses 2D OBJ mapping (32 tiles per row in 4bpp OBJ VRAM).
+             * Mark every 64-tile slot (2 rows) touched by any row of this sprite. */
+            static const u8 sTileWidth[3][4] = {
+                { 1, 2, 4, 8 },
+                { 2, 4, 4, 8 },
+                { 1, 1, 2, 4 },
+            };
+            static const u8 sTileHeight[3][4] = {
+                { 1, 2, 4, 8 },
+                { 1, 1, 2, 4 },
+                { 2, 4, 4, 8 },
             };
             u32 shape = (attr0 >> 14) & 3u;
             u32 size = (attr1 >> 14) & 3u;
-            u32 tileCount = (shape < 3u) ? sTileCount[shape][size] : 1u;
-            u32 lastTile = (u32)tile + ((attr0 & 0x2000u) ? tileCount * 2u : tileCount) - 1u;
-            u32 t;
+            u32 tw = (shape < 3u) ? sTileWidth[shape][size] : 1u;
+            u32 th = (shape < 3u) ? sTileHeight[shape][size] : 1u;
+            u32 rowWidth = (attr0 & 0x2000u) ? (tw * 2u) : tw;
+            u32 ry;
 
-            if (lastTile > 0x3FFu)
-                lastTile = 0x3FFu;
-            for (t = tile; t <= lastTile; t += 0x40u - (t & 0x3Fu))
-                usedMask |= (u16)(1u << (t >> 6));
+            for (ry = 0; ry < th; ry++)
+            {
+                u32 rowStart = (u32)tile + ry * 32u;
+                u32 rowEnd = rowStart + rowWidth - 1u;
+                usedMask |= (u16)(1u << ((rowStart & 0x3FFu) >> 6));
+                usedMask |= (u16)(1u << ((rowEnd & 0x3FFu) >> 6));
+            }
         }
         usedPalMask |= (u16)(1u << pal);
     }
@@ -520,7 +531,7 @@ void nds_sub_chozo_bg_clear_flag(void)
     sSubChozoActive = 0;
 }
 
-void nds_sub_chozo_bg_show(void)
+static void nds_sub_chozo_bg_show_internal(u8 keepDim)
 {
     if (!NDS_TOUCH_ENABLED())
         return;
@@ -528,7 +539,12 @@ void nds_sub_chozo_bg_show(void)
     if (sSubChozoActive)
     {
         if (!nds_sub_screen_is_enabled() || nds_sub_screen_is_fading_out())
-            nds_sub_screen_set_enabled_bg_only(1u);
+        {
+            if (keepDim)
+                nds_sub_screen_enable_bg_only_keep_dim();
+            else
+                nds_sub_screen_set_enabled_bg_only(1u);
+        }
         return;
     }
 
@@ -597,7 +613,15 @@ void nds_sub_chozo_bg_show(void)
     nds_hal_set_engine(NDS_ENGINE_MAIN);
 
     sSubChozoActive = 1;
-    nds_sub_screen_set_enabled_bg_only(1u);
+    if (keepDim)
+        nds_sub_screen_enable_bg_only_keep_dim();
+    else
+        nds_sub_screen_set_enabled_bg_only(1u);
+}
+
+void nds_sub_chozo_bg_show(void)
+{
+    nds_sub_chozo_bg_show_internal(0u);
 }
 
 void nds_sub_map_on_mode_change(u16 mainGameMode)
@@ -612,6 +636,8 @@ void nds_sub_map_on_mode_change(u16 mainGameMode)
         sSeamlessPause = 0;
         sPauseBannerActive = 0;
         sPauseBannerPendingUpload = 0;
+        sSubSyncFadeIn = 0;
+        sSubSyncFadeOut = 0;
         return;
     }
 
@@ -619,7 +645,8 @@ void nds_sub_map_on_mode_change(u16 mainGameMode)
     {
         if (mainGameMode == GM_INGAME ||
             (mainGameMode == GM_CUTSCENE &&
-             (gCurrentCutscene == CUTSCENE_RIDLEY_SPAWNING ||
+             (gCurrentCutscene == CUTSCENE_KRAID_RISING ||
+              gCurrentCutscene == CUTSCENE_RIDLEY_SPAWNING ||
               gCurrentCutscene == CUTSCENE_MECHA_RIDLEY_SEES_SAMUS ||
               gCurrentCutscene == CUTSCENE_SAMUS_IN_BLUE_SHIP)))
         {
@@ -656,7 +683,6 @@ void nds_sub_map_on_mode_change(u16 mainGameMode)
             (mainGameMode == GM_CUTSCENE && gCurrentCutscene != CUTSCENE_INTRO_TEXT) ||
             mainGameMode == GM_TOURIAN_ESCAPE ||
             mainGameMode == GM_CHOZODIA_ESCAPE ||
-            mainGameMode == GM_CREDITS ||
             mainGameMode == GM_GALLERY ||
             mainGameMode == GM_FUSION_GALLERY)
         {
@@ -667,9 +693,21 @@ void nds_sub_map_on_mode_change(u16 mainGameMode)
             sSeamlessPause = 0;
             sPauseBannerActive = 0;
             sPauseBannerPendingUpload = 0;
+            sSubSyncFadeIn = 0;
+            sSubSyncFadeOut = 0;
             nds_main_screen_set_undim_scanline(NDS_SCREEN_HEIGHT);
             nds_main_screen_set_dim_immediate(0u);
-            nds_sub_chozo_bg_show();
+            if (mainGameMode == GM_TITLE)
+            {
+                if (gSubGameMode1 <= 1)
+                    nds_sub_chozo_bg_show_internal(1u);
+                else if (gSubGameMode1 < 4)
+                    nds_sub_chozo_bg_show();
+            }
+            else
+            {
+                nds_sub_chozo_bg_show();
+            }
             return;
         }
     }
@@ -684,6 +722,8 @@ void nds_sub_map_on_mode_change(u16 mainGameMode)
     sSeamlessPause = 0;
     sPauseBannerActive = 0;
     sPauseBannerPendingUpload = 0;
+    sSubSyncFadeIn = 0;
+    sSubSyncFadeOut = 0;
     nds_main_screen_set_undim_scanline(NDS_SCREEN_HEIGHT);
     nds_main_screen_set_dim_immediate(0u);
     if (nds_sub_screen_is_enabled())
@@ -836,10 +876,83 @@ void nds_sub_map_init_live(void)
     sCompletionRefresh = 30;
     sLiveInitialized = 1;
     sSubLiveActive = 1;
+    sSubSyncFadeOut = 0;
 
-    nds_sub_screen_set_enabled(1u);
+    if (gSubGameMode1 == SUB_GAME_MODE_DOOR_TRANSITION &&
+        gColorFading.type != COLOR_FADING_NONE &&
+        !nds_sub_screen_is_enabled())
+    {
+        sSubSyncFadeIn = 1;
+        nds_sub_screen_enable_keep_dim();
+    }
+    else
+    {
+        sSubSyncFadeIn = 0;
+        nds_sub_screen_set_enabled(1u);
+    }
 
     nds_hal_set_engine(NDS_ENGINE_MAIN);
+}
+
+void nds_sub_map_sync_color_fading(u8 useSecondColorSet, u8 stage, u8 color)
+{
+    if (!NDS_TOUCH_ENABLED() || gMainGameMode != GM_INGAME)
+        return;
+
+    if (!useSecondColorSet)
+    {
+        if (sSubSyncFadeIn)
+        {
+            if (stage >= COLOR_FADING_STAGE_FINISHED)
+            {
+                nds_sub_screen_queue_dim_vblank(0u);
+                sSubSyncFadeIn = 0;
+            }
+            else
+            {
+                u8 dim = (color >= 32u) ? 0u : (u8)((32u - color + 1u) >> 1);
+                if (dim > 16u)
+                    dim = 16u;
+                nds_sub_screen_queue_dim_vblank(dim);
+            }
+        }
+    }
+    else
+    {
+        if (!sSubSyncFadeOut && (sSubLiveActive || nds_sub_screen_is_enabled()) &&
+            gSubGameMode1 == SUB_GAME_MODE_LOADING_ROOM &&
+            (gCurrentArea != sLastArea ||
+             (gCurrentCutscene != 0 &&
+              gCurrentCutscene != CUTSCENE_KRAID_RISING &&
+              gCurrentCutscene != CUTSCENE_RIDLEY_SPAWNING &&
+              gCurrentCutscene != CUTSCENE_MECHA_RIDLEY_SEES_SAMUS &&
+              gCurrentCutscene != CUTSCENE_SAMUS_IN_BLUE_SHIP) ||
+             gTourianEscapeCutsceneStage != 0 ||
+             gColorFading.type == COLOR_FADING_ESCAPE_FAILED ||
+             gColorFading.type == COLOR_FADING_CHOZODIA_ESCAPE))
+        {
+            sSubSyncFadeOut = 1;
+        }
+
+        if (sSubSyncFadeOut)
+        {
+            if (stage >= COLOR_FADING_STAGE_FINISHED)
+            {
+                nds_sub_screen_queue_off_vblank();
+                sSubLiveActive = 0;
+                sSubOamDirty = 0;
+                sLiveInitialized = 0;
+                sSubSyncFadeOut = 0;
+            }
+            else
+            {
+                u8 dim = (u8)((color + 1u) >> 1);
+                if (dim > 16u)
+                    dim = 16u;
+                nds_sub_screen_queue_dim_vblank(dim);
+            }
+        }
+    }
 }
 
 void nds_sub_map_update_live(void)
@@ -869,25 +982,59 @@ void nds_sub_map_update_live(void)
 
     /* Fade out the bottom screen in sync with the top screen during area transitions (elevators),
      * cutscenes, escapes, or Samus dying. */
-    if (gSubGameMode1 == SUB_GAME_MODE_DYING ||
-        (gSubGameMode1 == SUB_GAME_MODE_LOADING_ROOM &&
-         (gCurrentArea != sLastArea ||
-          (gCurrentCutscene != 0 &&
-           gCurrentCutscene != CUTSCENE_RIDLEY_SPAWNING &&
-           gCurrentCutscene != CUTSCENE_MECHA_RIDLEY_SEES_SAMUS &&
-           gCurrentCutscene != CUTSCENE_SAMUS_IN_BLUE_SHIP) ||
-          gTourianEscapeCutsceneStage != 0 ||
-          gColorFading.type == COLOR_FADING_ESCAPE_FAILED ||
-          gColorFading.type == COLOR_FADING_CHOZODIA_ESCAPE)))
+    if (gSubGameMode1 == SUB_GAME_MODE_DYING)
     {
         if (sSubLiveActive || nds_sub_screen_is_enabled())
         {
             sSubLiveActive = 0;
             sSubOamDirty = 0;
             sLiveInitialized = 0;
+            sSubSyncFadeIn = 0;
+            sSubSyncFadeOut = 0;
             nds_sub_screen_set_enabled(0u);
         }
         return;
+    }
+
+    if (gSubGameMode1 == SUB_GAME_MODE_LOADING_ROOM &&
+         (gCurrentArea != sLastArea ||
+          (gCurrentCutscene != 0 &&
+           gCurrentCutscene != CUTSCENE_KRAID_RISING &&
+           gCurrentCutscene != CUTSCENE_RIDLEY_SPAWNING &&
+           gCurrentCutscene != CUTSCENE_MECHA_RIDLEY_SEES_SAMUS &&
+           gCurrentCutscene != CUTSCENE_SAMUS_IN_BLUE_SHIP) ||
+          gTourianEscapeCutsceneStage != 0 ||
+          gColorFading.type == COLOR_FADING_ESCAPE_FAILED ||
+          gColorFading.type == COLOR_FADING_CHOZODIA_ESCAPE))
+    {
+        if (sSubLiveActive || nds_sub_screen_is_enabled())
+        {
+            sSubSyncFadeIn = 0;
+            if (gColorFading.type != COLOR_FADING_NONE)
+            {
+                sSubSyncFadeOut = 1;
+            }
+            else
+            {
+                sSubLiveActive = 0;
+                sSubOamDirty = 0;
+                sLiveInitialized = 0;
+                sSubSyncFadeOut = 0;
+                nds_sub_screen_set_enabled(0u);
+            }
+        }
+        return;
+    }
+
+    if (gSubGameMode1 == SUB_GAME_MODE_PLAYING)
+    {
+        sSubSyncFadeOut = 0;
+        if (sSubSyncFadeIn)
+        {
+            sSubSyncFadeIn = 0;
+            if (nds_sub_screen_is_enabled() && nds_sub_screen_get_dim() > 0)
+                nds_sub_screen_set_dim_immediate(0u);
+        }
     }
 
     if (!sLiveInitialized || gCurrentArea != sLastArea || gEquipment.suitType != sLastSuitType)

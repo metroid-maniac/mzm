@@ -181,6 +181,16 @@ static u8 BeforeRuinsTestWallAndGreyVoice(void)
 
             CutsceneSetBackgroundPosition(CUTSCENE_BG_EDIT_X | CUTSCENE_BG_EDIT_Y, sBeforeRuinsTestPageData[2].bg, NON_GAMEPLAY_START_BG_POS);
             CutsceneSetBackgroundPosition(CUTSCENE_BG_EDIT_X | CUTSCENE_BG_EDIT_Y, sBeforeRuinsTestPageData[3].bg, NON_GAMEPLAY_START_BG_POS);
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS())
+            {
+                /* Start at hardware VOFS = 0 (y = 0..191) so the 256px-tall wall does not wrap at the top. */
+                CutsceneSetBackgroundPosition(CUTSCENE_BG_EDIT_Y, sBeforeRuinsTestPageData[2].bg,
+                    NON_GAMEPLAY_START_BG_POS + VIEWPORT_OFFSET_Y_SUB_PIXEL);
+                CutsceneSetBackgroundPosition(CUTSCENE_BG_EDIT_Y, sBeforeRuinsTestPageData[3].bg,
+                    NON_GAMEPLAY_START_BG_POS + VIEWPORT_OFFSET_Y_SUB_PIXEL);
+            }
+#endif
 
             CallLZ77UncompVram(sBeforeRuinsTestYoungSamusAndGreyVoiceCloseUpGfx, BGCNT_TO_VRAM_CHAR_BASE(sBeforeRuinsTestPageData[4].graphicsPage));
             CallLZ77UncompVram(sBeforeRuinsTestYoungSamusAndGreyVoiceCloseUpTileTable, BGCNT_TO_VRAM_TILE_BASE(sBeforeRuinsTestPageData[4].tiletablePage));
@@ -276,6 +286,26 @@ void BeforeRuinsTestWallAndGreyVoiceScrollAndLoadYoungSamusGfx(struct CutsceneGr
 
     pPosition = CutsceneGetBgVerticalPointer(sBeforeRuinsTestPageData[2].bg);
     (*pPosition)++;
+
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        /* End at hardware VOFS = 128 (y = 128..319: bottom 128px of wall + 64px of Young Samus & Grey Voice). */
+        if (*pPosition >= NON_GAMEPLAY_START_BG_POS + BLOCK_SIZE * 10 - VIEWPORT_OFFSET_Y_SUB_PIXEL)
+        {
+            *pPosition = NON_GAMEPLAY_START_BG_POS + BLOCK_SIZE * 10 - VIEWPORT_OFFSET_Y_SUB_PIXEL;
+            pGraphics->active = FALSE;
+        }
+
+        /* Load/enable BG2 at hardware VOFS = 64 (y = 64..255), right before row 0 of BG2 enters the 192px viewport. */
+        if (!(CUTSCENE_DATA.dispcnt & sBeforeRuinsTestPageData[3].bg) && *pPosition >= NON_GAMEPLAY_START_BG_POS + BLOCK_SIZE * 5)
+        {
+            CallLZ77UncompVram(sBeforeRuinsTestYoungSamusAndGreyVoiceGfx, BGCNT_TO_VRAM_CHAR_BASE(sBeforeRuinsTestPageData[3].graphicsPage));
+            CUTSCENE_DATA.dispcnt |= sBeforeRuinsTestPageData[3].bg;
+        }
+        return;
+    }
+#endif
 
     if (*pPosition >= NON_GAMEPLAY_START_BG_POS + BLOCK_SIZE * 10)
     {
@@ -404,6 +434,25 @@ static u8 BeforeRuinsTestInit(void)
 
     CallLZ77UncompVram(sBeforeRuinsTestLeftSideOfChozoWallTileTable, BGCNT_TO_VRAM_TILE_BASE(sBeforeRuinsTestPageData[0].tiletablePage));
     CallLZ77UncompVram(sBeforeRuinsTestRightSideOfChozoWallTileTable, BGCNT_VRAM_TILE_SIZE + BGCNT_TO_VRAM_TILE_BASE(sBeforeRuinsTestPageData[1].tiletablePage));
+
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        /* Pages 0 & 1 use 512x256 (two 32x32 screenblocks) with HOFS offset by -8px on NDS,
+         * so the left 8px margin samples col 31 of the adjacent screenblock instead of the loaded one. */
+        u16* leftSb0 = (u16*)BGCNT_TO_VRAM_TILE_BASE(sBeforeRuinsTestPageData[0].tiletablePage);
+        u16* leftSb1 = (u16*)(BGCNT_VRAM_TILE_SIZE + BGCNT_TO_VRAM_TILE_BASE(sBeforeRuinsTestPageData[0].tiletablePage));
+        u16* rightSb0 = (u16*)BGCNT_TO_VRAM_TILE_BASE(sBeforeRuinsTestPageData[1].tiletablePage);
+        u16* rightSb1 = (u16*)(BGCNT_VRAM_TILE_SIZE + BGCNT_TO_VRAM_TILE_BASE(sBeforeRuinsTestPageData[1].tiletablePage));
+        s32 row;
+
+        for (row = 0; row < 32; row++)
+        {
+            leftSb1[row * 32 + 31] = leftSb0[row * 32 + 31];
+            rightSb0[row * 32 + 31] = rightSb1[row * 32 + 31];
+        }
+    }
+#endif
 
     CutsceneSetBgcntPageData(sBeforeRuinsTestPageData[0]);
     CutsceneSetBgcntPageData(sBeforeRuinsTestPageData[1]);

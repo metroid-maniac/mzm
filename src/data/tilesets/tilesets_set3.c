@@ -25,7 +25,11 @@ const u32 sTileset_12_Gfx[1445] = {
 const u32 sTileset_13_Gfx[2310] = {
     #include "extracted/data/tilesets/13.gfx.lz.inc"
 };
+#if defined(NDS) || defined(DUAL_MODE)
+const u32 sTileset_14_Gfx[] = {
+#else
 const u32 sTileset_14_Gfx[1890] = {
+#endif
     #include "extracted/data/tilesets/14.gfx.lz.inc"
 };
 const u32 sTileset_16_Gfx[2168] = {

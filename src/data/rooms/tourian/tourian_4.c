@@ -17,7 +17,7 @@ const u8 sTourian_4_Clipdata[375] = {
     #include "extracted/data/rooms/tourian/tourian_4_clipdata.gfx.inc"
 };
 
-const u8 sTourian_4_Bg2[144] = {
+const u8 sTourian_4_Bg2[] = {
     #include "extracted/data/rooms/tourian/tourian_4_bg2.gfx.inc"
 };
 
@@ -45,7 +45,7 @@ const struct SpriteSpawn sTourian_4_SpriteLayer0[17] = {
     SPRITE_SPAWN_TERMINATOR
 };
 
-const u8 sTourian_4_Bg0[307] = {
+const u8 sTourian_4_Bg0[] = {
     #include "extracted/data/rooms/tourian/tourian_4_bg0.gfx.inc"
 };
 

@@ -407,10 +407,12 @@ u32 InGameCutsceneUpgradingSuit(InGameCutsceneScene cutsceneNumber, InGameCutsce
 #if defined(NDS) || defined(DUAL_MODE)
             if (gSuitFlashEffect.right < VIEWPORT_SIZE_X - 1)
             {
-                gSuitFlashEffect.right += increment; 
-                
-                if (gSuitFlashEffect.right > VIEWPORT_SIZE_X - 1)
-                    gSuitFlashEffect.right = VIEWPORT_SIZE_X - 1;
+                // Compute in a wider type, the u8 field would wrap around past 255
+                temp = gSuitFlashEffect.right + increment;
+                if (temp > VIEWPORT_SIZE_X - 1)
+                    temp = VIEWPORT_SIZE_X - 1;
+
+                gSuitFlashEffect.right = temp;
             }
 #else
             if (gSuitFlashEffect.right < SCREEN_SIZE_X)

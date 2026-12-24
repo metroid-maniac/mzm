@@ -240,6 +240,32 @@ int __attribute__((section(".itcm"))) dual_play_noise(uint16_t freq, uint8_t vol
     return (int)send_snd_cmd(DUAL_SND_PLAY_NOISE);
 }
 
+int __attribute__((section(".itcm"))) dual_stream_start(
+    const void *bufR, const void *bufL, uint8_t format,
+    uint32_t dataSize, uint16_t timerTicks, uint16_t spf)
+{
+    uint32_t totalWords = dataSize >> 2;
+    if (totalWords == 0 || timerTicks == 0 || spf == 0)
+        return -1;
+    DUAL_IPC->snd_data      = (uint32_t)bufR;
+    DUAL_IPC->snd_data2     = (uint32_t)bufL;
+    DUAL_IPC->snd_fmt       = format;
+    DUAL_IPC->snd_len_words = totalWords;
+    DUAL_IPC->snd_timer     = timerTicks;
+    DUAL_IPC->snd_spf       = spf;
+    return (int)send_snd_cmd(DUAL_SND_STREAM_START);
+}
+
+void __attribute__((section(".itcm"))) dual_stream_stop(void)
+{
+    (void)send_snd_cmd(DUAL_SND_STREAM_STOP);
+}
+
+uint32_t __attribute__((section(".itcm"))) dual_stream_get_frames(void)
+{
+    return DUAL_IPC->stream_frames;
+}
+
 void nds_dual_main(void)
 {
     /* Power on both 2D engines and place Main engine on Top LCD */

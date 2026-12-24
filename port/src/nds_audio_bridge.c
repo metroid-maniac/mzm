@@ -27,6 +27,16 @@ unsigned char mzm_audio_get_ring_blocks(void)
     return gMusicInfo.unk_E;
 }
 
+unsigned char mzm_audio_get_blocks_per_frame(void)
+{
+    return gMusicInfo.unk_C;
+}
+
+void mzm_audio_set_play_block(unsigned char blk)
+{
+    gMusicInfo.unk_10 = blk;
+}
+
 unsigned char *mzm_audio_get_sound_raw_data(void)
 {
     return gMusicInfo.soundRawData;

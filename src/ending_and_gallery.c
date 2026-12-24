@@ -431,7 +431,7 @@ static void GalleryVBlank(void)
     WRITE_16(REG_BG1VOFS, bgPos);
     WRITE_16(REG_BG2VOFS, MOD_AND(gBg2YPosition / 16, 0x200));
 #if defined(NDS) || defined(DUAL_MODE)
-    if (IS_NDS() && !(ENDING_DATA.dispcnt & (DCNT_BG0 | DCNT_BG1)) && (ENDING_DATA.dispcnt & DCNT_BG3))
+    if (IS_NDS() && !(ENDING_DATA.dispcnt & (DCNT_BG0 | DCNT_BG1 | DCNT_BG2)) && (ENDING_DATA.dispcnt & DCNT_BG3))
         WRITE_16(REG_BG3VOFS, bgPos);
     else
 #endif
@@ -838,6 +838,47 @@ static u8 CreditsDisplay(void)
     {
         ENDING_DATA.unk_E &= 0x7F;
 
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS())
+        {
+            /* Pre-write credit lines 2 rows (16px) earlier so they enter below the 192px NDS screen
+             * and still cross the inner 240x160 GBA viewport at the exact same frame and Y position. */
+            if (ENDING_DATA.unk_8 + 2 >= ENDING_DATA.unk_A)
+            {
+                ended = CreditsDisplayLine(ENDING_DATA.currentCreditLine);
+                unk_0 = ended & 0xF0;
+                ended = ended & 0xF;
+
+                if (ended == 0x9)
+                {
+                    if (ENDING_DATA.unk_8 >= ENDING_DATA.unk_A)
+                        ENDING_DATA.unk_1 = 1;
+                }
+                else
+                {
+                    temp = ENDING_DATA.unk_A * 0x40 + 0x500;
+                    if (temp > 0x7FF)
+                        temp &= 0x7FF;
+
+                    ENDING_DATA.creditLineOffset_1 = temp + 0xF000;
+
+                    temp = ENDING_DATA.unk_A * 0x40 + 0x540;
+                    if (temp > 0x7FF)
+                        temp &= 0x7FF;
+
+                    ENDING_DATA.creditLineOffset_2 = temp + 0xF000;
+
+                    ENDING_DATA.unk_A += ended;
+                    ENDING_DATA.currentCreditLine++;
+                    ENDING_DATA.unk_6++;
+
+                    if (unk_0 == 0x80)
+                        ENDING_DATA.unk_6++;
+                }
+            }
+        }
+        else
+#endif
         if (ENDING_DATA.unk_8 == ENDING_DATA.unk_A)
         {
             ended = CreditsDisplayLine(ENDING_DATA.currentCreditLine);
@@ -944,10 +985,6 @@ static u8 CreditsChozoWallZoom(void)
     switch (ENDING_DATA.timer++)
     {
         case 0:
-#if defined(NDS) || defined(DUAL_MODE)
-            if (IS_NDS())
-                nds_mode3_set_active(0u);
-#endif
             LZ77UncompVram(sCreditsChozoWallBottomZoomedGfx, VRAM_BASE);
 #ifdef REGION_EU
             DmaTransfer(3, sCreditsChozoWallPal, PALRAM_BASE, sizeof(sCreditsChozoWallPal), 16);
@@ -962,7 +999,12 @@ static u8 CreditsChozoWallZoom(void)
         case 1:
             LZ77UncompVram(sCreditsChozoWallBottomZoomedTileTable, VRAM_BASE + 0xF000);
             WRITE_16(REG_BG0CNT, CREATE_BGCNT(0, 30, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256));
-            ENDING_DATA.dispcnt = DCNT_BG0 | DCNT_BG2 | DCNT_BG3;
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS())
+                ENDING_DATA.dispcnt = DCNT_BG0 | DCNT_BG3;
+            else
+#endif
+                ENDING_DATA.dispcnt = DCNT_BG0 | DCNT_BG2 | DCNT_BG3;
             ENDING_DATA.bldcnt = BLDCNT_BG0_FIRST_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT |
                 BLDCNT_BG2_SECOND_TARGET_PIXEL | BLDCNT_BG3_SECOND_TARGET_PIXEL;
 
@@ -970,6 +1012,10 @@ static u8 CreditsChozoWallZoom(void)
             break;
 
         case CONVERT_SECONDS(3.2f):
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS())
+                nds_mode3_set_active(0u);
+#endif
             ENDING_DATA.dispcnt = DCNT_BG0;
             ENDING_DATA.bldcnt = 0;
             ENDING_DATA.unk_1++;

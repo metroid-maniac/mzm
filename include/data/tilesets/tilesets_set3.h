@@ -11,7 +11,11 @@ extern const u32 sTileset_68_Gfx[1607];
 extern const u32 sTileset_15_Gfx[2005];
 extern const u32 sTileset_12_Gfx[1445];
 extern const u32 sTileset_13_Gfx[2310];
+#if defined(NDS) || defined(DUAL_MODE)
+extern const u32 sTileset_14_Gfx[];
+#else
 extern const u32 sTileset_14_Gfx[1890];
+#endif
 extern const u32 sTileset_16_Gfx[2168];
 extern const u32 sTileset_19_Gfx[1640];
 

@@ -142,11 +142,22 @@ static u8 GettingFullyPoweredSuitAnimation(void)
     // Add half a block to that position to offset it down to around where the bottom of the ring is
     i = SUB_PIXEL_TO_PIXEL_(CUTSCENE_DATA.oam[OAM_SLOT_RING_BOTTOM].yPosition - i) + SUB_PIXEL_TO_PIXEL(HALF_BLOCK_SIZE);
 
-    // Clamp value
-    CLAMP2(i, 0, SCREEN_SIZE_Y);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        i += VIEWPORT_OFFSET_Y;
+        CLAMP2(i, 0, VIEWPORT_SIZE_Y);
+        *(vu16 *)REG_WIN1V = (u16)i;
+    }
+    else
+#endif
+    {
+        // Clamp value
+        CLAMP2(i, 0, SCREEN_SIZE_Y);
 
-    // Write to window 1 Y size
-    WRITE_16(REG_WIN1V, i);
+        // Write to window 1 Y size
+        WRITE_16(REG_WIN1V, i);
+    }
 
     // Update up sparkles
     for (i = OAM_UP_SPARKLES_START; i < OAM_UP_SPARKLES_END; i++)
@@ -432,8 +443,18 @@ static u8 GettingFullyPoweredSuitInit(void)
     WRITE_8(REG_WININ + 1, HIGH_BYTE(WIN1_ALL_NO_COLOR_EFFECT));
 
     // Set entire screen for the size of window 1
-    WRITE_16(REG_WIN1H, SCREEN_SIZE_X);
-    WRITE_16(REG_WIN1V, SCREEN_SIZE_Y);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        *(vu16 *)REG_WIN1H = VIEWPORT_SIZE_X - 1;
+        *(vu16 *)REG_WIN1V = VIEWPORT_SIZE_Y;
+    }
+    else
+#endif
+    {
+        WRITE_16(REG_WIN1H, SCREEN_SIZE_X);
+        WRITE_16(REG_WIN1V, SCREEN_SIZE_Y);
+    }
 
     gPauseScreenFlag = PAUSE_SCREEN_NONE;
     PlayMusic(MUSIC_GETTING_FULLY_POWERED_SUIT_CUTSCENE, 0);

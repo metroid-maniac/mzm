@@ -175,12 +175,14 @@ static void nds_mode3_load_from_gba_tiles(
     const u32 *topTtLz, const u32 *botTtLz,
     const u32 *marginLz, u32 origH)
 {
-    /* Use VRAM_A (0x06000000..0x0601FFFF) as scratch while rendering into VRAM_D+B (0x06020000+) */
+    /* Use non-translated VRAM_A regions as scratch while rendering into VRAM_D+B (0x06020000+):
+     * 0x06000000..0x0600FFFF and 0x06018000..0x0601FFFF bypass nds_translate_vram_ptr()
+     * (0x06010000..0x06017FFF would be redirected to OBJ VRAM_E at 0x06400000). */
     u8 *topGfx  = (u8 *)0x06000000u;
     u8 *botGfx  = (u8 *)0x06008000u;
-    u16 *topTt  = (u16 *)0x06010000u;
-    u16 *botTt  = (u16 *)0x06011000u;
-    u8 *margin  = (u8 *)0x06012000u;
+    u16 *topTt  = (u16 *)0x06018000u;
+    u16 *botTt  = (u16 *)0x06019000u;
+    u8 *margin  = (u8 *)0x0601A000u;
     vu32 *vram32 = (vu32 *)0x06020000u;
     u8 *vram8   = (u8 *)0x06020000u;
     u32 y, x;
@@ -232,7 +234,7 @@ static void nds_mode3_load_from_gba_tiles(
     }
 
     /* Clear scratch VRAM_A so subsequent BG0/BG1 text loads start clean */
-    for (x = 0; x < 0x18000u / 4u; x++)
+    for (x = 0; x < 0x20000u / 4u; x++)
         ((vu32 *)0x06000000u)[x] = 0u;
 
     (void)fullH;

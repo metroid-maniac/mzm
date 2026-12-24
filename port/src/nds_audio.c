@@ -1,6 +1,7 @@
 #include <nds/arm9/sound.h>
 #include <nds/arm9/cache.h>
 #ifndef DUAL_MODE
+#include <nds/system.h>
 #include <nds/fifocommon.h>
 #include <nds/fifomessages.h>
 #endif
@@ -54,6 +55,10 @@ extern int dual_play_sample(const void *data, u8 format, u32 dataSize,
                             u16 freq, u8 volume, u8 pan, bool loop, u16 loopPoint);
 extern int dual_play_psg(u8 cycle, u16 freq, u8 volume, u8 pan);
 extern int dual_play_noise(u16 freq, u8 volume, u8 pan);
+extern int dual_stream_start(const void *bufR, const void *bufL, u8 format,
+                             u32 dataSize, u16 timerTicks, u16 spf);
+extern void dual_stream_stop(void);
+extern u32 dual_stream_get_frames(void);
 #endif
 
 /* PSG driver hooks implemented in port/src/nds_audio_psg.c */
@@ -111,6 +116,8 @@ extern unsigned short mzm_audio_get_sample_rate(void);
 extern unsigned char mzm_audio_get_reverb(void);
 extern unsigned short mzm_audio_get_samples_per_frame(void);
 extern unsigned char mzm_audio_get_ring_blocks(void);
+extern unsigned char mzm_audio_get_blocks_per_frame(void);
+extern void mzm_audio_set_play_block(unsigned char blk);
 extern unsigned char *mzm_audio_get_sound_raw_data(void);
 extern unsigned int *mzm_audio_get_music_raw_data(void);
 extern void mzm_audio_advance_vblank(void);
@@ -159,14 +166,35 @@ static struct PcmCacheEntry sPcmEntries[PCM_MAX_ENTRIES] __attribute__((section(
 static u32 sPcmEntryCount __attribute__((section(".dtcm"))) = 0;
 static u32 sPcmPoolUsed __attribute__((section(".dtcm"))) = 0;
 
-/* 2-channel NDS hardware PCM stereo ring stream state */
-static int sStreamHwR       __attribute__((section(".dtcm"))) = -1;
-static int sStreamHwL       __attribute__((section(".dtcm"))) = -1;
+/* 2-channel NDS hardware PCM stereo ring stream state (closed-loop ARM7 Timer3 paced) */
+static u8  sStreamActive    __attribute__((section(".dtcm"))) = 0;
 static u32 sStreamBufBytes  __attribute__((section(".dtcm"))) = 0;
 static u16 sStreamSpf       __attribute__((section(".dtcm"))) = 0;
-static u16 sLastStreamFreq  __attribute__((section(".dtcm"))) = 0;
-static u32 sDriftErr        __attribute__((section(".dtcm"))) = 0;
+static u32 sStreamLastFrame __attribute__((section(".dtcm"))) = 0;
+static volatile u8 sAudioFrameReady __attribute__((section(".dtcm"))) = 1;
 static u8  sAudioInitialized __attribute__((section(".dtcm"))) = 0;
+
+#ifndef DUAL_MODE
+/* Dedicated 32-byte cache line in Main RAM for ARM7 Timer3 monotonic frame counter;
+ * ARM9 reads exclusively through memUncached(&sStreamFrameBuf[0]). */
+static volatile u32 sStreamFrameBuf[8] __attribute__((aligned(32)));
+
+#define STREAM_FIFO_CH      FIFO_USER_01
+#define STREAM_CMD_START    1u
+#define STREAM_CMD_STOP     2u
+
+struct NdsStreamCmd {
+    u32 cmd;
+    u32 bufR;
+    u32 bufL;
+    u32 lenWords;
+    u32 framePtr;
+    u16 timerTicks;
+    u16 spf;
+    u8  format;
+    u8  pad[3];
+};
+#endif
 
 u8 nds_audio_is_initialized(void)
 {
@@ -327,22 +355,91 @@ static struct PcmCacheEntry *pcm_cache_get(const void *pSample)
     return e;
 }
 
+#ifdef DUAL_MODE
+static inline u32 nds_stream_get_frames(void)
+{
+    return dual_stream_get_frames();
+}
+
+static int nds_stream_start_hw(const void *bufR, const void *bufL, SoundFormat format,
+                               u32 dataSize, u16 timerTicks, u16 spf)
+{
+    return dual_stream_start(bufR, bufL, (u8)format, dataSize, timerTicks, spf);
+}
+
+static void nds_stream_stop_hw(void)
+{
+    dual_stream_stop();
+}
+#else
+static inline u32 nds_stream_get_frames(void)
+{
+    return *(volatile u32 *)memUncached((void *)&sStreamFrameBuf[0]);
+}
+
+static int nds_stream_fifo_send(const struct NdsStreamCmd *cmd)
+{
+    u32 timeout = 200000;
+
+    while (fifoCheckValue32(STREAM_FIFO_CH))
+        (void)fifoGetValue32(STREAM_FIFO_CH);
+
+    if (!fifoSendDatamsg(STREAM_FIFO_CH, sizeof(*cmd), (u8 *)cmd))
+        return -1;
+
+    while (!fifoCheckValue32(STREAM_FIFO_CH))
+    {
+        if (--timeout == 0)
+            return -1;
+    }
+
+    return (int)fifoGetValue32(STREAM_FIFO_CH);
+}
+
+static int nds_stream_start_hw(const void *bufR, const void *bufL, SoundFormat format,
+                               u32 dataSize, u16 timerTicks, u16 spf)
+{
+    struct NdsStreamCmd cmd;
+    u32 totalWords = dataSize >> 2;
+    if (totalWords == 0 || timerTicks == 0 || spf == 0)
+        return -1;
+
+    *(volatile u32 *)memUncached((void *)&sStreamFrameBuf[0]) = 0u;
+
+    cmd.cmd        = STREAM_CMD_START;
+    cmd.bufR       = (u32)bufR;
+    cmd.bufL       = (u32)bufL;
+    cmd.lenWords   = totalWords;
+    cmd.framePtr   = (u32)&sStreamFrameBuf[0];
+    cmd.timerTicks = timerTicks;
+    cmd.spf        = spf;
+    cmd.format     = (u8)format;
+    cmd.pad[0]     = 0;
+    cmd.pad[1]     = 0;
+    cmd.pad[2]     = 0;
+
+    return nds_stream_fifo_send(&cmd);
+}
+
+static void nds_stream_stop_hw(void)
+{
+    struct NdsStreamCmd cmd;
+    memset(&cmd, 0, sizeof(cmd));
+    cmd.cmd = STREAM_CMD_STOP;
+    (void)nds_stream_fifo_send(&cmd);
+}
+#endif
+
 static void nds_audio_stream_stop(void)
 {
-    if (sStreamHwR >= 0)
+    if (sStreamActive)
     {
-        soundKill(sStreamHwR);
-        sStreamHwR = -1;
+        nds_stream_stop_hw();
+        sStreamActive = 0;
     }
-    if (sStreamHwL >= 0)
-    {
-        soundKill(sStreamHwL);
-        sStreamHwL = -1;
-    }
-    sStreamBufBytes = 0;
-    sStreamSpf = 0;
-    sLastStreamFreq = 0;
-    sDriftErr = 0;
+    sStreamBufBytes  = 0;
+    sStreamSpf       = 0;
+    sStreamLastFrame = 0;
 }
 
 static void nds_audio_stream_sync(void)
@@ -360,50 +457,39 @@ static void nds_audio_stream_sync(void)
         return;
 #endif
 
-    u32 ticks = NDS_SOUND_TICKS_PER_VBLANK / spf;
-    u32 rem   = NDS_SOUND_TICKS_PER_VBLANK % spf;
-    u16 freqHi = (u16)(16777216u / ticks);
-    u16 freqLo = (u16)(16777216u / (ticks + 1u));
-
-    if (sStreamHwR < 0 || sStreamHwL < 0 || bufBytes != sStreamBufBytes || spf != sStreamSpf)
-    {
-        nds_audio_stream_stop();
-#if NDS_HIRES_AUDIO
-        DC_FlushRange(sHiresRingR, bufBytes);
-        DC_FlushRange(sHiresRingL, bufBytes);
-        sStreamHwR = nds_safe_play_sample(sHiresRingR, SoundFormat_16Bit, bufBytes, freqHi, 127, 127, true, 0);
-        sStreamHwL = nds_safe_play_sample(sHiresRingL, SoundFormat_16Bit, bufBytes, freqHi, 127, 0,   true, 0);
-#else
-        u8 *rawBuf = mzm_audio_get_sound_raw_data();
-        DC_FlushRange(rawBuf, 0xC00u);
-        sStreamHwR = nds_safe_play_sample(rawBuf,          SoundFormat_8Bit, bufBytes, freqHi, 127, 127, true, 0);
-        sStreamHwL = nds_safe_play_sample(rawBuf + 0x600u, SoundFormat_8Bit, bufBytes, freqHi, 127, 0,   true, 0);
-#endif
-        sStreamBufBytes = bufBytes;
-        sStreamSpf      = spf;
-        sLastStreamFreq = freqHi;
-        sDriftErr       = 0;
+    if (sStreamActive && bufBytes == sStreamBufBytes && spf == sStreamSpf)
         return;
-    }
 
-    /* Bresenham lock to exact 280,095 NDS sound-clock ticks per VBlank (zero drift) */
-    sDriftErr += rem;
-    u16 targetFreq;
-    if (sDriftErr >= spf)
-    {
-        sDriftErr -= spf;
-        targetFreq = freqLo;
-    }
-    else
-    {
-        targetFreq = freqHi;
-    }
+    nds_audio_stream_stop();
 
-    if (targetFreq != sLastStreamFreq)
+    /* Fixed SPU timer period (no per-frame SOUNDxTMR dithering); ARM7 starts
+     * both channels and cascaded Timer2->Timer3 atomically so L/R stay sample-locked
+     * and ring pacing tracks the real SPU sample clock. */
+    u16 timerTicks = (u16)(NDS_SOUND_TICKS_PER_VBLANK / spf);
+    int res;
+
+#if NDS_HIRES_AUDIO
+    DC_FlushRange(sHiresRingR, bufBytes);
+    DC_FlushRange(sHiresRingL, bufBytes);
+    res = nds_stream_start_hw(sHiresRingR, sHiresRingL, SoundFormat_16Bit, bufBytes, timerTicks, spf);
+#else
+    u8 *rawBuf = mzm_audio_get_sound_raw_data();
+    DC_FlushRange(rawBuf, 0xC00u);
+    res = nds_stream_start_hw(rawBuf, rawBuf + 0x600u, SoundFormat_8Bit, bufBytes, timerTicks, spf);
+#endif
+    if (res >= 0)
     {
-        soundSetFreq(sStreamHwR, targetFreq);
-        soundSetFreq(sStreamHwL, targetFreq);
-        sLastStreamFreq = targetFreq;
+        u8 unk_c = mzm_audio_get_blocks_per_frame();
+        u8 unk_e = mzm_audio_get_ring_blocks();
+        u8 playBlk = (unk_c != 0u && unk_e != 0u && (u32)unk_c < (u32)unk_e)
+                   ? unk_c : 0u;
+        sStreamActive    = 1;
+        sStreamBufBytes  = bufBytes;
+        sStreamSpf       = spf;
+        sStreamLastFrame = 0;
+        /* Keep unk_11 ~1-2 frames ahead of the SPU cursor before VBlank
+         * (GBA latency parity, while staying clear of 1-frame SPU chunks). */
+        mzm_audio_set_play_block(playBlk);
     }
 }
 
@@ -424,27 +510,84 @@ void nds_audio_init(void)
     sPcmPoolUsed = 0;
     sAudioVblankNeed = 0;
     sAudioVblankDone = 0;
+    sAudioFrameReady = 1;
     sInAudioPump = 0;
 
     nds_audio_psg_init();
 }
 
-/* Advance MZM's 60 Hz audio frame counter (replaces GBA DMA2IntrCode) */
+/* Returns 1 if agbmain() should run UpdateAudio() on this VBlank, 0 if SPU hasn't consumed a frame yet */
+unsigned char nds_audio_should_update(void)
+{
+    if (!sAudioInitialized || !sStreamActive)
+        return 1u;
+    if (sAudioFrameReady)
+    {
+        sAudioFrameReady = 0u;
+        return 1u;
+    }
+    return 0u;
+}
+
+/* Advance MZM's audio frame counter from ARM7 Timer3 (closed-loop SPU pacing) */
 void nds_audio_vblank_tick(void)
 {
     if (!sAudioInitialized)
         return;
 
-    mzm_audio_advance_vblank();
+    if (!sStreamActive)
+    {
+        mzm_audio_advance_vblank();
+        sAudioFrameReady = 1u;
+        if (!mzm_audio_is_vblank_active() || !gNdsInVblankWait)
+            sAudioVblankNeed++;
+        return;
+    }
 
-    /*
-     * On GBA, CallbackCallVblank() calls UpdateAudio() whenever a slow frame
-     * (such as RoomLoad) overruns VBlank (!gVblankActive). On NDS we defer that
-     * work to the main thread via a lock-free monotonic counter so Slot-1/DLDI I/O
-     * and libnds FIFO calls never re-enter from IRQ context.
-     */
+    u32 curFrame = nds_stream_get_frames();
+    u32 pending  = curFrame - sStreamLastFrame;
+    if (pending == 0u)
+    {
+        /* SPU hasn't finished another full frame yet: don't let agbmain() overwrite the same ring slot */
+        sAudioFrameReady = 0u;
+        return;
+    }
+
+    if (pending > 4u)
+    {
+        /* Large stall (e.g. returning from NES emulator): snap directly to SPU block */
+        u8 unk_c = mzm_audio_get_blocks_per_frame();
+        u8 unk_e = mzm_audio_get_ring_blocks();
+        sStreamLastFrame = curFrame;
+        if (unk_c != 0u && unk_e != 0u)
+        {
+            u32 ringFrames = (u32)unk_e / (u32)unk_c;
+            if (ringFrames != 0u)
+                mzm_audio_set_play_block((u8)(((curFrame + 1u) % ringFrames) * (u32)unk_c));
+        }
+        sAudioVblankNeed = sAudioVblankDone;
+        sAudioFrameReady = 1u;
+        return;
+    }
+
+    u32 queued = sAudioVblankNeed - sAudioVblankDone;
+
     if (!mzm_audio_is_vblank_active() || !gNdsInVblankWait)
-        sAudioVblankNeed++;
+    {
+        /* Main thread is busy; defer pending audio frames to nds_audio_pump() */
+        if (pending > queued)
+            sAudioVblankNeed += (pending - queued);
+    }
+    else
+    {
+        /* Main thread will run UpdateAudio() right after VBlank for 1 frame;
+         * queue any additional catch-up frames for nds_audio_pump(). */
+        sStreamLastFrame++;
+        mzm_audio_advance_vblank();
+        sAudioFrameReady = 1u;
+        if (pending - 1u > queued)
+            sAudioVblankNeed += (pending - 1u - queued);
+    }
 }
 
 /*
@@ -468,6 +611,11 @@ unsigned int nds_audio_pump(void)
     {
         sAudioVblankDone++;
         sAudioPumpCount++;
+        if (sStreamActive && sStreamLastFrame != nds_stream_get_frames())
+        {
+            sStreamLastFrame++;
+            mzm_audio_advance_vblank();
+        }
         UpdateAudio();
     }
     sInAudioPump = 0;

@@ -15,6 +15,8 @@
 #define DUAL_SND_SET_FREQ     5u
 #define DUAL_SND_SET_VOL      6u
 #define DUAL_SND_SET_PAN      7u
+#define DUAL_SND_STREAM_START 8u
+#define DUAL_SND_STREAM_STOP  9u
 
 typedef struct {
     volatile uint32_t arm7_ready;
@@ -24,9 +26,12 @@ typedef struct {
     volatile uint32_t snd_cmd;
     volatile int32_t  snd_ret;
     volatile uint32_t snd_data;
+    volatile uint32_t snd_data2;
     volatile uint32_t snd_len_words;
     volatile uint16_t snd_freq;
     volatile uint16_t snd_loop_point;
+    volatile uint16_t snd_timer;
+    volatile uint16_t snd_spf;
     volatile uint8_t  snd_ch;
     volatile uint8_t  snd_fmt;      /* 0=8bit, 1=16bit, 2=ADPCM, 3=PSG/Noise */
     volatile uint8_t  snd_vol;
@@ -34,6 +39,8 @@ typedef struct {
     volatile uint8_t  snd_loop;
     volatile uint8_t  snd_duty;
     volatile uint16_t snd_pad;
+    /* Monotonic ARM7 Timer3 audio frame counter for closed-loop stream pacing */
+    volatile uint32_t stream_frames;
     /* Power management */
     volatile uint32_t pm_seq;
     volatile uint32_t pm_ack;

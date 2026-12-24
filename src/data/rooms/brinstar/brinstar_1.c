@@ -31,7 +31,7 @@ const u8 sBrinstar_1_Clipdata[317] = {
     #include "extracted/data/rooms/brinstar/brinstar_1_clipdata.gfx.inc"
 };
 
-const u8 sBrinstar_1_Bg2[14] = {
+const u8 sBrinstar_1_Bg2[] = {
     #include "extracted/data/rooms/brinstar/brinstar_1_bg2.gfx.inc"
 };
 
@@ -68,7 +68,7 @@ const struct SpriteSpawn sBrinstar_1_SpriteLayer0[8] = {
     SPRITE_SPAWN_TERMINATOR
 };
 
-const u8 sBrinstar_1_Bg0[232] = {
+const u8 sBrinstar_1_Bg0[] = {
     #include "extracted/data/rooms/brinstar/brinstar_1_bg0.gfx.inc"
 };
 

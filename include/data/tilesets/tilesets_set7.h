@@ -4,10 +4,20 @@
 #include "types.h"
 
 extern const u32 sTileset_10_Gfx[3663];
+#if defined(NDS) || defined(DUAL_MODE)
+extern const u32 sTileset_52_Gfx[];
+extern const u32 sTileset_74_Gfx[];
+extern const u32 sTileset_66_Gfx[];
+#else
 extern const u32 sTileset_52_Gfx[3073];
 extern const u32 sTileset_74_Gfx[];
 extern const u32 sTileset_66_Gfx[1010];
+#endif
+#if defined(NDS) || defined(DUAL_MODE)
+extern const u32 sTileset_77_Gfx[];
+#else
 extern const u32 sTileset_77_Gfx[633];
+#endif
 extern const u32 sTileset_44_Gfx[2791];
 extern const u32 sTileset_46_Gfx[2110];
 extern const u32 sTileset_75_Gfx[1058];
@@ -33,10 +43,20 @@ extern const u32 sTileset_62_Bg_Gfx[1727];
 extern const u32 sTileset_63_Bg_Gfx[20];
 
 extern const u8 sTileset_10_Tilemap[6020];
+#if defined(NDS) || defined(DUAL_MODE)
+extern const u8 sTileset_52_Tilemap[];
+extern const u8 sTileset_74_Tilemap[];
+extern const u8 sTileset_66_Tilemap[];
+#else
 extern const u8 sTileset_52_Tilemap[6020];
 extern const u8 sTileset_74_Tilemap[6020];
 extern const u8 sTileset_66_Tilemap[2436];
+#endif
+#if defined(NDS) || defined(DUAL_MODE)
+extern const u8 sTileset_77_Tilemap[];
+#else
 extern const u8 sTileset_77_Tilemap[2180];
+#endif
 extern const u8 sTileset_44_Tilemap[5764];
 extern const u8 sTileset_46_Tilemap[3460];
 extern const u8 sTileset_75_Tilemap[2436];

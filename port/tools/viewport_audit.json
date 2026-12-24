@@ -1,0 +1,2787 @@
+{
+  "cutscenes": {
+    "cutscenes/before_ruins_test_chozo_wall_bg": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/before_ruins_test_left_wall": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/before_ruins_test_right_wall": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/before_ruins_test_samus_close_up": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/before_ruins_test_young_samus": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/enter_tourian_bg": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/enter_tourian_fg": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/getting_fully_powered_suit_bg": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/kraid_rising_cave_bg": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/kraid_rising_close_up": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/mecha_sees_samus": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/mother_brain_eye_bg": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/mother_brain_samus_bg": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/mother_brain_tank_view": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/ridley_in_space_mother_ship": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/ridley_in_space_ridley_sitting": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/ridley_in_space_ridley_suspicious": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/ridley_in_space_ship_interior_2": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/ridley_in_space_ship_interior_scroll": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/ridley_in_space_space_bg": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/ridley_landing_mothership_bg": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/ridley_landing_ridley_flying": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/ridley_landing_zebes_space": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/ridley_spawn_bg": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/ridley_spawn_samus": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/ridley_spawn_samus_helmet": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/samus_in_blue_ship": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "cutscenes/statue_opening_room": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ending_artwork/ending_image_0": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ending_artwork/ending_image_1": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ending_artwork/ending_image_2": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ending_artwork/ending_image_3": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ending_artwork/ending_image_4": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ending_artwork/ending_image_5": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ending_artwork/ending_image_6": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ending_artwork/ending_image_7": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ending_cutscene/credits_chozo_drawing": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ending_cutscene/credits_chozo_wall_bottom_zoomed": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ending_cutscene/credits_chozo_wall_full": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ending_cutscene/samus_posing_space_bg": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "escapes/chozodia_escape_crater_bg": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "escapes/chozodia_escape_samus_in_blue_ship": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "escapes/tourian_escape_samus_in_ship_suit": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "escapes/tourian_escape_samus_in_ship_suitless": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "escapes/tourian_escape_samus_looking_at_mothership": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "escapes/tourian_escape_samus_surrounded": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "fusion_gallery/fusion_image_0": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "fusion_gallery/fusion_image_1": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "fusion_gallery/fusion_image_10": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "fusion_gallery/fusion_image_11": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "fusion_gallery/fusion_image_12": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "fusion_gallery/fusion_image_2": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "fusion_gallery/fusion_image_3": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "fusion_gallery/fusion_image_4": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "fusion_gallery/fusion_image_5": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "fusion_gallery/fusion_image_6": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "fusion_gallery/fusion_image_7": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "fusion_gallery/fusion_image_8": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "fusion_gallery/fusion_image_9": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    }
+  },
+  "rooms": {
+    "brinstar_0": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_1": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_10": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_11": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_12": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_13": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_14": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_15": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_16": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_17": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_18": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_19": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_2": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_20": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_21": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_22": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_23": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_24": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_25": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_26": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_27": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_28": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_29": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_3": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_30": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_31": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_32": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_33": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_34": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_35": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_36": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_37": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_38": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_39": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_4": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_40": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_41": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_5": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_6": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_7": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_8": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "brinstar_9": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_0": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_1": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_10": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_11": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_12": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_13": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_14": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_15": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_16": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_17": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_18": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_19": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_2": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_20": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_21": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_22": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_23": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x0050",
+          "bg2": null,
+          "gba_bg1": "0x0050",
+          "note": "Extend the tile from the left",
+          "x": 62,
+          "y": 3
+        },
+        {
+          "bg1": "0x0050",
+          "bg2": null,
+          "gba_bg1": "0x0050",
+          "note": "Extend the tile from the left",
+          "x": 62,
+          "y": 4
+        }
+      ],
+      "status": ""
+    },
+    "chozodia_24": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_25": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_26": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_27": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_28": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_29": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_3": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_30": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_31": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_32": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_33": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_34": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_35": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_36": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_37": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_38": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_39": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_4": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_40": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_41": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_42": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_43": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_44": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_45": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_46": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_47": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_48": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_49": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_5": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_50": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_51": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_52": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_53": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_54": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_55": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_56": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_57": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_58": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_59": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_6": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_60": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_61": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_62": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_63": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_64": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_65": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_66": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_67": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_68": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_69": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_7": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_70": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_71": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_72": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_73": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_74": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_75": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_76": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_77": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_78": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_79": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_8": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_80": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_81": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_82": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_83": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_84": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_85": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x0050",
+          "bg2": null,
+          "gba_bg1": "0x0050",
+          "note": "Extend tile from right here",
+          "x": 62,
+          "y": 3
+        },
+        {
+          "bg1": "0x0050",
+          "bg2": null,
+          "gba_bg1": "0x0050",
+          "note": "Extend tile from right here",
+          "x": 62,
+          "y": 4
+        }
+      ],
+      "status": ""
+    },
+    "chozodia_86": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_87": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_88": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_89": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x010A",
+          "bg2": null,
+          "gba_bg1": "0x010A",
+          "note": "Missing hatch tile here",
+          "x": 1,
+          "y": 30
+        }
+      ],
+      "status": ""
+    },
+    "chozodia_9": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_90": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_91": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_92": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_93": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_94": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_95": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_96": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_97": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "chozodia_98": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_0": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_1": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_10": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_11": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_12": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_13": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_14": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_15": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_16": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_17": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_18": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_19": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_2": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_20": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_21": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_3": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_4": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_5": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_6": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_7": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_8": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "crateria_9": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_0": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_1": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_10": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_11": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_12": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_13": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_14": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_15": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_16": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_17": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_18": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_19": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_2": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_20": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_21": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_22": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_23": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_24": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_25": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_26": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_27": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_28": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_29": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_3": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_30": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_31": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_32": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_33": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_34": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_35": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_36": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_37": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_38": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_39": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_4": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_40": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_41": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_5": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_6": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_7": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_8": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "kraid_9": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_0": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_1": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_10": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_11": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Can we pixel edit a new tile here? It should use the rocky corner foreground, but the background should be a floor rather than a ceiling",
+          "x": 6,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "norfair_12": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_13": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_14": {
+      "notes": "For the vertical rocky wall blocks, pull from a pool of a variety of tiles.",
+      "pins": [
+        {
+          "bg1": "0x0082",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Should be vertical rocky wall block",
+          "x": 44,
+          "y": 22
+        },
+        {
+          "bg1": "0x0081",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Should be vertical rocky wall block",
+          "x": 46,
+          "y": 22
+        },
+        {
+          "bg1": "0x0082",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Should be empty ",
+          "x": 47,
+          "y": 22
+        },
+        {
+          "bg1": "0x010E",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Should be empty",
+          "x": 56,
+          "y": 22
+        },
+        {
+          "bg1": "0x0092",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Should be corner block, as (56, 21)",
+          "x": 57,
+          "y": 22
+        },
+        {
+          "bg1": "0x0092",
+          "bg2": null,
+          "gba_bg1": "0x0092",
+          "note": "",
+          "x": 57,
+          "y": 21
+        }
+      ],
+      "status": ""
+    },
+    "norfair_15": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_16": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_17": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_18": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Use tile from (2, 10)",
+          "x": 2,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "norfair_19": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_2": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_20": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_21": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_22": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_23": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_24": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_25": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_26": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_27": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Use tile from (2, 10)",
+          "x": 2,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "norfair_28": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_29": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_3": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_30": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_31": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_32": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_33": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_34": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_35": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_36": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_37": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x00B0",
+          "bg2": null,
+          "gba_bg1": "0x00B0",
+          "note": "Extend decorative tiles right here",
+          "x": 5,
+          "y": 1
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend decorative tiles left here",
+          "x": 87,
+          "y": 1
+        }
+      ],
+      "status": ""
+    },
+    "norfair_38": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x0086",
+          "bg2": null,
+          "gba_bg1": "0x0086",
+          "note": "Use corner not wall tile",
+          "x": 6,
+          "y": 22
+        },
+        {
+          "bg1": "0x0090",
+          "bg2": null,
+          "gba_bg1": "0x0090",
+          "note": "Use corner not wall tile",
+          "x": 24,
+          "y": 22
+        }
+      ],
+      "status": ""
+    },
+    "norfair_39": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place decorative tiles left here",
+          "x": 7,
+          "y": 12
+        },
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place decorative tiles right here",
+          "x": 2,
+          "y": 12
+        },
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place decorative tiles right here",
+          "x": 11,
+          "y": 12
+        },
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place decorative tiles left here",
+          "x": 16,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "norfair_4": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Upper left corner tile ",
+          "x": 33,
+          "y": 1
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Upper right corner tile",
+          "x": 41,
+          "y": 1
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Ceiling tiles between corner tiles ",
+          "x": 37,
+          "y": 1
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Upper left corner tile",
+          "x": 45,
+          "y": 1
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Upper right corner tile",
+          "x": 51,
+          "y": 1
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Ceiling between corner tiles",
+          "x": 48,
+          "y": 1
+        }
+      ],
+      "status": ""
+    },
+    "norfair_40": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_41": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 2x1 decorative tiles here",
+          "x": 7,
+          "y": 12
+        },
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 2x1 decorative tiles here",
+          "x": 11,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "norfair_42": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_43": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_44": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 2x1 decorative tiles here",
+          "x": 10,
+          "y": 12
+        },
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 2x1 decorative tiles here",
+          "x": 6,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "norfair_45": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 2 2x1 decorative tiles here",
+          "x": 11,
+          "y": 12
+        },
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 3 2x1 decorative tiles here",
+          "x": 7,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "norfair_46": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_47": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": " Two more decorative tiles needed here.",
+          "x": 28,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "norfair_48": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_49": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_5": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_50": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_51": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_52": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_53": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_54": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_55": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_56": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_6": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_7": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "norfair_8": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Use tile from above",
+          "x": 16,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": "0x018A",
+          "gba_bg1": "0x005F",
+          "note": "Use tile from above",
+          "x": 27,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "norfair_9": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_0": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_1": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 2  2x1 decorative tiles here",
+          "x": 11,
+          "y": 12
+        },
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 3 2x1 decorative tiles here",
+          "x": 7,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "ridley_10": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_11": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_12": {
+      "notes": "Deep background layer here does not fill screen sometimes when scrolls. Repeat the bottom row of tiles a second time below the existing background bottom.",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_13": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_14": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_15": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_16": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Use tile from (44, 19) here",
+          "x": 11,
+          "y": 22
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Use tile from (44, 19) here",
+          "x": 14,
+          "y": 22
+        }
+      ],
+      "status": ""
+    },
+    "ridley_17": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_18": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend decoration from above here",
+          "x": 195,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend decoration from above here",
+          "x": 177,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend decoration from above here",
+          "x": 134,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend decoration from above here",
+          "x": 135,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend decoration from above here",
+          "x": 105,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend decoration from above here",
+          "x": 104,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend decoration from (78, 10) here",
+          "x": 78,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend decoration from above here",
+          "x": 60,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend decoration from above here",
+          "x": 45,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend decoration from above here",
+          "x": 33,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend decoration from above here",
+          "x": 15,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend decoration from above here",
+          "x": 6,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 22,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 26,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 41,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 37,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 52,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 56,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 82,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 86,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 89,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 93,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 96,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 100,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 139,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 143,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 146,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 151,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 154,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 158,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 161,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 166,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 169,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place vertical decoration here ",
+          "x": 173,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Fill this gap with diamond wire blocks",
+          "x": 171,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Fill this gap with diamond wire blocks",
+          "x": 163,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Fill this gap with diamond wire blocks",
+          "x": 156,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Fill this gap with diamond wire blocks",
+          "x": 148,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Fill this gap with diamond wire blocks",
+          "x": 141,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Fill this gap with diamond wire blocks",
+          "x": 132,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Fill this gap with diamond wire blocks",
+          "x": 98,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Fill this gap with diamond wire blocks",
+          "x": 91,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Fill this gap with diamond wire blocks",
+          "x": 84,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Fill this gap with diamond wire blocks",
+          "x": 54,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Fill this gap with diamond wire blocks",
+          "x": 39,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Fill this gap with diamond wire blocks",
+          "x": 24,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "ridley_19": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Fill these three black tiles with rocky ceiling tiles",
+          "x": 11,
+          "y": 11
+        }
+      ],
+      "status": ""
+    },
+    "ridley_2": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_20": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 3 2x1 decorations here",
+          "x": 7,
+          "y": 12
+        },
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 2 2x1 decorations here",
+          "x": 11,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "ridley_21": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_22": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_23": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_24": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 2 2x1 decorations here",
+          "x": 10,
+          "y": 12
+        },
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 2 2x1 decorations here",
+          "x": 6,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "ridley_25": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 2 2x1 decorations here",
+          "x": 11,
+          "y": 12
+        },
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 2 2x1 decorations here",
+          "x": 7,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "ridley_26": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place horizontal decorations here, going right until vertical decoration",
+          "x": 25,
+          "y": 12
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend vertical decoration here ",
+          "x": 41,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "ridley_27": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place 3 rocky ceiling tiles here too",
+          "x": 11,
+          "y": 11
+        }
+      ],
+      "status": ""
+    },
+    "ridley_28": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_29": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Place 5 horizontal decoration tiles here",
+          "x": 22,
+          "y": 1
+        }
+      ],
+      "status": ""
+    },
+    "ridley_3": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_30": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_31": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_32": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_4": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend both purple/pink tiles here",
+          "x": 1,
+          "y": 11
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend both purple/pink tiles here",
+          "x": 17,
+          "y": 11
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend floor tile here",
+          "x": 17,
+          "y": 13
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Extend floor tile here",
+          "x": 1,
+          "y": 13
+        },
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Remove foreground tiles here, expose background",
+          "x": 6,
+          "y": 32
+        }
+      ],
+      "status": ""
+    },
+    "ridley_5": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_6": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_7": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_8": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "ridley_9": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x005F",
+          "bg2": null,
+          "gba_bg1": "0x005F",
+          "note": "Remove foreground tiles here, expose background",
+          "x": 6,
+          "y": 32
+        }
+      ],
+      "status": ""
+    },
+    "tourian_0": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "tourian_1": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "tourian_10": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "tourian_11": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 3 2x1 decoration tiles here ",
+          "x": 7,
+          "y": 12
+        },
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 2 2x1 decoration tiles here",
+          "x": 11,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "tourian_12": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "tourian_13": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "tourian_14": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "tourian_15": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "tourian_16": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "tourian_17": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 1 2x1 decoration tile here ",
+          "x": 11,
+          "y": 12
+        },
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 3 2x1 decoration tiles here",
+          "x": 7,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "tourian_18": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "tourian_19": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "tourian_2": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "tourian_3": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "tourian_4": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "tourian_5": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "tourian_6": {
+      "notes": "",
+      "pins": [
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 2 2x1 decoration tiles here",
+          "x": 7,
+          "y": 12
+        },
+        {
+          "bg1": "0x0051",
+          "bg2": null,
+          "gba_bg1": "0x0051",
+          "note": "Place 2 2x1 decoration tiles here",
+          "x": 11,
+          "y": 12
+        }
+      ],
+      "status": ""
+    },
+    "tourian_7": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "tourian_8": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    },
+    "tourian_9": {
+      "notes": "",
+      "pins": [],
+      "status": ""
+    }
+  }
+}

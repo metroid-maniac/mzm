@@ -46,7 +46,7 @@ SECTIONS
 		*intro_data.o(.rodata.*Gfx .rodata.*Gfx_* .rodata.*TileTable .rodata.*TileTable_*)
 		*chozodia_escape_data.o(.rodata.*Gfx .rodata.*Gfx_* .rodata.*TileTable .rodata.*TileTable_*)
 		*sprites/*.o(.rodata.*Gfx .rodata.*Gfx_*)
-		*rooms/*/*.o(.rodata.*_Bg3)
+		*rooms/*/*.o(.rodata.*_Bg3 .rodata.*_Bg2)
 		*nds_nes_metroid_vrom.o(.vrom .vrom.*)
 		. = ALIGN(4);
 		__vrom_end = ABSOLUTE(.);

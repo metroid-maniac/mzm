@@ -5,11 +5,11 @@ const u8 sRidley_21_Clipdata[56] = {
     #include "extracted/data/rooms/ridley/ridley_21_clipdata.gfx.inc"
 };
 
-const u8 sRidley_21_Bg2[14] = {
+const u8 sRidley_21_Bg2[] = {
     #include "extracted/data/rooms/ridley/ridley_21_bg2.gfx.inc"
 };
 
-const u8 sRidley_21_Bg1[177] = {
+const u8 sRidley_21_Bg1[] = {
     #include "extracted/data/rooms/ridley/ridley_21_bg1.gfx.inc"
 };
 

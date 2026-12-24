@@ -5,7 +5,7 @@ const u8 sKraid_23_Clipdata[76] = {
     #include "extracted/data/rooms/kraid/kraid_23_clipdata.gfx.inc"
 };
 
-const u8 sKraid_23_Bg2[63] = {
+const u8 sKraid_23_Bg2[] = {
     #include "extracted/data/rooms/kraid/kraid_23_bg2.gfx.inc"
 };
 

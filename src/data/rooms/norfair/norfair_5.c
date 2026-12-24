@@ -45,7 +45,7 @@ const u8 sNorfair_5_Clipdata[1592] = {
     #include "extracted/data/rooms/norfair/norfair_5_clipdata.gfx.inc"
 };
 
-const u8 sNorfair_5_Bg2[2172] = {
+const u8 sNorfair_5_Bg2[] = {
     #include "extracted/data/rooms/norfair/norfair_5_bg2.gfx.inc"
 };
 
@@ -86,7 +86,7 @@ const struct SpriteSpawn sNorfair_5_SpriteLayer0[13] = {
     SPRITE_SPAWN_TERMINATOR
 };
 
-const u8 sNorfair_5_Bg0[363] = {
+const u8 sNorfair_5_Bg0[] = {
     #include "extracted/data/rooms/norfair/norfair_5_bg0.gfx.inc"
 };
 

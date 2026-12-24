@@ -24,7 +24,7 @@ const u8 sChozodia_55_Clipdata[132] = {
     #include "extracted/data/rooms/chozodia/chozodia_55_clipdata.gfx.inc"
 };
 
-const u8 sChozodia_55_Bg2[415] = {
+const u8 sChozodia_55_Bg2[] = {
     #include "extracted/data/rooms/chozodia/chozodia_55_bg2.gfx.inc"
 };
 

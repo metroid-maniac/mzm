@@ -19,6 +19,23 @@
 #include "structs/chozodia_escape.h"
 #include "structs/display.h"
 
+#if defined(NDS) || defined(DUAL_MODE)
+#include "nds_hal.h"
+/* On NDS, hblankCode[128] is unused; together with explosionHazeValues[2][160]
+ * it forms an exact 768-byte (u16[2][192]) contiguous buffer inside CHOZODIA_ESCAPE_DATA. */
+#define NDS_EXPLOSION_HAZE ((u16 (*)[192])CHOZODIA_ESCAPE_DATA.hblankCode)
+
+/* Split the 64x64 upper half (0x318) into two 64x32 parts so double-size height is 64px
+ * and never wraps past 192 in 8-bit OAM Y when flying off the top of the 192px NDS screen. */
+static const u16 sChozodiaEscapeOam_BlueShipAngledUp_Nds[OAM_DATA_SIZE(4)] = {
+    4,
+    OAM_ENTRY(-32, -32, OAM_DIMS_64x32, OAM_NO_FLIP, 0x318, 2, 0),
+    OAM_ENTRY(-32, 0, OAM_DIMS_64x32, OAM_NO_FLIP, 0x398, 2, 0),
+    OAM_ENTRY(-32, 32, OAM_DIMS_32x16, OAM_NO_FLIP, 0x310, 2, 0),
+    OAM_ENTRY(0, 32, OAM_DIMS_32x16, OAM_NO_FLIP, 0x314, 2, 0)
+};
+#endif
+
 /**
  * @brief 8784c | ec | V-blank code for the chozodia escape
  * 
@@ -52,6 +69,20 @@ static void ChozodiaEscapeHBlank(void)
 {
     u16 vcount;
 
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        vcount = *(vu16 *)0x04000006u;
+        if (vcount == 262)
+            *(vu16 *)0x04000040u = NDS_EXPLOSION_HAZE[CHOZODIA_ESCAPE_DATA.hazeBufferReadingId][0];
+        else if (vcount < VIEWPORT_SIZE_Y - 1)
+            *(vu16 *)0x04000040u = NDS_EXPLOSION_HAZE[CHOZODIA_ESCAPE_DATA.hazeBufferReadingId][vcount + 1];
+        else
+            *(vu16 *)0x04000040u = 0;
+        return;
+    }
+#endif
+
     vcount = READ_16(REG_VCOUNT);
 
     // Write to the window 0 width register using the previously calculated haze values
@@ -84,8 +115,19 @@ static void ChozodiaEscapeSetHBlank(void)
 static void ChozodiaEscapeSetupHBlankRegisters(void)
 {
     // Setup window 0 size (no width, max height)
-    WRITE_16(REG_WIN0H, 0);
-    WRITE_16(REG_WIN0V, SCREEN_SIZE_Y);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        DMA3_FILL_32(0, NDS_EXPLOSION_HAZE, sizeof(u16) * 2 * 192);
+        *(vu16 *)0x04000040u = 0;
+        *(vu16 *)0x04000044u = VIEWPORT_SIZE_Y;
+    }
+    else
+#endif
+    {
+        WRITE_16(REG_WIN0H, 0);
+        WRITE_16(REG_WIN0V, SCREEN_SIZE_Y);
+    }
     
     // Setup window 0 masks with every background and obj (BG0, BG1, BG2, BG3, OBJ)
     // Mask out color effects
@@ -128,6 +170,65 @@ static void ChozodiaEscapeUpdateExplosionHaze(void)
     semiMinorAxis = CHOZODIA_ESCAPE_DATA.explosionSemiMinorAxis;
     semiMinorAxis_ = semiMinorAxis;
     src = sHaze_PowerBomb_WindowValuesPointers[semiMinorAxis];
+
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        const s32 vpMidY = VIEWPORT_SIZE_Y / 2;
+        const s32 vpMidX = VIEWPORT_SIZE_X / 2;
+        u8 fullCovered = TRUE;
+
+        if (semiMinorAxis < 4)
+        {
+            startY = vpMidY - 4;
+            endY = vpMidY + 4;
+            semiMinorAxis = 0;
+            fullCovered = FALSE;
+        }
+        else if (semiMinorAxis <= vpMidY)
+        {
+            startY = (s16)(vpMidY - semiMinorAxis);
+            endY = (s16)(vpMidY + semiMinorAxis);
+            semiMinorAxis = 0;
+            fullCovered = FALSE;
+        }
+        else
+        {
+            startY = 0;
+            endY = VIEWPORT_SIZE_Y;
+            semiMinorAxis = (s16)(semiMinorAxis_ - vpMidY);
+        }
+
+        CHOZODIA_ESCAPE_DATA.hazeBufferWritingId = (u32)(CHOZODIA_ESCAPE_DATA.hazeBufferWritingId + 1) % 2;
+
+        offset = startY;
+        subSlice = semiMinorAxis;
+        while (offset < endY)
+        {
+            halfSize = FLOAT_MUL(src[subSlice * 2], 1.2f);
+            left = (s16)(vpMidX - halfSize);
+            right = (s16)(vpMidX + halfSize);
+
+            if (left < 0)
+                left = 0;
+            else
+                fullCovered = FALSE;
+
+            if (right >= VIEWPORT_SIZE_X)
+                right = VIEWPORT_SIZE_X - 1;
+            else
+                fullCovered = FALSE;
+
+            NDS_EXPLOSION_HAZE[CHOZODIA_ESCAPE_DATA.hazeBufferWritingId][offset] = C_16_2_8_(left, right);
+            offset = (s16)(offset + 1);
+            subSlice++;
+        }
+
+        if (fullCovered)
+            WRITE_16(REG_WINOUT, WIN0_BG0 | WIN0_BG1 | WIN0_BG2 | WIN0_BG3 | WIN0_OBJ | WIN0_COLOR_EFFECT);
+        return;
+    }
+#endif
 
     // Determine the Y bounds of the explosion
     if (semiMinorAxis < 4)
@@ -437,9 +538,22 @@ static void ChozodiaEscapeInit(void)
     LZ77UncompVram(sCutsceneZebesMotherShipBackgroundGfx, VRAM_BASE);
     LZ77UncompVram(sCutsceneZebesGroundGfx, BGCNT_TO_VRAM_CHAR_BASE(2));
     LZ77UncompVram(sCutsceneZebesRockyBackgroundGfx, VRAM_BASE + 0xC800);
-    LZ77UncompVram(sCutsceneZebesGroundTileTable, VRAM_BASE + 0xA000);
-    LZ77UncompVram(sCutscene_3b5168_TileTable, VRAM_BASE + 0xA800);
-    LZ77UncompVram(sCutsceneZebesMotherShipBackgroundTileTable, VRAM_BASE + 0xB000);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        /* Ground & rocky tiletables are extended to 256x512 (2 screenblocks each) on NDS;
+         * place all 3 tiletables in non-overlapping 0x1000-byte slots matching ridley_landing. */
+        LZ77UncompVram(sCutsceneZebesMotherShipBackgroundTileTable, VRAM_BASE + 0x9000);
+        LZ77UncompVram(sCutscene_3b5168_TileTable, VRAM_BASE + 0xA000);
+        LZ77UncompVram(sCutsceneZebesGroundTileTable, VRAM_BASE + 0xB000);
+    }
+    else
+#endif
+    {
+        LZ77UncompVram(sCutsceneZebesGroundTileTable, VRAM_BASE + 0xA000);
+        LZ77UncompVram(sCutscene_3b5168_TileTable, VRAM_BASE + 0xA800);
+        LZ77UncompVram(sCutsceneZebesMotherShipBackgroundTileTable, VRAM_BASE + 0xB000);
+    }
 
 #ifdef REGION_EU
     DmaTransfer(3, sCutsceneZebesPal, PALRAM_BASE, sizeof(sCutsceneZebesPal), 16);
@@ -449,9 +563,20 @@ static void ChozodiaEscapeInit(void)
     DMA3_COPY_16(sCutsceneMotherShipPal, PALRAM_OBJ, ARRAY_SIZE(sCutsceneMotherShipPal));
 #endif // REGION_EU
 
-    WRITE_16(REG_BG0CNT, CREATE_BGCNT(2, 20, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256));
-    WRITE_16(REG_BG1CNT, CREATE_BGCNT(2, 21, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256));
-    WRITE_16(REG_BG2CNT, CREATE_BGCNT(0, 22, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x512));
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        WRITE_16(REG_BG0CNT, CREATE_BGCNT(2, 22, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x512));
+        WRITE_16(REG_BG1CNT, CREATE_BGCNT(2, 20, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x512));
+        WRITE_16(REG_BG2CNT, CREATE_BGCNT(0, 18, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x512));
+    }
+    else
+#endif
+    {
+        WRITE_16(REG_BG0CNT, CREATE_BGCNT(2, 20, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256));
+        WRITE_16(REG_BG1CNT, CREATE_BGCNT(2, 21, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256));
+        WRITE_16(REG_BG2CNT, CREATE_BGCNT(0, 22, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x512));
+    }
 
     gBg0XPosition = 0;
     gBg0YPosition = BLOCK_SIZE + HALF_BLOCK_SIZE;
@@ -564,15 +689,35 @@ static u8 ChozodiaEscapeShipLeaving(void)
 
         case CONVERT_SECONDS(4.9f):
             CHOZODIA_ESCAPE_DATA.oamTypes[CHOZODIA_ESCAPE_OAM_BLUE_SHIP] = CHOZODIA_ESCAPE_OAM_TYPE_SCALING;
-            CHOZODIA_ESCAPE_DATA.oamPointers[CHOZODIA_ESCAPE_OAM_BLUE_SHIP] = sChozodiaEscapeOam_BlueShipAngledUp_Frame0;
-            CHOZODIA_ESCAPE_DATA.oamYPositions[CHOZODIA_ESCAPE_OAM_BLUE_SHIP] = BLOCK_SIZE * 3 - QUARTER_BLOCK_SIZE + EIGHTH_BLOCK_SIZE;
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS())
+            {
+                CHOZODIA_ESCAPE_DATA.oamPointers[CHOZODIA_ESCAPE_OAM_BLUE_SHIP] = sChozodiaEscapeOam_BlueShipAngledUp_Nds;
+                CHOZODIA_ESCAPE_DATA.oamYPositions[CHOZODIA_ESCAPE_OAM_BLUE_SHIP] = BLOCK_SIZE * 3 - QUARTER_BLOCK_SIZE + EIGHTH_BLOCK_SIZE + VIEWPORT_OFFSET_Y;
+            }
+            else
+#endif
+            {
+                CHOZODIA_ESCAPE_DATA.oamPointers[CHOZODIA_ESCAPE_OAM_BLUE_SHIP] = sChozodiaEscapeOam_BlueShipAngledUp_Frame0;
+                CHOZODIA_ESCAPE_DATA.oamYPositions[CHOZODIA_ESCAPE_OAM_BLUE_SHIP] = BLOCK_SIZE * 3 - QUARTER_BLOCK_SIZE + EIGHTH_BLOCK_SIZE;
+            }
 
             CHOZODIA_ESCAPE_DATA.oamYOffset = -QUARTER_BLOCK_SIZE;
             CHOZODIA_ESCAPE_DATA.scaling = Q_8_8(1.f);
             break;
 
         case CONVERT_SECONDS(5.2f):
-            ended = TRUE;
+#if defined(NDS) || defined(DUAL_MODE)
+            if (!IS_NDS())
+#endif
+                ended = TRUE;
+            break;
+#if defined(NDS) || defined(DUAL_MODE)
+        case CONVERT_SECONDS(5.2f) + 4:
+            if (IS_NDS())
+                ended = TRUE;
+            break;
+#endif
     }
 
     // Update blue ship
@@ -590,7 +735,12 @@ static u8 ChozodiaEscapeShipLeaving(void)
                 CHOZODIA_ESCAPE_DATA.oamYOffset++;
         }
 
+#if defined(NDS) || defined(DUAL_MODE)
+        if (CHOZODIA_ESCAPE_DATA.oamYPositions[CHOZODIA_ESCAPE_OAM_BLUE_SHIP] >
+            BLOCK_SIZE * 3 - QUARTER_BLOCK_SIZE + (IS_NDS() ? 32 : 0))
+#else
         if (CHOZODIA_ESCAPE_DATA.oamYPositions[CHOZODIA_ESCAPE_OAM_BLUE_SHIP] > BLOCK_SIZE * 3 - QUARTER_BLOCK_SIZE)
+#endif
             CHOZODIA_ESCAPE_DATA.oamTypes[CHOZODIA_ESCAPE_OAM_BLUE_SHIP] = CHOZODIA_ESCAPE_OAM_TYPE_NONE;
     }
     else if (CHOZODIA_ESCAPE_DATA.oamTypes[CHOZODIA_ESCAPE_OAM_BLUE_SHIP] == CHOZODIA_ESCAPE_OAM_TYPE_SCALING)
@@ -983,7 +1133,12 @@ static u8 ChozodiaEscapeShipLeavingPlanet(void)
             break;
 
         case 3:
-            LZ77UncompVram(sChozodiaEscapeZebesBackgroundTileTable, VRAM_BASE + 0xE800);
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS())
+                LZ77UncompVram(sChozodiaEscapeZebesBackgroundTileTable, VRAM_BASE + 0xE000);
+            else
+#endif
+                LZ77UncompVram(sChozodiaEscapeZebesBackgroundTileTable, VRAM_BASE + 0xE800);
             LZ77UncompVram(sChozodiaEscapeZebesSkyTileTable, VRAM_BASE + 0xF000);
             LZ77UncompVram(sChozodiaEscapeSamusInBlueShipTileTable, VRAM_BASE + 0xF800);
             
@@ -1014,7 +1169,12 @@ static u8 ChozodiaEscapeShipLeavingPlanet(void)
                 CHOZODIA_ESCAPE_DATA.oamYPositions[CHOZODIA_ESCAPE_OAM_BLUE_SHIP] * 8;
 
             WRITE_16(REG_BG0CNT, CREATE_BGCNT(2, 31, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256));
-            WRITE_16(REG_BG1CNT, CREATE_BGCNT(0, 29, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256));
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS())
+                WRITE_16(REG_BG1CNT, CREATE_BGCNT(0, 28, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_512x256));
+            else
+#endif
+                WRITE_16(REG_BG1CNT, CREATE_BGCNT(0, 29, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256));
             WRITE_16(REG_BG2CNT, CREATE_BGCNT(0, 30, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256));
 
             CHOZODIA_ESCAPE_DATA.dispcnt = DCNT_BG1 | DCNT_BG2 | DCNT_OBJ;
@@ -1181,6 +1341,13 @@ static u8 ChozodiaEscapeMissionAccomplished(void)
             CHOZODIA_ESCAPE_DATA.bldcnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
 
             gWrittenToBldy_NonGameplay = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS())
+            {
+                nds_sub_chozo_bg_clear_flag();
+                nds_sub_screen_set_enabled(0u);
+            }
+#endif
             ended = TRUE + 1;
             break;
     }

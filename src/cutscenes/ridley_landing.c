@@ -196,6 +196,21 @@ static u8 RidleyLandingShipLanding(void)
 
             if (!(CUTSCENE_DATA.dispcnt & sRidleyLandingPageData[2].bg))
             {
+#if defined(NDS) || defined(DUAL_MODE)
+                if (IS_NDS())
+                {
+                    if (movement >= 2848 - (s32)(sRidleyLandingScrollingInfo[1].length / 1.5) - 128)
+                    {
+                        struct CutsceneScrollingInfo scrollInfo = sRidleyLandingScrollingInfo[1];
+                        scrollInfo.length += 48 * PIXEL_SIZE;
+                        *CutsceneGetBgVerticalPointer(sRidleyLandingPageData[2].bg) =
+                            NON_GAMEPLAY_START_BG_POS - 48 * PIXEL_SIZE;
+                        CUTSCENE_DATA.dispcnt |= sRidleyLandingPageData[2].bg;
+                        CutsceneStartBackgroundScrolling(scrollInfo, sRidleyLandingPageData[2].bg);
+                    }
+                }
+                else
+#endif
 #ifdef BUGFIX
                 if (movement >= 2848 - FixedMultiplication(sRidleyLandingScrollingInfo[1].length, Q_8_8(2.f / 3)))
 #else // !BUGFIX
@@ -299,7 +314,12 @@ static u8 RidleyLandingShipLanding(void)
     CUTSCENE_DATA.oam[7].notDrawn = movement;
 
     movement = gBg3VOFS_NonGameplay - CUTSCENE_DATA.oam[8].yPosition;
+#if defined(NDS) || defined(DUAL_MODE)
+    if (BLOCK_SIZE * 13u + HALF_BLOCK_SIZE + (IS_NDS() ? PIXEL_TO_SUB_PIXEL(VIEWPORT_OFFSET_Y) : 0)
+        < movement - BLOCK_SIZE * 31 + QUARTER_BLOCK_SIZE)
+#else
     if (BLOCK_SIZE * 13u + HALF_BLOCK_SIZE < movement - BLOCK_SIZE * 31 + QUARTER_BLOCK_SIZE)
+#endif
         movement = TRUE;
     else
         movement = FALSE;

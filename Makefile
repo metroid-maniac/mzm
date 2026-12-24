@@ -1,4 +1,8 @@
-# Metroid: Zero Mission — Nintendo DS Port Makefile (devkitARM + libnds)
+# Metroid: Zero Mission — GBA / Nintendo DS / Dual-Mode Makefile (devkitARM + libnds)
+# Primary targets:
+#   make / make gba  -> mzm_gba.gba  (Pure 8 MB GBA ROM)
+#   make nds         -> mzm_nds.nds  (Standalone Slot-1 Nintendo DS ROM)
+#   make dual        -> mzm_dual.gba (Dual-Mode 8 MB GBA + PassMe NDS ROM)
 
 DEVKITPRO ?= /opt/devkitpro
 DEVKITARM ?= $(DEVKITPRO)/devkitARM
@@ -27,15 +31,13 @@ NDS_HIRES_AUDIO ?= 1
 #   0 (default) = 12 DirectSound voices + 4 PSG
 #   1           = Original GBA 7 DirectSound voices + 4 PSG
 NDS_ORIGINAL_CHANNELS ?= 0
-NDS_DIAGNOSTIC ?= 0
-NDS_DIAGNOSTIC_NO_IO ?= 0
 NDS_FORCE_IN_GAME_THUMB ?= 0
 NDS_TEST_TEXT_PAD ?= 0
 NDS_TEST_DATA_PAD ?= 0
 
 # Common flags
 INCLUDES := -Iport/include -Iinclude -I$(LIBNDS)/include
-DEFINES  := -DARM9 -DNDS -DNDS_HIRES_AUDIO=$(NDS_HIRES_AUDIO) -DNDS_ORIGINAL_CHANNELS=$(NDS_ORIGINAL_CHANNELS) -DNDS_DIAGNOSTIC=$(NDS_DIAGNOSTIC) -DNDS_DIAGNOSTIC_NO_IO=$(NDS_DIAGNOSTIC_NO_IO) -DNDS_TEST_TEXT_PAD=$(NDS_TEST_TEXT_PAD) -DNDS_TEST_DATA_PAD=$(NDS_TEST_DATA_PAD) -DREGION_EU -DNON_MATCHING -DBUGFIX $(EXTRA_DEFINES)
+DEFINES  := -DARM9 -DNDS -DNDS_HIRES_AUDIO=$(NDS_HIRES_AUDIO) -DNDS_ORIGINAL_CHANNELS=$(NDS_ORIGINAL_CHANNELS) -DNDS_TEST_TEXT_PAD=$(NDS_TEST_TEXT_PAD) -DNDS_TEST_DATA_PAD=$(NDS_TEST_DATA_PAD) -DREGION_EU -DNON_MATCHING -DBUGFIX $(EXTRA_DEFINES)
 
 CFLAGS_COMMON := -O2 -ffunction-sections -MMD -MP $(INCLUDES) $(DEFINES)
 CFLAGS_PORT   := $(ARCH_ARM) $(CFLAGS_COMMON) -fdata-sections -Wall -Wextra -Wno-unused-parameter
@@ -154,24 +156,17 @@ $(NES_EMU_BIN): $(NES_EMU_ELF) port/tools/pack_nes_overlay.py
 
 .DEFAULT_GOAL := gba
 
-.PHONY: all gba nds dual clean stats passme_stub diagnostic test_thumb test_shift test_diag_noio test_data_shift
+.PHONY: all gba nds dual clean stats passme_stub test_thumb test_shift test_data_shift
 
 all: gba
 nds: $(TARGET).nds
 
-# Rebuild in an isolated directory with persistent title-demo checkpoints enabled.
-diagnostic:
-	@$(MAKE) -B TARGET=mzm_nds_diagnostic BUILD=build_diagnostic NITRO_DIR=nitrofiles_diagnostic NDS_DIAGNOSTIC=1 nds
-
-# Isolation builds: Thumb-only, layout-only, and diagnostic-code-without-SD-I/O.
+# Isolation builds: Thumb-only and layout-only.
 test_thumb:
 	@$(MAKE) -B TARGET=mzm_test_thumb BUILD=build_test_thumb NITRO_DIR=nitrofiles_test_thumb NDS_FORCE_IN_GAME_THUMB=1 nds
 
 test_shift:
 	@$(MAKE) -B TARGET=mzm_test_shift BUILD=build_test_shift NITRO_DIR=nitrofiles_test_shift NDS_TEST_TEXT_PAD=29268 nds
-
-test_diag_noio:
-	@$(MAKE) -B TARGET=mzm_test_diag_noio BUILD=build_test_diag_noio NITRO_DIR=nitrofiles_test_diag_noio NDS_DIAGNOSTIC=1 NDS_DIAGNOSTIC_NO_IO=1 NDS_FORCE_IN_GAME_THUMB=1 NDS_TEST_TEXT_PAD=29084 nds
 
 # Shift virtual GBA RAM without changing code or read-only data addresses.
 test_data_shift:
@@ -211,9 +206,8 @@ ITCM_MZM_OBJS := \
 
 $(ITCM_MZM_OBJS): MZM_ARCH := $(ARCH_ARM)
 
-# The checkpoint calls are only present in diagnostic builds. Keep that one module
-# in Thumb code so the fixed 32 KB ITCM allocation remains within budget.
-ifneq ($(NDS_DIAGNOSTIC)$(NDS_FORCE_IN_GAME_THUMB),00)
+# Keep in_game.o in Thumb code when requested so the fixed 32 KB ITCM allocation remains within budget.
+ifneq ($(NDS_FORCE_IN_GAME_THUMB),0)
 $(BUILD)/mzm/in_game.o: MZM_ARCH := $(ARCH_THUMB)
 endif
 
@@ -269,12 +263,15 @@ $(BUILD)/$(TARGET)_arm7.elf: port/arm7/nds_arm7.c port/linker/nds_arm7.ld port/l
 		-specs=port/linker/nds_arm7.specs \
 		port/arm7/nds_arm7.c -L$(LIBNDS)/lib -lnds7 -o $@
 
+# ROM header game code (AMCP = Mario Kart DS EUR, 256 KB SPI flash; chosen so emulator save databases pick the right save type). Override: make NDS_GAMECODE=XXXX
+NDS_GAMECODE ?= AMCP
+
 $(TARGET).nds: $(BUILD)/$(TARGET)_arm9.elf $(BUILD)/$(TARGET)_arm7.elf $(NITRO_DIR)/mzm_vrom.bin port/assets/icon.bmp
 	@echo "[NDSTOOL] $@"
 	@$(NDSTOOL) -c $@ \
 		-9 $(BUILD)/$(TARGET)_arm9.elf \
 		-7 $(BUILD)/$(TARGET)_arm7.elf \
-		-g AMHP 01 "METROID ZM" \
+		-g $(NDS_GAMECODE) 01 "METROID ZM" \
 		-b port/assets/icon.bmp "Metroid: Zero Mission;Nintendo" \
 		-d $(NITRO_DIR)
 	@python3 -c 'b=bytearray(open("$@","rb").read()); b[0x12]=0x00; open("$@","wb").write(b)'

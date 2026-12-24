@@ -17,11 +17,11 @@ const u8 sChozodia_33_Clipdata[80] = {
     #include "extracted/data/rooms/chozodia/chozodia_33_clipdata.gfx.inc"
 };
 
-const u8 sChozodia_33_Bg2[66] = {
+const u8 sChozodia_33_Bg2[] = {
     #include "extracted/data/rooms/chozodia/chozodia_33_bg2.gfx.inc"
 };
 
-const u8 sChozodia_33_Bg1[273] = {
+const u8 sChozodia_33_Bg1[] = {
     #include "extracted/data/rooms/chozodia/chozodia_33_bg1.gfx.inc"
 };
 
@@ -29,7 +29,7 @@ const struct SpriteSpawn sChozodia_33_SpriteLayer0[1] = {
     SPRITE_SPAWN_TERMINATOR
 };
 
-const u8 sChozodia_33_Bg0[44] = {
+const u8 sChozodia_33_Bg0[] = {
     #include "extracted/data/rooms/chozodia/chozodia_33_bg0.gfx.inc"
 };
 

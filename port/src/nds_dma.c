@@ -322,6 +322,18 @@ static void fill_chunk(u32 value, void *dst, u32 len, u8 bitSize)
             memset(__mzm_dtcm_start, 0, dtcmLen);
     }
 
+    /* Preserve border OAM entries when game clears/fills OAM */
+    if (dAddr >= (u32)OAM_BASE && dAddr < (u32)OAM_BASE + OAM_SIZE)
+    {
+        u8 isSub = nds_hal_get_engine();
+        if (nds_border_oam_count(isSub) > 0u)
+        {
+            vu16 *d = isSub ? (vu16 *)0x07000400u : (vu16 *)OAM_BASE;
+            nds_border_write_oam(d, isSub, 1u);
+            return;
+        }
+    }
+
     /* Split fills crossing GBA BG VRAM -> OBJ VRAM */
     if (dAddr >= 0x06000000u && dAddr < 0x06010000u && (dAddr + len) > 0x06010000u)
     {

@@ -52,12 +52,19 @@ void nds_sub_screen_prepare_vram(void);
 void nds_sub_screen_set_enabled(u8 enabled);
 void nds_sub_screen_set_enabled_bg_only(u8 enabled);
 void nds_sub_screen_set_enabled_immediate(u8 enabled);
+void nds_sub_screen_enable_keep_dim(void);
+void nds_sub_screen_enable_bg_only_keep_dim(void);
+void nds_sub_screen_set_dim_immediate(u8 level);
+void nds_sub_screen_queue_dim_vblank(u8 level);
+void nds_sub_screen_queue_off_vblank(void);
+u8 nds_sub_screen_get_dim(void);
 u8 nds_sub_screen_is_enabled(void);
 u8 nds_sub_screen_is_fading_out(void);
 void nds_hal_claim_vram_d_for_title(void);
 void nds_hal_release_vram_d_to_sub_sprite(void);
 void nds_main_screen_set_dim(u8 level); /* 0 = normal, 1..16 = darker */
 void nds_main_screen_set_dim_immediate(u8 level);
+void nds_main_title_set_fade(u8 level); /* Custom-border-safe fade for dual-screen title/file-select */
 void nds_main_screen_set_undim_scanline(u16 y); /* 0..191 = undim from scanline y downward, >=192 = disabled */
 
 /* Returns 1 when current game mode uses native 256x192 viewport (no 8,16 offset) */
@@ -87,6 +94,7 @@ void nds_sub_chozo_bg_show(void);
 u8 nds_sub_chozo_bg_is_active(void);
 void nds_sub_chozo_bg_mark_active(void);
 void nds_sub_chozo_bg_clear_flag(void);
+void nds_sub_map_sync_color_fading(u8 useSecondColorSet, u8 stage, u8 color);
 void nds_upload_visor_top_32x24(const u16 *top2rows);
 void nds_upload_visor_bg1_32x24(const u16 *src30x20, const u16 *top2rows);
 void nds_upload_visor_bg2_32x24(const u16 *src30x20, u8 isWorldMap);
@@ -104,9 +112,6 @@ void nds_fusion_load_image_bitmap(u8 imageId);
 
 void nds_hal_init(const char *romPath);
 void nds_halt_vblank(void);
-
-/* Diagnostic builds persist the last checkpoint to a sidecar file on DLDI media. */
-void nds_diagnostic_checkpoint(u32 checkpoint);
 
 /* GBA I/O register translation layer (return val to match assignment expression semantics) */
 u8 nds_io_write8(void *addr, u8 val);

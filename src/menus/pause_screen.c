@@ -1829,8 +1829,11 @@ void ProcessComplexMenuOam(u8 length, struct MenuOamData* pOam, const struct Oam
                 if (IS_NDS())
                 {
                     s32 relY = yPosition;
-                    if (pOam->boundBackground < 4 && relY < -256)
-                        relY += 512;
+                    if (pOam->boundBackground < 4)
+                    {
+                        while (relY <= -128)
+                            relY += 256;
+                    }
                     if ((s8)(part & 0xFF) + relY + VIEWPORT_OFFSET_Y < -64)
                         gOamData[currSlot].split.affineMode = 2;
                 }
@@ -2137,8 +2140,11 @@ void ProcessCutsceneOam(u8 length, struct CutsceneOamData* pOam, const struct Oa
                 if (IS_NDS())
                 {
                     s32 relY = yPosition;
-                    if (pOam->boundBackground < 4 && relY < -256)
-                        relY += 512;
+                    if (pOam->boundBackground < 4)
+                    {
+                        while (relY <= -128)
+                            relY += 256;
+                    }
                     if ((s8)(part & 0xFF) + relY + VIEWPORT_OFFSET_Y < -64)
                         gOamData[currSlot].split.affineMode = 2;
                 }

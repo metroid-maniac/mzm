@@ -30,7 +30,15 @@ void agbmain(void)
         if (gMainGameMode == GM_INGAME || gMainGameMode == GM_DEMO)
             InGameIoWriteRegisters();
 #endif // REGION_EU
+#if defined(NDS) || defined(DUAL_MODE)
+        {
+            extern unsigned char nds_audio_should_update(void);
+            if (!IS_NDS() || nds_audio_should_update())
+                UpdateAudio();
+        }
+#else
         UpdateAudio();
+#endif
 
         if (gResetGame)
             break;
@@ -94,13 +102,7 @@ void agbmain(void)
                     }
                     else if (gSubGameMode2 == 2)
                     {
-#if NDS_DIAGNOSTIC
-                        nds_diagnostic_checkpoint(0xD100u);
-#endif
                         DemoStart();
-#if NDS_DIAGNOSTIC
-                        nds_diagnostic_checkpoint(0xD101u);
-#endif
                         gMainGameMode = GM_DEMO;
                     }
 #ifdef REGION_EU

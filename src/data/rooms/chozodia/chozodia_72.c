@@ -21,7 +21,11 @@ const u8 sChozodia_72_Bg2[] = {
     #include "extracted/data/rooms/chozodia/chozodia_72_bg2.gfx.inc"
 };
 
-const u8 sChozodia_72_Bg1[112] = {
+#if defined(NDS) || defined(DUAL_MODE)
+const u8 sChozodia_72_Bg1[] = {
+#else
+const u8 sChozodia_72_Bg1[] = {
+#endif
     #include "extracted/data/rooms/chozodia/chozodia_72_bg1.gfx.inc"
 };
 

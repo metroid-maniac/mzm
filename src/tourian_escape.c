@@ -23,6 +23,10 @@
 #include "structs/display.h"
 #include "structs/tourian_escape.h"
 
+#if defined(NDS) || defined(DUAL_MODE)
+#include "nds_hal.h"
+#endif
+
 /**
  * @brief 81248 | d8 | V-blank for the tourian escape
  * 
@@ -66,6 +70,27 @@ static void TourianEscapeVBlankZebesExploding(void)
     WRITE_16(REG_BLDALPHA, C_16_2_8(gWrittenToBldalpha_H, gWrittenToBldalpha_L));
     WRITE_16(REG_BLDY, gWrittenToBldy_NonGameplay);
 
+#if defined(NDS) || defined(DUAL_MODE)
+    WRITE_16(REG_BG0HOFS, MOD_AND(gBg0XPosition, 0x200));
+    WRITE_16(REG_BG0VOFS, MOD_AND(gBg0YPosition, 0x200));
+
+    WRITE_16(REG_BG1HOFS, MOD_AND(gBg1XPosition, 0x200));
+    WRITE_16(REG_BG1VOFS, MOD_AND(gBg1YPosition, 0x200));
+
+    WRITE_16(REG_BG2HOFS, MOD_AND(gBg2XPosition, 0x200));
+    WRITE_16(REG_BG2VOFS, MOD_AND(gBg2YPosition, 0x200));
+
+    if (IS_NDS_WIDE())
+    {
+        *(vu16*)0x04000040u = C_16_2_8(TOURIAN_ESCAPE_DATA.win0h_H, TOURIAN_ESCAPE_DATA.win0h_L);
+        *(vu16*)0x04000044u = C_16_2_8(TOURIAN_ESCAPE_DATA.win0v_H, TOURIAN_ESCAPE_DATA.win0v_L);
+    }
+    else
+    {
+        WRITE_16(REG_WIN0H, C_16_2_8(TOURIAN_ESCAPE_DATA.win0h_H, TOURIAN_ESCAPE_DATA.win0h_L));
+        WRITE_16(REG_WIN0V, C_16_2_8(TOURIAN_ESCAPE_DATA.win0v_H, TOURIAN_ESCAPE_DATA.win0v_L));
+    }
+#else
     WRITE_16(REG_BG0HOFS, MOD_AND(gBg0XPosition, 0x200));
     WRITE_16(REG_BG0VOFS, MOD_AND(gBg0YPosition, 0x100));
 
@@ -77,6 +102,7 @@ static void TourianEscapeVBlankZebesExploding(void)
 
     WRITE_16(REG_WIN0H, C_16_2_8(TOURIAN_ESCAPE_DATA.win0h_H, TOURIAN_ESCAPE_DATA.win0h_L));
     WRITE_16(REG_WIN0V, C_16_2_8(TOURIAN_ESCAPE_DATA.win0v_H, TOURIAN_ESCAPE_DATA.win0v_L));
+#endif
 }
 
 /**
@@ -202,8 +228,18 @@ static void TourianEscapeCalculateBg2(void)
     gWrittenToBg2Pc = FixedMultiplication(-SIN(gBg2Rotation), FixedInverse(gBg2YScaling));
     gWrittenToBg2Pd = gWrittenToBg2Pa;
 
-    gWrittenToBg2X = (SCREEN_X_MIDDLE << 8) - gWrittenToBg2Pa * SCREEN_X_MIDDLE - gWrittenToBg2Pb * SCREEN_Y_MIDDLE;
-    gWrittenToBg2Y = (SCREEN_Y_MIDDLE << 8) - gWrittenToBg2Pc * SCREEN_X_MIDDLE - gWrittenToBg2Pd * SCREEN_Y_MIDDLE;
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        gWrittenToBg2X = (SCREEN_X_MIDDLE << 8) - gWrittenToBg2Pa * (SCREEN_X_MIDDLE + NDS_SCREEN_OFFSET_X) - gWrittenToBg2Pb * (SCREEN_Y_MIDDLE + NDS_SCREEN_OFFSET_Y);
+        gWrittenToBg2Y = (SCREEN_Y_MIDDLE << 8) - gWrittenToBg2Pc * (SCREEN_X_MIDDLE + NDS_SCREEN_OFFSET_X) - gWrittenToBg2Pd * (SCREEN_Y_MIDDLE + NDS_SCREEN_OFFSET_Y);
+    }
+    else
+#endif
+    {
+        gWrittenToBg2X = (SCREEN_X_MIDDLE << 8) - gWrittenToBg2Pa * SCREEN_X_MIDDLE - gWrittenToBg2Pb * SCREEN_Y_MIDDLE;
+        gWrittenToBg2Y = (SCREEN_Y_MIDDLE << 8) - gWrittenToBg2Pc * SCREEN_X_MIDDLE - gWrittenToBg2Pd * SCREEN_Y_MIDDLE;
+    }
 }
 
 /**
@@ -683,7 +719,11 @@ static u8 TourianEscapeZebesExploding(void)
             DMA3_COPY_16(sTourianEscapeExplodingPal, PALRAM_OBJ, ARRAY_SIZE(sTourianEscapeExplodingPal));
 #endif // REGION_EU
 
+#if defined(NDS) || defined(DUAL_MODE)
+            WRITE_16(REG_BG0CNT, CREATE_BGCNT(0, 30, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_512x256));
+#else
             WRITE_16(REG_BG0CNT, CREATE_BGCNT(0, 30, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256));
+#endif
             TOURIAN_ESCAPE_DATA.dispcnt = DCNT_BG0 | DCNT_OBJ;
             gWrittenToBldalpha_L = BLDALPHA_MAX_VALUE / 2 + 2;
             gWrittenToBldalpha_H = BLDALPHA_MAX_VALUE / 2 - 2;
@@ -949,10 +989,22 @@ static u8 TourianEscapeSamusInHerShip(void)
             WRITE_16(REG_WININ, WIN0_ALL);
             WRITE_16(REG_WINOUT, WIN0_ALL_NO_COLOR_EFFECT);
 
-            TOURIAN_ESCAPE_DATA.win0h_H = SCREEN_X_MIDDLE - 1;
-            TOURIAN_ESCAPE_DATA.win0h_L = SCREEN_X_MIDDLE + 1;
-            TOURIAN_ESCAPE_DATA.win0v_H = SCREEN_Y_MIDDLE - 1;
-            TOURIAN_ESCAPE_DATA.win0v_L = SCREEN_Y_MIDDLE + 1;
+#if defined(NDS) || defined(DUAL_MODE)
+            if (IS_NDS_WIDE())
+            {
+                TOURIAN_ESCAPE_DATA.win0h_H = (NDS_SCREEN_WIDTH / 2) - 1;
+                TOURIAN_ESCAPE_DATA.win0h_L = (NDS_SCREEN_WIDTH / 2) + 1;
+                TOURIAN_ESCAPE_DATA.win0v_H = (NDS_SCREEN_HEIGHT / 2) - 1;
+                TOURIAN_ESCAPE_DATA.win0v_L = (NDS_SCREEN_HEIGHT / 2) + 1;
+            }
+            else
+#endif
+            {
+                TOURIAN_ESCAPE_DATA.win0h_H = SCREEN_X_MIDDLE - 1;
+                TOURIAN_ESCAPE_DATA.win0h_L = SCREEN_X_MIDDLE + 1;
+                TOURIAN_ESCAPE_DATA.win0v_H = SCREEN_Y_MIDDLE - 1;
+                TOURIAN_ESCAPE_DATA.win0v_L = SCREEN_Y_MIDDLE + 1;
+            }
 
             TOURIAN_ESCAPE_DATA.unk_2++;
             SoundPlay(SOUND_TOURIAN_ESCAPE_SAMUS_REMOVING_SUIT_1);
@@ -1018,14 +1070,35 @@ static u8 TourianEscapeSamusInHerShip(void)
         if (TOURIAN_ESCAPE_DATA.win0v_H < 0)
             TOURIAN_ESCAPE_DATA.win0v_H = 0;
 
-        if (TOURIAN_ESCAPE_DATA.win0v_L > SCREEN_SIZE_Y)
-            TOURIAN_ESCAPE_DATA.win0v_L = SCREEN_SIZE_Y;
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS_WIDE())
+        {
+            if (TOURIAN_ESCAPE_DATA.win0v_L > NDS_SCREEN_HEIGHT)
+                TOURIAN_ESCAPE_DATA.win0v_L = NDS_SCREEN_HEIGHT;
 
-        if (TOURIAN_ESCAPE_DATA.win0h_H < 0)
-            TOURIAN_ESCAPE_DATA.win0h_H = 0;
+            if (TOURIAN_ESCAPE_DATA.win0h_H < 0)
+                TOURIAN_ESCAPE_DATA.win0h_H = 0;
 
-        if (TOURIAN_ESCAPE_DATA.win0h_L > SCREEN_SIZE_X)
-            TOURIAN_ESCAPE_DATA.win0h_L = SCREEN_SIZE_X;
+            if (TOURIAN_ESCAPE_DATA.win0h_L >= 255)
+            {
+                TOURIAN_ESCAPE_DATA.win0h_L = 255;
+                if (TOURIAN_ESCAPE_DATA.win0h_H == 0 && TOURIAN_ESCAPE_DATA.win0v_H == 0 &&
+                    TOURIAN_ESCAPE_DATA.win0v_L >= NDS_SCREEN_HEIGHT)
+                    TOURIAN_ESCAPE_DATA.dispcnt &= ~DCNT_WIN0;
+            }
+        }
+        else
+#endif
+        {
+            if (TOURIAN_ESCAPE_DATA.win0v_L > SCREEN_SIZE_Y)
+                TOURIAN_ESCAPE_DATA.win0v_L = SCREEN_SIZE_Y;
+
+            if (TOURIAN_ESCAPE_DATA.win0h_H < 0)
+                TOURIAN_ESCAPE_DATA.win0h_H = 0;
+
+            if (TOURIAN_ESCAPE_DATA.win0h_L > SCREEN_SIZE_X)
+                TOURIAN_ESCAPE_DATA.win0h_L = SCREEN_SIZE_X;
+        }
 
         if (TOURIAN_ESCAPE_DATA.timer >= 128 && MOD_AND(TOURIAN_ESCAPE_DATA.timer, 2))
         {
@@ -1080,12 +1153,20 @@ static u8 TourianEscapeSamusLookingAround(void)
             gWrittenToBldalpha_H = BLDALPHA_MAX_VALUE / 2;
 
             TOURIAN_ESCAPE_DATA.unk_8[0] = TRUE;
+#if defined(NDS) || defined(DUAL_MODE)
+            TOURIAN_ESCAPE_DATA.oamFramePointers[0] = IS_NDS_WIDE() ? sTourianEscape_47a554_Nds : sTourianEscape_47a554;
+#else
             TOURIAN_ESCAPE_DATA.oamFramePointers[0] = sTourianEscape_47a554;
+#endif
             TOURIAN_ESCAPE_DATA.oamXPositions[0] = BLOCK_SIZE * 2;
             TOURIAN_ESCAPE_DATA.oamYPositions[0] = 0;
 
             TOURIAN_ESCAPE_DATA.unk_8[1] = TRUE;
+#if defined(NDS) || defined(DUAL_MODE)
+            TOURIAN_ESCAPE_DATA.oamFramePointers[1] = IS_NDS_WIDE() ? sTourianEscape_47a56e_Nds : sTourianEscape_47a56e;
+#else
             TOURIAN_ESCAPE_DATA.oamFramePointers[1] = sTourianEscape_47a56e;
+#endif
             TOURIAN_ESCAPE_DATA.oamXPositions[1] = BLOCK_SIZE * 2;
             TOURIAN_ESCAPE_DATA.oamYPositions[1] = BLOCK_SIZE * 2 + HALF_BLOCK_SIZE;
             break;
@@ -1137,6 +1218,15 @@ static u8 TourianEscapeSamusLookingAround(void)
             TOURIAN_ESCAPE_DATA.oamYPositions[0] += 8;
             TOURIAN_ESCAPE_DATA.oamYPositions[1] -= 8;
         }
+#if defined(NDS) || defined(DUAL_MODE)
+        if (IS_NDS_WIDE())
+        {
+            if (TOURIAN_ESCAPE_DATA.oamYPositions[0] >= 32)
+                TOURIAN_ESCAPE_DATA.oamFramePointers[0] = sTourianEscape_47a554_NdsFull;
+            if (TOURIAN_ESCAPE_DATA.oamYPositions[1] <= 128)
+                TOURIAN_ESCAPE_DATA.oamFramePointers[1] = sTourianEscape_47a56e_NdsFull;
+        }
+#endif
     }
 
     TourianEscapeProcessOam();
@@ -1208,6 +1298,24 @@ static u8 TourianEscapeSamusSurrounded(void)
 
     if (TOURIAN_ESCAPE_DATA.unk_2)
     {
+#if defined(NDS) || defined(DUAL_MODE)
+        u16 minScale = IS_NDS_WIDE() ? 308 : Q_16_16(16.f / 4096.f);
+        if (gBg2XScaling > minScale)
+        {
+            gBg2XScaling -= Q_16_16(5.f / 4096.f);
+            gBg2YScaling -= Q_16_16(5.f / 4096.f);
+            if (gBg2XScaling < minScale)
+            {
+                gBg2XScaling = minScale;
+                gBg2YScaling = minScale;
+            }
+        }
+        else
+        {
+            gBg2XScaling = minScale;
+            gBg2YScaling = minScale;
+        }
+#else
         if (gBg2XScaling > Q_16_16(16.f / 4096.f))
         {
             gBg2XScaling -= Q_16_16(5.f / 4096.f);
@@ -1218,6 +1326,7 @@ static u8 TourianEscapeSamusSurrounded(void)
             gBg2XScaling = Q_16_16(16.f / 4096.f);
             gBg2YScaling = Q_16_16(16.f / 4096.f);
         }
+#endif
     }
 
     TourianEscapeCalculateBg2();
@@ -2024,13 +2133,21 @@ static u8 TourianEscapeSamusGoingToCrash(void)
             TOURIAN_ESCAPE_DATA.unk_8[0] = TRUE;
             TOURIAN_ESCAPE_DATA.oamFramePointers[0] = sTourianEscape_47a98a;
             TOURIAN_ESCAPE_DATA.unk_8[3] = TRUE;
+#if defined(NDS) || defined(DUAL_MODE)
+            TOURIAN_ESCAPE_DATA.oamFramePointers[3] = IS_NDS_WIDE() ? sTourianEscape_47a958_Nds : sTourianEscape_47a958;
+#else
             TOURIAN_ESCAPE_DATA.oamFramePointers[3] = sTourianEscape_47a958;
+#endif
             TOURIAN_ESCAPE_DATA.oamXPositions[3] = 0x88;
             TOURIAN_ESCAPE_DATA.oamYPositions[3] = 0x58;
             break;
 
         case 3:
+#if defined(NDS) || defined(DUAL_MODE)
+            WRITE_16(REG_BG0CNT, CREATE_BGCNT(0, 30, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_512x256));
+#else
             WRITE_16(REG_BG0CNT, CREATE_BGCNT(0, 30, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256));
+#endif
             TOURIAN_ESCAPE_DATA.dispcnt = DCNT_BG0 | DCNT_OBJ;
             TOURIAN_ESCAPE_DATA.bldcnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_ALPHA_BLENDING_EFFECT;
             SoundPlay(SOUND_TOURIAN_ESCAPE_SHIP_FREE_FALLING);
@@ -2111,7 +2228,11 @@ static u8 TourianEscapeSamusCrashing(void)
 #endif // REGION_EU
 
             TOURIAN_ESCAPE_DATA.unk_8[1] = TRUE;
+#if defined(NDS) || defined(DUAL_MODE)
+            TOURIAN_ESCAPE_DATA.oamFramePointers[1] = IS_NDS_WIDE() ? sTourianEscape_47aa96_Nds : sTourianEscape_47aa96;
+#else
             TOURIAN_ESCAPE_DATA.oamFramePointers[1] = sTourianEscape_47aa96;
+#endif
             TOURIAN_ESCAPE_DATA.oamXPositions[1] = 0x78;
             TOURIAN_ESCAPE_DATA.oamYPositions[1] = 0x68;
             TOURIAN_ESCAPE_DATA.oamPriorities[1] = 2;
@@ -2148,7 +2269,11 @@ static u8 TourianEscapeSamusCrashing(void)
             TOURIAN_ESCAPE_DATA.dispcnt = DCNT_BG0 | DCNT_BG1 | DCNT_OBJ;
             
             TOURIAN_ESCAPE_DATA.unk_8[0] = FALSE;
+#if defined(NDS) || defined(DUAL_MODE)
+            TOURIAN_ESCAPE_DATA.oamFramePointers[1] = IS_NDS_WIDE() ? sTourianEscape_47ab28_Nds : sTourianEscape_47ab28;
+#else
             TOURIAN_ESCAPE_DATA.oamFramePointers[1] = sTourianEscape_47ab28;
+#endif
             TOURIAN_ESCAPE_DATA.unk_2++;
             TOURIAN_ESCAPE_DATA.bldcnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
 
@@ -2211,9 +2336,15 @@ static u8 TourianEscapeSamusLookingAtSky(void)
             break;
 
         case 3:
+#if defined(NDS) || defined(DUAL_MODE)
+            LZ77UncompVram(sTourianEscapeSamusLookingAtSkySkyBackgroundTileTable, VRAM_BASE + 0xD000);
+            LZ77UncompVram(sTourianEscapeSamusLookingAtSkyTopTileTable, VRAM_BASE + 0xE000);
+            LZ77UncompVram(sTourianEscapeSamusLookingAtSkyBottomTileTable, VRAM_BASE + 0xF000);
+#else
             LZ77UncompVram(sTourianEscapeSamusLookingAtSkySkyBackgroundTileTable, VRAM_BASE + 0xE000);
             LZ77UncompVram(sTourianEscapeSamusLookingAtSkyTopTileTable, VRAM_BASE + 0xF000);
             LZ77UncompVram(sTourianEscapeSamusLookingAtSkyBottomTileTable, VRAM_BASE + 0xF800);
+#endif
 
 #ifdef REGION_EU
             DmaTransfer(3, sTourianEscapeSamusLookingAtSkyPal, PALRAM_BASE, sizeof(sTourianEscapeSamusLookingAtSkyPal), 16);
@@ -2225,13 +2356,23 @@ static u8 TourianEscapeSamusLookingAtSky(void)
 
             gBg0YPosition = 0;
             gBg1YPosition = 0;
+#if defined(NDS) || defined(DUAL_MODE)
+            gBg2YPosition = 256;
+#else
             gBg2YPosition = BLOCK_SIZE + HALF_BLOCK_SIZE;
+#endif
             break;
 
         case 4:
+#if defined(NDS) || defined(DUAL_MODE)
+            WRITE_16(REG_BG0CNT, CREATE_BGCNT(2, 26, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x512));
+            WRITE_16(REG_BG1CNT, CREATE_BGCNT(0, 28, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x512));
+            WRITE_16(REG_BG2CNT, CREATE_BGCNT(0, 30, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x512));
+#else
             WRITE_16(REG_BG0CNT, CREATE_BGCNT(2, 28, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256));
             WRITE_16(REG_BG1CNT, CREATE_BGCNT(0, 30, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256));
             WRITE_16(REG_BG2CNT, CREATE_BGCNT(0, 31, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256));
+#endif
             TOURIAN_ESCAPE_DATA.dispcnt = DCNT_BG0 | DCNT_BG1 | DCNT_BG2 | DCNT_OBJ;
 
         case 160:
@@ -2287,11 +2428,17 @@ static u8 TourianEscapeSamusLookingAtSky(void)
         gBg0YPosition++;
         gBg1YPosition++;
 
+#if defined(NDS) || defined(DUAL_MODE)
+        gBg2YPosition = 256 + gBg0YPosition;
+        if (gBg0YPosition >= SCREEN_SIZE_Y)
+            TOURIAN_ESCAPE_DATA.unk_2 = 0;
+#else
         if (gBg0YPosition >= 96)
             gBg2YPosition++;
 
         if (MOD_AND(gBg2YPosition, 0x100) == SCREEN_SIZE_Y)
             TOURIAN_ESCAPE_DATA.unk_2 = 0;
+#endif
     }
 
     for (i = 0; i < 2; i++)
@@ -2372,8 +2519,13 @@ static u8 TourianEscapeSamusLookingAtMotherShip(void)
             break;
 
         case 4:
+#if defined(NDS) || defined(DUAL_MODE)
+            WRITE_16(REG_BG0CNT, CREATE_BGCNT(0, 14, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_512x256));
+            WRITE_16(REG_BG1CNT, CREATE_BGCNT(2, 30, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_512x256));
+#else
             WRITE_16(REG_BG0CNT, CREATE_BGCNT(0, 14, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256));
             WRITE_16(REG_BG1CNT, CREATE_BGCNT(2, 30, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256));
+#endif
 
             TOURIAN_ESCAPE_DATA.dispcnt = DCNT_BG0 | DCNT_BG1 | DCNT_OBJ;
             TOURIAN_ESCAPE_DATA.bldcnt = BLDCNT_BG0_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL |

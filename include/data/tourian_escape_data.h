@@ -44,6 +44,15 @@ extern const u16 sTourianEscape_47a52c[OAM_DATA_SIZE(3)];
 extern const u16 sTourianEscape_47a540[OAM_DATA_SIZE(3)];
 extern const u16 sTourianEscape_47a554[OAM_DATA_SIZE(4)];
 extern const u16 sTourianEscape_47a56e[OAM_DATA_SIZE(4)];
+#if defined(NDS) || defined(DUAL_MODE)
+extern const u16 sTourianEscape_47a554_Nds[OAM_DATA_SIZE(4)];
+extern const u16 sTourianEscape_47a554_NdsFull[OAM_DATA_SIZE(8)];
+extern const u16 sTourianEscape_47a56e_Nds[OAM_DATA_SIZE(4)];
+extern const u16 sTourianEscape_47a56e_NdsFull[OAM_DATA_SIZE(8)];
+extern const u16 sTourianEscape_47a958_Nds[OAM_DATA_SIZE(23)];
+extern const u16 sTourianEscape_47aa96_Nds[OAM_DATA_SIZE(42)];
+extern const u16 sTourianEscape_47ab28_Nds[OAM_DATA_SIZE(42)];
+#endif
 extern const u16 sTourianEscape_47a588[OAM_DATA_SIZE(6)];
 extern const u16 sTourianEscape_47a5ae[OAM_DATA_SIZE(6)];
 extern const u16 sTourianEscape_47a5d4[OAM_DATA_SIZE(5)];
@@ -160,23 +169,72 @@ extern const u32 sTourianEscapeDebrisGfx[25];
 
 // ...
 
+#if defined(NDS) || defined(DUAL_MODE)
+extern const u32 sMotherShipExplodingFlashGfx[];
+extern const u32 sMotherShipExplodingFlashTileTable[];
+#else
 extern const u32 sMotherShipExplodingFlashGfx[2588];
 extern const u32 sMotherShipExplodingFlashTileTable[561];
+#endif
 extern const u32 sMotherShipBlowingUpExplosionsGfx[1761];
 
 #if defined(NDS) || defined(DUAL_MODE)
 extern const u32 sTourianEscapeSamusInHerShipSuitGfx[];
 extern const u32 sTourianEscapeSamusInHerShipSuitTileTable[];
-extern const u32 sTourianEscapeSamusInHerShipSuitlessGfx[4280];
+extern const u32 sTourianEscapeSamusInHerShipSuitlessGfx[];
 extern const u32 sTourianEscapeSamusInHerShipSuitlessTileTable[];
 extern const u32 sTourianEscapeSamusInHerShipSuitlessEyesOpenedTileTable[];
+
+extern const u32 sTourianEscapeZebesGfx[];
+extern const u32 sTourianEscapeZebesTileTable[];
+
+extern const u32 sTourianEscapeZebesExplodingShipAndExplosionsGfx[1297];
+
+extern const u32 sTourianEscapeSamusChasedBackgroundGfx[5470];
+extern const u32 sTourianEscapeSamusChasedBackgroundTileTable[577];
+
+extern const u32 sTourianEscapeSamusSurroundedBackgroundGfx[];
+extern const u32 sTourianEscapeSamusSurroundedBackgroundTileTable[];
+
+extern const u32 sTourianEscapeSamusSamusInHerShipLookingGfx[];
+extern const u32 sTourianEscapeSamusSamusInHerShipLookingLeftTileTable[];
+extern const u32 sTourianEscapeSamusSamusInHerShipLookingRightTileTable[];
+
+extern const u32 sTourianEscape_49cb90[3064];
+extern const u32 sTourianEscape_49fb70[113];
+
+extern const u32 sTourianEscapeSamusSamusChasedShipsGfx[2507];
+extern const u32 sTourianEscapeShipsAndProjectilesGfx[1461];
+
+extern const u32 sTourianEscapeSamusGettingShotShipGfx[563];
+extern const u32 sTourianEscapeSamusGettingShotGfx[];
+extern const u32 sTourianEscapeSamusGettingShotTileTable[];
+
+extern const u32 sTourianEscapeShipCrashingBackgroundAndShipGfx[3251];
+extern const u32 sTourianEscapeShipCrashingForegroundGfx[];
+extern const u32 sTourianEscapeShipCrashingForegroundTileTable[];
+extern const u32 sTourianEscapeShipGoingToCrashGfx[];
+
+extern const u32 sTourianEscapeShipCrashingExplosionGfx[];
+extern const u32 sTourianEscapeShipCrashingExplosionTileTable[];
+
+extern const u32 sTourianEscapeSamusLookingAtSkyPiratesShipGfx[867];
+extern const u32 sTourianEscapeSamusLookingAtSkySkyBackgroundGfx[];
+extern const u32 sTourianEscapeSamusLookingAtSkySkyBackgroundTileTable[];
+extern const u32 sTourianEscapeSamusLookingAtSkyGfx[];
+extern const u32 sTourianEscapeSamusLookingAtSkyTopTileTable[];
+extern const u32 sTourianEscapeSamusLookingAtSkyBottomTileTable[];
+
+extern const u32 sTourianEscapeSamusLookingAtMotherShipGfx[];
+extern const u32 sTourianEscapeSamusLookingAtMotherShipTileTable[];
+extern const u32 sTourianEscapeSamusLookingAtMotherShipMotherShipGfx[];
+extern const u32 sTourianEscapeSamusLookingAtMotherShipMotherShipTileTable[];
 #else
 extern const u32 sTourianEscapeSamusInHerShipSuitGfx[3108];
 extern const u32 sTourianEscapeSamusInHerShipSuitTileTable[368];
 extern const u32 sTourianEscapeSamusInHerShipSuitlessGfx[4280];
 extern const u32 sTourianEscapeSamusInHerShipSuitlessTileTable[368];
 extern const u32 sTourianEscapeSamusInHerShipSuitlessEyesOpenedTileTable[368];
-#endif
 
 extern const u32 sTourianEscapeZebesGfx[3442];
 extern const u32 sTourianEscapeZebesTileTable[577];
@@ -185,21 +243,13 @@ extern const u32 sTourianEscapeZebesExplodingShipAndExplosionsGfx[1297];
 
 extern const u32 sTourianEscapeSamusChasedBackgroundGfx[5470];
 extern const u32 sTourianEscapeSamusChasedBackgroundTileTable[577];
-#if defined(NDS) || defined(DUAL_MODE)
-extern const u32 sTourianEscapeSamusSurroundedBackgroundGfx[];
-extern const u32 sTourianEscapeSamusSurroundedBackgroundTileTable[551];
 
-extern const u32 sTourianEscapeSamusSamusInHerShipLookingGfx[4090];
-extern const u32 sTourianEscapeSamusSamusInHerShipLookingLeftTileTable[];
-extern const u32 sTourianEscapeSamusSamusInHerShipLookingRightTileTable[];
-#else
 extern const u32 sTourianEscapeSamusSurroundedBackgroundGfx[2337];
 extern const u32 sTourianEscapeSamusSurroundedBackgroundTileTable[551];
 
 extern const u32 sTourianEscapeSamusSamusInHerShipLookingGfx[4090];
 extern const u32 sTourianEscapeSamusSamusInHerShipLookingLeftTileTable[368];
 extern const u32 sTourianEscapeSamusSamusInHerShipLookingRightTileTable[368];
-#endif
 
 extern const u32 sTourianEscape_49cb90[3064];
 extern const u32 sTourianEscape_49fb70[113];
@@ -226,13 +276,10 @@ extern const u32 sTourianEscapeSamusLookingAtSkyGfx[4060];
 extern const u32 sTourianEscapeSamusLookingAtSkyTopTileTable[430];
 extern const u32 sTourianEscapeSamusLookingAtSkyBottomTileTable[185];
 
-#if defined(NDS) || defined(DUAL_MODE)
-extern const u32 sTourianEscapeSamusLookingAtMotherShipGfx[];
-#else
 extern const u32 sTourianEscapeSamusLookingAtMotherShipGfx[2153];
-#endif
 extern const u32 sTourianEscapeSamusLookingAtMotherShipTileTable[577];
 extern const u32 sTourianEscapeSamusLookingAtMotherShipMotherShipGfx[3112];
 extern const u32 sTourianEscapeSamusLookingAtMotherShipMotherShipTileTable[577];
+#endif
 
 #endif /* TOURIAN_ESCAPE_DATA_H */

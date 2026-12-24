@@ -34,7 +34,7 @@ const struct SpriteSpawn sBrinstar_2_SpriteLayer2[7] = {
     SPRITE_SPAWN_TERMINATOR
 };
 
-const u8 sBrinstar_2_Bg2[108] = {
+const u8 sBrinstar_2_Bg2[] = {
     #include "extracted/data/rooms/brinstar/brinstar_2_bg2.gfx.inc"
 };
 

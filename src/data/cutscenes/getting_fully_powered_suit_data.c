@@ -356,9 +356,15 @@ const u32 sGettingFullyPoweredSuitRingSparklesGfx[] = {
 const u32 sGettingFullyPoweredSuitSamusTileTable[] = {
     #include "extracted/data/cutscenes/getting_fully_powered_suit/samus.tt.inc"
 };
+#if defined(NDS) || defined(DUAL_MODE)
+const u8 sGettingFullyPoweredSuitBackgroundGfx[] __attribute__((aligned(4))) = {
+    #include "extracted/data/cutscenes/getting_fully_powered_suit/background.gfx.lz.inc"
+};
+#else
 const u8 sGettingFullyPoweredSuitBackgroundGfx[13872] = {
     #include "extracted/data/cutscenes/getting_fully_powered_suit/background.gfx.lz.inc"
 };
+#endif
 const u32 sGettingFullyPoweredSuitBackgroundTileTable[] = {
     #include "extracted/data/cutscenes/getting_fully_powered_suit/background.tt.inc"
 };

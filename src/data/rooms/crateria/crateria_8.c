@@ -5,7 +5,7 @@ const u8 sCrateria_8_Clipdata[230] = {
     #include "extracted/data/rooms/crateria/crateria_8_clipdata.gfx.inc"
 };
 
-const u8 sCrateria_8_Bg2[156] = {
+const u8 sCrateria_8_Bg2[] = {
     #include "extracted/data/rooms/crateria/crateria_8_bg2.gfx.inc"
 };
 
@@ -17,7 +17,7 @@ const struct SpriteSpawn sCrateria_8_SpriteLayer0[1] = {
     SPRITE_SPAWN_TERMINATOR
 };
 
-const u8 sCrateria_8_Bg0[219] = {
+const u8 sCrateria_8_Bg0[] = {
     #include "extracted/data/rooms/crateria/crateria_8_bg0.gfx.inc"
 };
 

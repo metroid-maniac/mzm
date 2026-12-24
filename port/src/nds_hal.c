@@ -68,6 +68,12 @@ static u16 sGbaWin0H __attribute__((section(".dtcm"))) = 0;
 static u16 sGbaWin1H __attribute__((section(".dtcm"))) = 0;
 static u16 sGbaWin0V __attribute__((section(".dtcm"))) = 0;
 static u16 sGbaWin1V __attribute__((section(".dtcm"))) = 0;
+#ifndef DUAL_MODE
+static u16 sGbaWinIn __attribute__((section(".dtcm"))) = 0;
+static u16 sGbaWinOut __attribute__((section(".dtcm"))) = 0;
+static u16 sGbaBldcnt __attribute__((section(".dtcm"))) = 0;
+static u8 sBorderWinActive __attribute__((section(".dtcm"))) = 0;
+#endif
 
 /* Sub 2D Engine (Bottom Screen) shadowed registers and state */
 static volatile u8 sNdsTargetEngine __attribute__((section(".dtcm"))) = 0; /* 0 = MAIN, 1 = SUB */
@@ -84,6 +90,8 @@ static volatile u8 sSubDimCurrent __attribute__((section(".dtcm"))) = 16;
 static volatile u8 sSubDimTarget __attribute__((section(".dtcm"))) = 16;
 static volatile u8 sSubFadeOutPendingOff __attribute__((section(".dtcm"))) = 0;
 static volatile u8 sSubBacklightOffPending __attribute__((section(".dtcm"))) = 0;
+static volatile u8 sSubPendingVblankDim __attribute__((section(".dtcm"))) = 0xFFu;
+static volatile u8 sSubPendingVblankOff __attribute__((section(".dtcm"))) = 0;
 static u8 sMainDimCurrent __attribute__((section(".dtcm"))) = 0;
 static u8 sMainDimTarget __attribute__((section(".dtcm"))) = 0;
 static volatile u16 sMainUndimScanline __attribute__((section(".dtcm"))) = 192u;
@@ -124,6 +132,29 @@ void nds_main_screen_set_dim_immediate(u8 level)
     sMainDimTarget = level;
     sMainDimCurrent = level;
     *(vu16 *)0x0400006Cu = level ? (u16)((2u << 14) | level) : 0u;
+}
+
+#ifndef DUAL_MODE
+u8 nds_hal_is_engine_custom(u8 engine);
+#endif
+
+void nds_main_title_set_fade(u8 level)
+{
+    if (level > 16u)
+        level = 16u;
+#ifndef DUAL_MODE
+    if (nds_hal_is_engine_custom(NDS_ENGINE_MAIN))
+    {
+        u8 prev = sNdsTargetEngine;
+        sNdsTargetEngine = NDS_ENGINE_MAIN;
+        nds_main_screen_set_dim_immediate(0u);
+        nds_io_write16((void *)0x04000050u, level ? 0x00FFu : 0x0000u);
+        *(vu16 *)0x04000054u = level;
+        sNdsTargetEngine = prev;
+        return;
+    }
+#endif
+    nds_main_screen_set_dim_immediate(level);
 }
 
 void nds_main_screen_set_undim_scanline(u16 y)
@@ -616,7 +647,7 @@ static u8 __attribute__((noinline)) nds_mode3_bg3_is_active(void)
     return (gMainGameMode == 2u || sNdsMode3Bg3Active) ? 1u : 0u;
 }
 
-static void nds_sub_screen_set_enabled_internal(u8 enabled, u8 claimSubSprite)
+static void __attribute__((noinline)) nds_sub_screen_set_enabled_internal(u8 enabled, u8 claimSubSprite, u8 keepDim)
 {
     u32 oldIme;
     u8 needPowerOn = 0u;
@@ -630,6 +661,8 @@ static void nds_sub_screen_set_enabled_internal(u8 enabled, u8 claimSubSprite)
         *(vu32 *)0x04000208u = 0u;
         sSubFadeOutPendingOff = 0u;
         sSubBacklightOffPending = 0u;
+        sSubPendingVblankDim = 0xFFu;
+        sSubPendingVblankOff = 0u;
         if (!sSubScreenEnabled)
         {
             sSubDimCurrent = 16u;
@@ -637,7 +670,7 @@ static void nds_sub_screen_set_enabled_internal(u8 enabled, u8 claimSubSprite)
             sSubScreenEnabled = 1u;
             needPowerOn = 1u;
         }
-        sSubDimTarget = 0u;
+        sSubDimTarget = keepDim ? sSubDimCurrent : 0u;
         *(vu32 *)0x04000208u = oldIme;
 
         if (needPowerOn)
@@ -651,6 +684,8 @@ static void nds_sub_screen_set_enabled_internal(u8 enabled, u8 claimSubSprite)
         *(vu32 *)0x04000208u = 0u;
         if (sSubScreenEnabled)
         {
+            sSubPendingVblankDim = 0xFFu;
+            sSubPendingVblankOff = 0u;
             sSubFadeOutPendingOff = 1u;
             sSubDimTarget = 16u;
         }
@@ -660,12 +695,12 @@ static void nds_sub_screen_set_enabled_internal(u8 enabled, u8 claimSubSprite)
 
 void nds_sub_screen_set_enabled(u8 enabled)
 {
-    nds_sub_screen_set_enabled_internal(enabled, 1u);
+    nds_sub_screen_set_enabled_internal(enabled, 1u, 0u);
 }
 
 void nds_sub_screen_set_enabled_bg_only(u8 enabled)
 {
-    nds_sub_screen_set_enabled_internal(enabled, 0u);
+    nds_sub_screen_set_enabled_internal(enabled, 0u, 0u);
 }
 
 void nds_sub_screen_set_enabled_immediate(u8 enabled)
@@ -681,6 +716,8 @@ void nds_sub_screen_set_enabled_immediate(u8 enabled)
         *(vu32 *)0x04000208u = 0u;
         sSubFadeOutPendingOff = 0u;
         sSubBacklightOffPending = 0u;
+        sSubPendingVblankDim = 0xFFu;
+        sSubPendingVblankOff = 0u;
         sSubDimCurrent = 0u;
         sSubDimTarget = 0u;
         *(vu16 *)0x0400106Cu = 0u; /* Sub Engine REG_MASTER_BRIGHT_SUB = normal */
@@ -711,6 +748,8 @@ void nds_sub_screen_set_enabled_immediate(u8 enabled)
         sSubDimTarget = 16u;
         sSubFadeOutPendingOff = 0u;
         sSubBacklightOffPending = 0u;
+        sSubPendingVblankDim = 0xFFu;
+        sSubPendingVblankOff = 0u;
         sSubScreenEnabled = 0u;
         *(vu32 *)0x04000208u = oldIme;
 
@@ -721,6 +760,66 @@ void nds_sub_screen_set_enabled_immediate(u8 enabled)
 u8 nds_sub_screen_is_enabled(void)
 {
     return sSubScreenEnabled;
+}
+
+void nds_sub_screen_enable_keep_dim(void)
+{
+    nds_sub_screen_set_enabled_internal(1u, 1u, 1u);
+}
+
+void nds_sub_screen_enable_bg_only_keep_dim(void)
+{
+    nds_sub_screen_set_enabled_internal(1u, 0u, 1u);
+}
+
+void nds_sub_screen_set_dim_immediate(u8 level)
+{
+    u32 oldIme;
+
+    if (level > 16u)
+        level = 16u;
+
+    oldIme = *(vu32 *)0x04000208u;
+    *(vu32 *)0x04000208u = 0u;
+    sSubFadeOutPendingOff = 0u;
+    sSubPendingVblankDim = 0xFFu;
+    sSubPendingVblankOff = 0u;
+    sSubDimCurrent = level;
+    sSubDimTarget = level;
+    *(vu16 *)0x0400106Cu = level ? (u16)((2u << 14) | level) : 0u;
+    *(vu32 *)0x04000208u = oldIme;
+}
+
+void nds_sub_screen_queue_dim_vblank(u8 level)
+{
+    u32 oldIme;
+
+    if (level > 16u)
+        level = 16u;
+
+    oldIme = *(vu32 *)0x04000208u;
+    *(vu32 *)0x04000208u = 0u;
+    sSubFadeOutPendingOff = 0u;
+    sSubPendingVblankDim = level;
+    sSubPendingVblankOff = 0u;
+    *(vu32 *)0x04000208u = oldIme;
+}
+
+void nds_sub_screen_queue_off_vblank(void)
+{
+    u32 oldIme;
+
+    oldIme = *(vu32 *)0x04000208u;
+    *(vu32 *)0x04000208u = 0u;
+    sSubFadeOutPendingOff = 0u;
+    sSubPendingVblankDim = 16u;
+    sSubPendingVblankOff = 1u;
+    *(vu32 *)0x04000208u = oldIme;
+}
+
+u8 nds_sub_screen_get_dim(void)
+{
+    return sSubDimCurrent;
 }
 
 u8 nds_sub_screen_is_fading_out(void)
@@ -752,8 +851,8 @@ void nds_hal_release_vram_d_to_sub_sprite(void)
     if (sCustomTouchLoaded)
         nds_custom_border_upload_vram(0x06609000u, NDS_CUSTOM_TOUCH_STORE);
 #endif
-    if (sSubScreenEnabled && nds_hal_is_engine_gba(NDS_ENGINE_SUB) && !(sSubDispcnt & (1u << 12)))
-        nds_border_write_oam((vu16 *)0x07000400u, 1u, 1u);
+    if (sSubScreenEnabled && nds_hal_is_engine_gba(NDS_ENGINE_SUB))
+        nds_border_write_oam((vu16 *)0x07000400u, 1u, !(sSubDispcnt & (1u << 12)));
 }
 
 static void __attribute__((noinline)) nds_sub_fade_vblank_step(void)
@@ -816,6 +915,31 @@ static void __attribute__((section(".itcm"))) nds_vblank_isr(void)
         CallbackCallVblank();
     }
 
+    if (sSubPendingVblankDim != 0xFFu)
+    {
+        if (sSubPendingVblankOff)
+        {
+            *(vu32 *)0x04001000u = (1u << 16);
+            *(vu16 *)0x05000400u = 0u;
+            *(vu16 *)0x0400106Cu = (u16)((2u << 14) | 16u);
+            sSubDispcnt = 0u;
+            sSubDimCurrent = 16u;
+            sSubDimTarget = 16u;
+            sSubFadeOutPendingOff = 0u;
+            sSubScreenEnabled = 0u;
+            sSubBacklightOffPending = 1u;
+        }
+        else
+        {
+            u8 lvl = sSubPendingVblankDim;
+            sSubDimCurrent = lvl;
+            sSubDimTarget = lvl;
+            *(vu16 *)0x0400106Cu = lvl ? (u16)((2u << 14) | lvl) : 0u;
+        }
+        sSubPendingVblankDim = 0xFFu;
+        sSubPendingVblankOff = 0u;
+    }
+
     nds_sub_map_vblank();
 
     gNdsInIrq = 0;
@@ -825,6 +949,7 @@ static void __attribute__((section(".itcm"))) nds_vblank_isr(void)
 /* Upstream MZM state for viewport mode & bottom-screen debug display */
 extern u8 gSubGameMode1;
 extern u8 gSubGameModeStage;
+extern s8 gCurrentCutscene;
 extern u16 gFrameCounter16Bit;
 
 extern u8 nds_sub_map_is_seamless_pause(void);
@@ -833,9 +958,10 @@ u8 __attribute__((section(".itcm"), noinline)) nds_hal_is_native_viewport(void)
 {
     u16 mode = gMainGameMode;
     /* GM_INGAME (4), GM_DEMO (11), seamless pause (Main still displays native 256x192 gameplay),
-     * and GM_CUTSCENE (10) pre-init fade-out (stages 0..1 still display the in-game frame) */
+     * and GM_CUTSCENE (10) pre-init fade-out (stages 0..1 still display the in-game frame,
+     * except CUTSCENE_COULD_I_SURVIVE (3) which transitions directly from GM_TOURIAN_ESCAPE) */
     return (mode == 4u || mode == 11u || nds_sub_map_is_seamless_pause() ||
-            (mode == 10u && gSubGameModeStage < 2u)) ? 1u : 0u;
+            (mode == 10u && gSubGameModeStage < 2u && gCurrentCutscene != 3)) ? 1u : 0u;
 }
 
 static void __attribute__((section(".itcm"))) nds_hblank_isr(void)
@@ -878,7 +1004,8 @@ static void __attribute__((section(".itcm"))) nds_hblank_isr(void)
             nds_hdma_hblank_step((u16)(vcount - (NDS_SCREEN_OFFSET_Y - 1)));
         }
 
-        if (vcount >= NDS_SCREEN_OFFSET_Y && vcount < (NDS_SCREEN_OFFSET_Y + 160))
+        if ((gMainGameMode == 7u && (vcount == 262u || vcount < 192u)) ||
+            (vcount >= NDS_SCREEN_OFFSET_Y && vcount < (NDS_SCREEN_OFFSET_Y + 160)))
         {
             if (sGbaIme && (sGbaDispstat & (1u << 4)) && (sGbaIe & 0x0002u))
             {
@@ -1030,7 +1157,7 @@ const void * __attribute__((section(".itcm"))) nds_translate_vram_cptr(const voi
     return ptr;
 }
 
-static u16 __attribute__((section(".itcm"))) offset_win_h(u16 val)
+static u16 __attribute__((noinline)) offset_win_h(u16 val)
 {
     if (val == 0)
         return 0;
@@ -1049,7 +1176,7 @@ static u16 __attribute__((section(".itcm"))) offset_win_h(u16 val)
     return (u16)((left << 8) | right);
 }
 
-static u16 __attribute__((section(".itcm"))) offset_win_v(u16 val)
+static u16 __attribute__((noinline)) offset_win_v(u16 val)
 {
     if (val == 0)
         return 0;
@@ -1058,6 +1185,168 @@ static u16 __attribute__((section(".itcm"))) offset_win_v(u16 val)
     if (top > 192) top = 192;
     if (bottom > 192) bottom = 192;
     return (u16)((top << 8) | bottom);
+}
+
+#ifdef DUAL_MODE
+#define NDS_NON_ITCM static inline
+#else
+#define NDS_NON_ITCM static __attribute__((noinline))
+#endif
+
+static inline u32 nds_dispcnt_apply_border(u32 nds_cnt, u16 val, u8 engine)
+{
+    if (nds_hal_is_engine_gba(engine))
+    {
+        nds_cnt |= (1u << 6) | (1u << 12); /* DISPLAY_SPR_1D_BMP + DCNT_OBJ */
+        if (val & 0x0080u) /* DCNT_BLANK: keep border visible, hide BGs/game sprites */
+            nds_cnt &= ~((1u << 7) | 0x0F00u);
+        if ((val & 0x0080u) || !(val & (1u << 12)))
+            nds_border_write_oam(engine ? (vu16 *)0x07000400u : (vu16 *)0x07000000u, engine, 1u);
+    }
+    return nds_cnt;
+}
+
+NDS_NON_ITCM void nds_apply_sub_dispcnt(u16 val)
+{
+    sSubDispcnt = val;
+    u32 nds_cnt = ((u32)val & 0xFF87u) | (1u << 16);
+    if ((nds_cnt & 7u) == 1u) /* GBA Mode 1 (BG2 affine) -> NDS Mode 2 */
+        nds_cnt = (nds_cnt & ~7u) | 2u;
+    if (val & (1u << 6)) /* GBA DCNT_OBJ_1D -> NDS DISPLAY_SPR_1D (bit 4) */
+        nds_cnt |= (1u << 4);
+    nds_cnt = nds_dispcnt_apply_border(nds_cnt, val, NDS_ENGINE_SUB);
+    *(vu32 *)0x04001000u = nds_cnt;
+}
+
+NDS_NON_ITCM void nds_apply_main_border_regs(void)
+{
+    u16 val = sGbaDispcnt;
+    u32 nds_cnt = ((u32)val & 0xFF87u) | (1u << 16);
+    if ((nds_cnt & 7u) == 1u) /* GBA Mode 1 (BG2 affine) -> NDS Mode 2 */
+        nds_cnt = (nds_cnt & ~7u) | 2u;
+
+    if (val & (1u << 6)) /* GBA DCNT_OBJ_1D -> NDS DISPLAY_SPR_1D (bit 4) */
+        nds_cnt |= (1u << 4);
+
+    /* On Title Screen (GM_TITLE == 2) or active Mode 3 scene, use NDS Mode 3 so BG3 is 8bpp bitmap in VRAM_D+B */
+    if (nds_mode3_bg3_is_active() && (nds_cnt & 7u) == 0u && (nds_cnt & (1u << 11)))
+        nds_cnt |= 3u;
+
+    nds_cnt = nds_dispcnt_apply_border(nds_cnt, val, NDS_ENGINE_MAIN);
+
+#ifndef DUAL_MODE
+    if (nds_hal_is_engine_custom(NDS_ENGINE_MAIN))
+    {
+        u8 isBrightnessFadeWithObj = ((sGbaBldcnt & 0x00C0u) >= 0x0080u) && (sGbaBldcnt & 0x0010u);
+        u8 gameUsesWin = (val & 0xE000u) != 0u;
+
+        if (isBrightnessFadeWithObj && !gameUsesWin)
+        {
+            /* Keep color effects inside 240x160 [8..247]x[16..175] via WIN0 so the outer custom border never fades */
+            nds_cnt |= (1u << 13); /* DCNT_WIN0 */
+            *(vu16 *)0x04000040u = 0x08F8u;
+            *(vu16 *)0x04000044u = 0x10B0u;
+            *(vu16 *)0x04000048u = (u16)((sGbaWinIn & 0xFF00u) | 0x003Fu);
+            *(vu16 *)0x0400004Au = (u16)((sGbaWinOut & 0xFF00u) | 0x001Fu);
+            *(vu16 *)0x04000050u = sGbaBldcnt;
+            sBorderWinActive = 1u;
+        }
+        else
+        {
+            if (sBorderWinActive)
+            {
+                *(vu16 *)0x04000040u = nds_hal_is_native_viewport() ? sGbaWin0H : offset_win_h(sGbaWin0H);
+                *(vu16 *)0x04000044u = nds_hal_is_native_viewport() ? sGbaWin0V : offset_win_v(sGbaWin0V);
+                *(vu16 *)0x04000048u = sGbaWinIn;
+                *(vu16 *)0x0400004Au = sGbaWinOut;
+                sBorderWinActive = 0u;
+            }
+
+            if (isBrightnessFadeWithObj && (!(val & (1u << 12)) || (val & 0x0080u)))
+                *(vu16 *)0x04000050u = (u16)(sGbaBldcnt & ~0x0010u);
+            else
+                *(vu16 *)0x04000050u = sGbaBldcnt;
+        }
+    }
+    else if (sBorderWinActive)
+    {
+        *(vu16 *)0x04000040u = nds_hal_is_native_viewport() ? sGbaWin0H : offset_win_h(sGbaWin0H);
+        *(vu16 *)0x04000044u = nds_hal_is_native_viewport() ? sGbaWin0V : offset_win_v(sGbaWin0V);
+        *(vu16 *)0x04000048u = sGbaWinIn;
+        *(vu16 *)0x0400004Au = sGbaWinOut;
+        *(vu16 *)0x04000050u = sGbaBldcnt;
+        sBorderWinActive = 0u;
+    }
+#endif
+
+    *(vu32 *)0x04000000u = nds_cnt;
+}
+
+NDS_NON_ITCM void nds_io_write16_win_bld(u32 a, u16 val)
+{
+    switch (a)
+    {
+        case 0x04000040u:
+            sGbaWin0H = val;
+#ifndef DUAL_MODE
+            if (!sBorderWinActive)
+#endif
+                *(vu16 *)a = nds_hal_is_native_viewport() ? val : offset_win_h(val);
+            break;
+        case 0x04000042u: sGbaWin1H = val; *(vu16 *)a = nds_hal_is_native_viewport() ? val : offset_win_h(val); break;
+        case 0x04000044u:
+            sGbaWin0V = val;
+#ifndef DUAL_MODE
+            if (!sBorderWinActive)
+#endif
+                *(vu16 *)a = nds_hal_is_native_viewport() ? val : offset_win_v(val);
+            break;
+        case 0x04000046u: sGbaWin1V = val; *(vu16 *)a = nds_hal_is_native_viewport() ? val : offset_win_v(val); break;
+#ifndef DUAL_MODE
+        case 0x04000048u:
+            sGbaWinIn = val;
+            *(vu16 *)a = sBorderWinActive ? (u16)((val & 0xFF00u) | 0x003Fu) : val;
+            break;
+        case 0x0400004Au:
+            sGbaWinOut = val;
+            *(vu16 *)a = sBorderWinActive ? (u16)((val & 0xFF00u) | 0x001Fu) : val;
+            break;
+        case 0x04000050u:
+            sGbaBldcnt = val;
+            if (nds_hal_is_engine_custom(NDS_ENGINE_MAIN))
+                nds_apply_main_border_regs();
+            else
+                *(vu16 *)a = val;
+            break;
+#endif
+    }
+}
+
+NDS_NON_ITCM u16 nds_sub_io_write16(u32 a, u16 val)
+{
+    u32 sub = a + 0x1000u;
+    switch (a)
+    {
+        case 0x04000000u: /* REG_DISPCNT -> REG_DISPCNT_SUB */
+            nds_apply_sub_dispcnt(val);
+            break;
+        case 0x04000010u: sSubBgHofs[0] = val; *(vu16 *)sub = (u16)(val - NDS_SCREEN_OFFSET_X); break;
+        case 0x04000012u: sSubBgVofs[0] = val; *(vu16 *)sub = (u16)(val - NDS_SCREEN_OFFSET_Y); break;
+        case 0x04000014u: sSubBgHofs[1] = val; *(vu16 *)sub = (u16)(val - NDS_SCREEN_OFFSET_X); break;
+        case 0x04000016u: sSubBgVofs[1] = val; *(vu16 *)sub = (u16)(val - NDS_SCREEN_OFFSET_Y); break;
+        case 0x04000018u: sSubBgHofs[2] = val; *(vu16 *)sub = (u16)(val - NDS_SCREEN_OFFSET_X); break;
+        case 0x0400001Au: sSubBgVofs[2] = val; *(vu16 *)sub = (u16)(val - NDS_SCREEN_OFFSET_Y); break;
+        case 0x0400001Cu: sSubBgHofs[3] = val; *(vu16 *)sub = (u16)(val - NDS_SCREEN_OFFSET_X); break;
+        case 0x0400001Eu: sSubBgVofs[3] = val; *(vu16 *)sub = (u16)(val - NDS_SCREEN_OFFSET_Y); break;
+        case 0x04000040u: sSubWin0H = val; *(vu16 *)sub = offset_win_h(val); break;
+        case 0x04000042u: sSubWin1H = val; *(vu16 *)sub = offset_win_h(val); break;
+        case 0x04000044u: sSubWin0V = val; *(vu16 *)sub = offset_win_v(val); break;
+        case 0x04000046u: sSubWin1V = val; *(vu16 *)sub = offset_win_v(val); break;
+        default:
+            *(vu16 *)sub = val;
+            break;
+    }
+    return val;
 }
 
 u16 __attribute__((section(".itcm"))) nds_io_write16(void *addr, u16 val)
@@ -1071,62 +1360,14 @@ u16 __attribute__((section(".itcm"))) nds_io_write16(void *addr, u16 val)
     }
 
     if (sNdsTargetEngine && (a == 0x04000000u || (a >= 0x04000008u && a <= 0x04000056u)))
-    {
-        u32 sub = a + 0x1000u;
-        switch (a)
-        {
-            case 0x04000000u: /* REG_DISPCNT -> REG_DISPCNT_SUB */
-            {
-                sSubDispcnt = val;
-                u32 nds_cnt = ((u32)val & 0xFF87u) | (1u << 16);
-                if (val & (1u << 6)) /* GBA DCNT_OBJ_1D -> NDS DISPLAY_SPR_1D (bit 4) */
-                    nds_cnt |= (1u << 4);
-                if (nds_hal_is_engine_gba(NDS_ENGINE_SUB) && (val & 0x1F00u))
-                {
-                    nds_cnt |= (1u << 6) | (1u << 12); /* DISPLAY_SPR_1D_BMP + DCNT_OBJ */
-                    if (!(val & (1u << 12)))
-                        nds_border_write_oam((vu16 *)0x07000400u, 1u, 1u);
-                }
-                *(vu32 *)0x04001000u = nds_cnt;
-                break;
-            }
-            case 0x04000010u: sSubBgHofs[0] = val; *(vu16 *)sub = (u16)(val - NDS_SCREEN_OFFSET_X); break;
-            case 0x04000012u: sSubBgVofs[0] = val; *(vu16 *)sub = (u16)(val - NDS_SCREEN_OFFSET_Y); break;
-            case 0x04000014u: sSubBgHofs[1] = val; *(vu16 *)sub = (u16)(val - NDS_SCREEN_OFFSET_X); break;
-            case 0x04000016u: sSubBgVofs[1] = val; *(vu16 *)sub = (u16)(val - NDS_SCREEN_OFFSET_Y); break;
-            case 0x04000018u: sSubBgHofs[2] = val; *(vu16 *)sub = (u16)(val - NDS_SCREEN_OFFSET_X); break;
-            case 0x0400001Au: sSubBgVofs[2] = val; *(vu16 *)sub = (u16)(val - NDS_SCREEN_OFFSET_Y); break;
-            case 0x0400001Cu: sSubBgHofs[3] = val; *(vu16 *)sub = (u16)(val - NDS_SCREEN_OFFSET_X); break;
-            case 0x0400001Eu: sSubBgVofs[3] = val; *(vu16 *)sub = (u16)(val - NDS_SCREEN_OFFSET_Y); break;
-            case 0x04000040u: sSubWin0H = val; *(vu16 *)sub = offset_win_h(val); break;
-            case 0x04000042u: sSubWin1H = val; *(vu16 *)sub = offset_win_h(val); break;
-            case 0x04000044u: sSubWin0V = val; *(vu16 *)sub = offset_win_v(val); break;
-            case 0x04000046u: sSubWin1V = val; *(vu16 *)sub = offset_win_v(val); break;
-            default:
-                *(vu16 *)sub = val;
-                break;
-        }
-        return val;
-    }
+        return nds_sub_io_write16(a, val);
 
     switch (a)
     {
         case 0x04000000u: /* REG_DISPCNT */
         {
             sGbaDispcnt = val;
-            u32 nds_cnt = ((u32)val & 0xFF87u) | (1u << 16);
-            if (val & (1u << 6)) /* GBA DCNT_OBJ_1D -> NDS DISPLAY_SPR_1D (bit 4) */
-                nds_cnt |= (1u << 4);
-            /* On Title Screen (GM_TITLE == 2) or active Mode 3 scene, use NDS Mode 3 so BG3 is 8bpp bitmap in VRAM_D+B */
-            if (nds_mode3_bg3_is_active() && (nds_cnt & 7u) == 0u && (nds_cnt & (1u << 11)))
-                nds_cnt |= 3u;
-            if (nds_hal_is_engine_gba(NDS_ENGINE_MAIN) && (val & 0x1F00u))
-            {
-                nds_cnt |= (1u << 6) | (1u << 12); /* DISPLAY_SPR_1D_BMP + DCNT_OBJ */
-                if (!(val & (1u << 12)))
-                    nds_border_write_oam((vu16 *)0x07000000u, 0u, 1u);
-            }
-            *(vu32 *)0x04000000u = nds_cnt;
+            nds_apply_main_border_regs();
             break;
         }
         case 0x04000004u: /* REG_DISPSTAT */
@@ -1167,10 +1408,17 @@ u16 __attribute__((section(".itcm"))) nds_io_write16(void *addr, u16 val)
             }
             break;
 
-        case 0x04000040u: sGbaWin0H = val; *(vu16 *)a = nds_hal_is_native_viewport() ? val : offset_win_h(val); break;
-        case 0x04000042u: sGbaWin1H = val; *(vu16 *)a = nds_hal_is_native_viewport() ? val : offset_win_h(val); break;
-        case 0x04000044u: sGbaWin0V = val; *(vu16 *)a = nds_hal_is_native_viewport() ? val : offset_win_v(val); break;
-        case 0x04000046u: sGbaWin1V = val; *(vu16 *)a = nds_hal_is_native_viewport() ? val : offset_win_v(val); break;
+        case 0x04000040u:
+        case 0x04000042u:
+        case 0x04000044u:
+        case 0x04000046u:
+#ifndef DUAL_MODE
+        case 0x04000048u:
+        case 0x0400004Au:
+        case 0x04000050u:
+#endif
+            nds_io_write16_win_bld(a, val);
+            break;
 
         case 0x04000200u: /* REG_IE */
             sGbaIe = val;
@@ -1228,6 +1476,20 @@ u8 nds_io_write8(void *addr, u8 val)
             nds_io_write16((void *)0x04000000u, (sGbaDispcnt & 0xFF00u) | val);
         else if (a == 0x04000001u)
             nds_io_write16((void *)0x04000000u, (sGbaDispcnt & 0x00FFu) | ((u16)val << 8));
+#ifndef DUAL_MODE
+        else if (a == 0x04000048u)
+            nds_io_write16((void *)0x04000048u, (sGbaWinIn & 0xFF00u) | val);
+        else if (a == 0x04000049u)
+            nds_io_write16((void *)0x04000048u, (sGbaWinIn & 0x00FFu) | ((u16)val << 8));
+        else if (a == 0x0400004Au)
+            nds_io_write16((void *)0x0400004Au, (sGbaWinOut & 0xFF00u) | val);
+        else if (a == 0x0400004Bu)
+            nds_io_write16((void *)0x0400004Au, (sGbaWinOut & 0x00FFu) | ((u16)val << 8));
+        else if (a == 0x04000050u)
+            nds_io_write16((void *)0x04000050u, (sGbaBldcnt & 0xFF00u) | val);
+        else if (a == 0x04000051u)
+            nds_io_write16((void *)0x04000050u, (sGbaBldcnt & 0x00FFu) | ((u16)val << 8));
+#endif
         else
             *(vu8 *)a = val;
     }
@@ -1297,6 +1559,11 @@ u16 __attribute__((section(".itcm"))) nds_io_read16(const void *addr)
 #endif
             return keys;
         }
+#ifndef DUAL_MODE
+        case 0x04000048u: return sGbaWinIn;
+        case 0x0400004Au: return sGbaWinOut;
+        case 0x04000050u: return sGbaBldcnt;
+#endif
         case 0x04000200u: return sGbaIe;
         case 0x04000202u: return sGbaIf;
         case 0x04000204u: return sGbaWaitcnt;
@@ -1327,6 +1594,20 @@ u8 nds_io_read8(const void *addr)
                 return (u8)(sSubDispcnt >> 8);
             return *(vu8 *)(a + 0x1000u);
         }
+#ifndef DUAL_MODE
+        if (a == 0x04000048u)
+            return (u8)(sGbaWinIn & 0xFFu);
+        if (a == 0x04000049u)
+            return (u8)(sGbaWinIn >> 8);
+        if (a == 0x0400004Au)
+            return (u8)(sGbaWinOut & 0xFFu);
+        if (a == 0x0400004Bu)
+            return (u8)(sGbaWinOut >> 8);
+        if (a == 0x04000050u)
+            return (u8)(sGbaBldcnt & 0xFFu);
+        if (a == 0x04000051u)
+            return (u8)(sGbaBldcnt >> 8);
+#endif
         return *(vu8 *)a;
     }
     return 0;

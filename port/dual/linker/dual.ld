@@ -39,8 +39,8 @@ SECTIONS {
 
     /* Shared ARMv4T Thumb/ARM code + cold NDS code (XIP from Slot-2 on NDS) */
     .text : ALIGN(4) {
-        *(EXCLUDE_FILE(*nds_hal.o *nds_dma.o *nds_syscalls.o *nds_audio.o *nds_audio_bridge.o *nds_audio_psg.o *nds_sub_map.o *dual_nds_hal.o) .text)
-        *(EXCLUDE_FILE(*nds_hal.o *nds_dma.o *nds_syscalls.o *nds_audio.o *nds_audio_bridge.o *nds_audio_psg.o *nds_sub_map.o *dual_nds_hal.o) .text.*)
+        *(EXCLUDE_FILE(*nds_hal.o *nds_dma.o *nds_syscalls.o *nds_audio.o *nds_audio_bridge.o *nds_audio_psg.o *dual_nds_hal.o) .text)
+        *(EXCLUDE_FILE(*nds_hal.o *nds_dma.o *nds_syscalls.o *nds_audio.o *nds_audio_bridge.o *nds_audio_psg.o *dual_nds_hal.o) .text.*)
         *(.gnu.linkonce.t.*)
         *(.glue_7)
         *(.glue_7t)
@@ -86,7 +86,6 @@ SECTIONS {
         *nds_audio.o(.text .text.*)
         *nds_audio_bridge.o(.text .text.*)
         *nds_audio_psg.o(.text .text.*)
-        *nds_sub_map.o(.text .text.*)
         . = ALIGN(4);
         __itcm_end = .;
     } >itcm AT>rom

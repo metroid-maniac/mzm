@@ -52,4 +52,8 @@ _arm7_irq_handler:
     ldr     r3, [r2]
     orr     r3, r3, r1
     str     r3, [r2]                /* Update BIOS IRQ check flags */
-    bx      lr
+    tst     r1, #(1 << 6)           /* IRQ_TIMER3 */
+    bxeq    lr
+    stmfd   sp!, {r0-r3, r12, lr}
+    bl      dual_arm7_timer3_isr
+    ldmfd   sp!, {r0-r3, r12, pc}

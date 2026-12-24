@@ -78,6 +78,10 @@ u8 ColorFadingUpdate(void)
         color = 0;
 
     // Process color
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+        nds_sub_map_sync_color_fading(gColorFading.useSecondColorSet, (u8)stage, (u8)color);
+#endif
     colorType = sColorFadingData[gColorFading.type].fadeFunction;
     if (sColorFadingFunctionPointers[colorType](stage, color))
     {

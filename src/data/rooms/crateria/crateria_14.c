@@ -5,7 +5,7 @@ const u8 sCrateria_14_Clipdata[84] = {
     #include "extracted/data/rooms/crateria/crateria_14_clipdata.gfx.inc"
 };
 
-const u8 sCrateria_14_Bg2[131] = {
+const u8 sCrateria_14_Bg2[] = {
     #include "extracted/data/rooms/crateria/crateria_14_bg2.gfx.inc"
 };
 

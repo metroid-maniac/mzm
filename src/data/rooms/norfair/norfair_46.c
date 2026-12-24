@@ -5,7 +5,7 @@ const u8 sNorfair_46_Clipdata[170] = {
     #include "extracted/data/rooms/norfair/norfair_46_clipdata.gfx.inc"
 };
 
-const u8 sNorfair_46_Bg2[228] = {
+const u8 sNorfair_46_Bg2[] = {
     #include "extracted/data/rooms/norfair/norfair_46_bg2.gfx.inc"
 };
 

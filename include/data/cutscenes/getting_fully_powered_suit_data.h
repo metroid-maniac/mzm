@@ -22,7 +22,11 @@ extern const u16 sGettingFullyPoweredSuitPal[19 * 16];
 extern const u32 sGettingFullyPoweredSuitSamusGfx[];
 extern const u32 sGettingFullyPoweredSuitRingSparklesGfx[];
 extern const u32 sGettingFullyPoweredSuitSamusTileTable[];
+#if defined(NDS) || defined(DUAL_MODE)
+extern const u8 sGettingFullyPoweredSuitBackgroundGfx[];
+#else
 extern const u8 sGettingFullyPoweredSuitBackgroundGfx[13872];
+#endif
 extern const u32 sGettingFullyPoweredSuitBackgroundTileTable[];
 extern const u16 sGettingFullyPoweredSuitRingPal[7 * 16];
 

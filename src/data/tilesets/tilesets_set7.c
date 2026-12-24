@@ -4,16 +4,28 @@
 const u32 sTileset_10_Gfx[3663] = {
     #include "extracted/data/tilesets/10.gfx.lz.inc"
 };
+#if defined(NDS) || defined(DUAL_MODE)
+const u32 sTileset_52_Gfx[] = {
+#else
 const u32 sTileset_52_Gfx[3073] = {
+#endif
     #include "extracted/data/tilesets/52.gfx.lz.inc"
 };
 const u32 sTileset_74_Gfx[] = {
     #include "extracted/data/tilesets/74.gfx.lz.inc"
 };
+#if defined(NDS) || defined(DUAL_MODE)
+const u32 sTileset_66_Gfx[] = {
+#else
 const u32 sTileset_66_Gfx[1010] = {
+#endif
     #include "extracted/data/tilesets/66.gfx.lz.inc"
 };
+#if defined(NDS) || defined(DUAL_MODE)
+const u32 sTileset_77_Gfx[] = {
+#else
 const u32 sTileset_77_Gfx[633] = {
+#endif
     #include "extracted/data/tilesets/77.gfx.lz.inc"
 };
 const u32 sTileset_44_Gfx[2791] = {
@@ -87,16 +99,32 @@ const u32 sTileset_63_Bg_Gfx[20] = {
 const u8 sTileset_10_Tilemap[6020] = {
     #include "extracted/data/tilesets/10.tm.inc"
 };
+#if defined(NDS) || defined(DUAL_MODE)
+const u8 sTileset_52_Tilemap[] = {
+#else
 const u8 sTileset_52_Tilemap[6020] = {
+#endif
     #include "extracted/data/tilesets/52.tm.inc"
 };
+#if defined(NDS) || defined(DUAL_MODE)
+const u8 sTileset_74_Tilemap[] = {
+#else
 const u8 sTileset_74_Tilemap[6020] = {
+#endif
     #include "extracted/data/tilesets/74.tm.inc"
 };
+#if defined(NDS) || defined(DUAL_MODE)
+const u8 sTileset_66_Tilemap[] = {
+#else
 const u8 sTileset_66_Tilemap[2436] = {
+#endif
     #include "extracted/data/tilesets/66.tm.inc"
 };
+#if defined(NDS) || defined(DUAL_MODE)
+const u8 sTileset_77_Tilemap[] = {
+#else
 const u8 sTileset_77_Tilemap[2180] = {
+#endif
     #include "extracted/data/tilesets/77.tm.inc"
 };
 const u8 sTileset_44_Tilemap[5764] = {

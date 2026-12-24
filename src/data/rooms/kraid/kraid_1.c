@@ -5,7 +5,7 @@ const u8 sKraid_1_Clipdata[279] = {
     #include "extracted/data/rooms/kraid/kraid_1_clipdata.gfx.inc"
 };
 
-const u8 sKraid_1_Bg2[149] = {
+const u8 sKraid_1_Bg2[] = {
     #include "extracted/data/rooms/kraid/kraid_1_bg2.gfx.inc"
 };
 
@@ -51,7 +51,7 @@ const u8 sKraid_2_Clipdata[555] = {
     #include "extracted/data/rooms/kraid/kraid_2_clipdata.gfx.inc"
 };
 
-const u8 sKraid_2_Bg2[665] = {
+const u8 sKraid_2_Bg2[] = {
     #include "extracted/data/rooms/kraid/kraid_2_bg2.gfx.inc"
 };
 
@@ -95,7 +95,7 @@ const struct SpriteSpawn sKraid_2_SpriteLayer0[15] = {
     SPRITE_SPAWN_TERMINATOR
 };
 
-const u8 sKraid_2_Bg0[80] = {
+const u8 sKraid_2_Bg0[] = {
     #include "extracted/data/rooms/kraid/kraid_2_bg0.gfx.inc"
 };
 

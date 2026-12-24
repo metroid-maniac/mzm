@@ -57,8 +57,63 @@ def main():
         ("port/assets/viewport_256x192/title_screen_bg3_256x392.png", 256, 392, 8, 16, 240, 360),
     ]
     for rel, tw, th, pl, pt, ow, oh in initial_3:
-        make_border_png(os.path.join(ROOT, rel), tw, th, pl, pt, ow, oh)
+        p = os.path.join(ROOT, rel)
+        if os.path.exists(p):
+            make_border_png(p, tw, th, pl, pt, ow, oh)
+            count += 1
+
+    # Additional expanded Tourian Escape / Chozodia Escape / Cutscene canvases
+    extra_canvases = [
+        ("port/assets/viewport_256x192/cutscenes/before_ruins_test_samus_close_up_eyes_closed_256x192.png", 256, 192, 8, 16, 240, 160, False),
+        ("port/assets/viewport_256x192/cutscenes/before_ruins_test_samus_close_up_outline_256x192.png", 256, 192, 8, 16, 240, 160, False),
+        ("port/assets/viewport_256x192/cutscenes/before_ruins_test_young_samus_and_grey_voice_256x64.png", 256, 64, 8, 0, 240, 64, False),
+        ("port/assets/viewport_256x192/cutscenes/before_ruins_test_young_samus_and_grey_voice_close_up_336x192.png", 336, 192, 8, 16, 320, 160, False),
+        ("port/assets/viewport_256x192/escapes/chozodia_escape_mother_ship_flash_256x192.png", 256, 192, 8, 16, 240, 160, False),
+        ("port/assets/viewport_256x192/escapes/chozodia_escape_zebes_bg_288x192.png", 288, 192, 16, 16, 256, 160, False),
+        ("port/assets/viewport_256x192/escapes/tourian_escape_zebes_288x192.png", 288, 192, 8, 16, 240, 160, False),
+        ("port/assets/viewport_256x192/escapes/tourian_escape_samus_looking_256x192.png", 256, 192, 8, 16, 240, 160, False),
+        ("port/assets/viewport_256x192/escapes/tourian_escape_samus_getting_shot_256x192.png", 256, 192, 8, 16, 240, 160, False),
+        ("port/assets/viewport_256x192/escapes/tourian_escape_fireball_256x192.png", 256, 192, 8, 16, 240, 160, True),
+        ("port/assets/viewport_256x192/escapes/tourian_escape_crash_fg_256x192.png", 256, 192, 8, 16, 240, 160, False),
+        ("port/assets/viewport_256x192/escapes/tourian_escape_sky_bg_256x352.png", 256, 352, 8, 16, 240, 256, False),
+        ("port/assets/viewport_256x192/escapes/tourian_escape_sky_fg_256x352.png", 256, 352, 8, 16, 240, 320, False),
+        ("port/assets/viewport_256x192/escapes/tourian_escape_mothership_fg_288x192.png", 288, 192, 16, 16, 240, 160, False),
+        ("port/assets/viewport_256x192/escapes/tourian_escape_mothership_bg_288x192.png", 288, 192, 16, 16, 240, 160, False),
+    ]
+    for rel, tw, th, pl, pt, ow, oh, keep_alpha in extra_canvases:
+        p = os.path.join(ROOT, rel)
+        if not os.path.exists(p):
+            continue
+        if keep_alpha:
+            rgba = np.array(Image.open(p).convert("RGBA"), dtype=np.uint8)
+            assert rgba.shape[:2] == (th, tw)
+            rgba[rgba[:, :, 3] == 0] = 0
+            rgba[pt : pt + oh, pl : pl + ow, :] = 0
+            Image.fromarray(rgba, "RGBA").save(to_border_name(p))
+        else:
+            make_border_png(p, tw, th, pl, pt, ow, oh)
         count += 1
+
+    # Ensure tourian_escape_crash_exp_borders.png zeroes all original GBA pixels while preserving seam touchups
+    exp_canvas = os.path.join(ROOT, "port/assets/viewport_256x192/escapes/tourian_escape_crash_exp_256x192.png")
+    exp_orig = os.path.join(ROOT, "port/assets/viewport_256x192/escapes/tourian_escape_crash_exp_orig_240x160.png")
+    if os.path.exists(exp_canvas) and os.path.exists(exp_orig):
+        c_exp = np.array(Image.open(exp_canvas).convert("RGB"), dtype=np.uint8)
+        o_exp = np.array(Image.open(exp_orig).convert("RGB"), dtype=np.uint8)
+        rgba_exp = np.zeros((192, 256, 4), dtype=np.uint8)
+        rgba_exp[:, :, :3] = c_exp
+        rgba_exp[:, :, 3] = 255
+        same_as_orig = np.all(c_exp[16:176, 8:248] == o_exp, axis=2)
+        rgba_exp[16:176, 8:248][same_as_orig] = 0
+        Image.fromarray(rgba_exp, "RGBA").save(to_border_name(exp_canvas))
+        count += 1
+
+    # Ensure ridley_spawn_samus_borders.png always has rows 0..127 zeroed
+    rs_border = os.path.join(ROOT, "port/assets/viewport_256x192/cutscenes/ridley_spawn_samus_borders.png")
+    if os.path.exists(rs_border):
+        rs_rgba = np.array(Image.open(rs_border).convert("RGBA"), dtype=np.uint8)
+        rs_rgba[:128, :, :] = 0
+        Image.fromarray(rs_rgba, "RGBA").save(rs_border)
 
     print(f"Generated {count} border-only *_borders.png files with zeroed centers.")
 

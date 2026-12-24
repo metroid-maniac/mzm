@@ -1,5 +1,6 @@
 #include <nds/card.h>
 #include <nds/memory.h>
+#include <nds/system.h>
 #include <fat.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -10,6 +11,7 @@
 #define SRAM_SETTLE_FRAMES 2u
 #define SRAM_SPI_PAGES_PER_FRAME 4u
 #define SRAM_DLDI_CHUNK_SIZE 4096u
+#define SRAM_BUSY_TIMEOUT_FRAMES 20u
 
 extern u8 gNdsSram[MZM_SRAM_SIZE];
 extern unsigned int nds_audio_pump(void);
@@ -44,34 +46,24 @@ static u8 sDirtySettleFrames = 0;
 static u32 sDirtyMin = MZM_SRAM_SIZE;
 static u32 sDirtyMax = 0;
 
+static u8 sBusyFrames = 0;
 static u8 sFlushState = SRAM_FLUSH_IDLE;
 static u32 sFlushOffset = 0;
 static u32 sFlushEnd = 0;
 static int sSavFd = -1;
 
-#if NDS_DIAGNOSTIC && !NDS_DIAGNOSTIC_NO_IO
-void nds_diagnostic_checkpoint(u32 checkpoint)
+static int sram_chip_busy(u8 status)
 {
-    char path[sizeof(sSavPath) + 6];
-    FILE *fp;
-
-    if (!sUseDldiSav)
-        return;
-
-    snprintf(path, sizeof(path), "%s.diag", sSavPath);
-    fp = fopen(path, "wb");
-    if (fp != NULL)
+    if ((status & 1u) == 0u)
     {
-        (void)fwrite(&checkpoint, sizeof(checkpoint), 1, fp);
-        fclose(fp);
+        sBusyFrames = 0;
+        return 0;
     }
+    if (sBusyFrames >= SRAM_BUSY_TIMEOUT_FRAMES)
+        return 0;
+    sBusyFrames++;
+    return 1;
 }
-#else
-void nds_diagnostic_checkpoint(u32 checkpoint)
-{
-    (void)checkpoint;
-}
-#endif
 
 int nds_sram_get_type(void) { return sEepromType; }
 unsigned int nds_sram_get_size(void) { return (unsigned int)sEepromSize; }
@@ -80,6 +72,37 @@ unsigned int nds_sram_is_dldi(void) { return (unsigned int)sUseDldiSav; }
 unsigned int nds_sram_is_busy(void)
 {
     return (sSramDirty != 0 || sFlushState != SRAM_FLUSH_IDLE) ? 1u : 0u;
+}
+
+/*
+ * Direct Slot-1 SPI backup helpers.
+ *
+ * NOTE: We intentionally avoid libnds's cardEepromGetType(), cardEepromGetSize(),
+ * and cardReadEeprom(). Those libnds routines keep CARD_SPI_HOLD (bit 6 of
+ * REG_AUXSPICNT) set while clocking the final byte of a transfer and then write
+ * REG_AUXSPICNT = CARD_SPI_HOLD (0x0040). Emulators that follow GBATEK's
+ * "Bit 6: 0 = Deselect after transfer, 1 = Keep selected" rule when clocking
+ * REG_AUXSPIDATA (such as DraStic) never deassert /CS after libnds's first RDSR
+ * command, causing subsequent RDID and READ commands to read the status byte
+ * continuously instead of save data.
+ *
+ * Every helper below clears CARD_SPI_HOLD before writing the final byte of each
+ * SPI transaction to REG_AUXSPIDATA so /CS always deasserts cleanly on real
+ * hardware, melonDS, DeSmuME, and DraStic alike.
+ */
+
+static void spi_release_cs(void)
+{
+    /*
+     * Clock a 1-byte Write Disable (0x04) with CARD_SPI_HOLD = 0.
+     * On normal boot (/CS high), this executes a harmless WRDI and deselects /CS.
+     * After a soft-reset where /CS may still be held low mid-transfer, clocking
+     * one byte with CARD_SPI_HOLD = 0 forces /CS to deassert cleanly.
+     */
+    REG_AUXSPICNT = CARD_ENABLE | CARD_SPI_ENABLE;
+    REG_AUXSPIDATA = SPI_EEPROM_WRDI;
+    eepromWaitBusy();
+    REG_AUXSPICNT = 0;
 }
 
 static u8 spi_read_status(void)
@@ -105,6 +128,75 @@ static void spi_send_wren(void)
     REG_AUXSPICNT = 0;
 }
 
+static u32 spi_read_id(void)
+{
+    u32 id = 0;
+    u32 i;
+
+    REG_AUXSPICNT = CARD_ENABLE | CARD_SPI_ENABLE | CARD_SPI_HOLD;
+    REG_AUXSPIDATA = SPI_EEPROM_RDID;
+    eepromWaitBusy();
+    for (i = 0; i < 3; i++)
+    {
+        if (i == 2)
+            REG_AUXSPICNT = CARD_ENABLE | CARD_SPI_ENABLE;
+        REG_AUXSPIDATA = 0;
+        eepromWaitBusy();
+        id = (id << 8) | REG_AUXSPIDATA;
+    }
+    REG_AUXSPICNT = 0;
+    return id;
+}
+
+static void spi_read_bytes(u32 address, u8 *dst, u32 len, int type)
+{
+    u32 i;
+
+    if (len == 0)
+        return;
+
+    REG_AUXSPICNT = CARD_ENABLE | CARD_SPI_ENABLE | CARD_SPI_HOLD;
+
+    if (type == 1)
+    {
+        REG_AUXSPIDATA = (u8)(SPI_EEPROM_READ | ((address >> 5) & 0x08u));
+        eepromWaitBusy();
+        REG_AUXSPIDATA = (u8)(address & 0xFFu);
+        eepromWaitBusy();
+    }
+    else if (type == 2)
+    {
+        REG_AUXSPIDATA = SPI_EEPROM_READ;
+        eepromWaitBusy();
+        REG_AUXSPIDATA = (u8)((address >> 8) & 0xFFu);
+        eepromWaitBusy();
+        REG_AUXSPIDATA = (u8)(address & 0xFFu);
+        eepromWaitBusy();
+    }
+    else /* type == 3 */
+    {
+        REG_AUXSPIDATA = SPI_EEPROM_READ;
+        eepromWaitBusy();
+        REG_AUXSPIDATA = (u8)((address >> 16) & 0xFFu);
+        eepromWaitBusy();
+        REG_AUXSPIDATA = (u8)((address >> 8) & 0xFFu);
+        eepromWaitBusy();
+        REG_AUXSPIDATA = (u8)(address & 0xFFu);
+        eepromWaitBusy();
+    }
+
+    for (i = 0; i < len; i++)
+    {
+        if (i + 1u == len)
+            REG_AUXSPICNT = CARD_ENABLE | CARD_SPI_ENABLE;
+        REG_AUXSPIDATA = 0;
+        eepromWaitBusy();
+        dst[i] = REG_AUXSPIDATA;
+    }
+
+    REG_AUXSPICNT = 0;
+}
+
 static int spi_probe_type3_flash(void)
 {
     u8 r[4];
@@ -112,9 +204,8 @@ static int spi_probe_type3_flash(void)
 
     /*
      * Probe SPI Flash Fast Read (0x0B):
-     * - On melonDS Type 3 Flash (where 0x9F RDID returns 0xFF causing cardEepromGetType()
-     *   to return 2), 0x0B returns 0x00 for the 3 address bytes + 1 dummy byte regardless
-     *   of the data currently stored in Flash.
+     * - On melonDS Type 3 Flash (where 0x9F RDID returns 0xFFFFFF), 0x0B returns
+     *   0x00 for the 3 address bytes + 1 dummy byte regardless of Flash contents.
      * - On Type 2 EEPROM (which does not support 0x0B), all 4 bytes return 0xFF.
      */
     REG_AUXSPICNT = CARD_ENABLE | CARD_SPI_ENABLE | CARD_SPI_HOLD;
@@ -131,6 +222,123 @@ static int spi_probe_type3_flash(void)
     REG_AUXSPICNT = 0;
 
     return (r[0] == 0x00 && r[1] == 0x00 && r[2] == 0x00 && r[3] == 0x00) ? 1 : 0;
+}
+
+static u32 spi_size_from_jedec_id(u32 id)
+{
+    u32 mfg = (id >> 16) & 0xFFu;
+    u32 dev = id & 0xFFFFu;
+    u32 cap = id & 0xFFu;
+
+    if (mfg == 0x20u && cap >= 17u && cap <= 24u)
+        return 1u << cap; /* ST M45PE10..M25P128 (128 KB .. 16 MB) */
+
+    if (mfg == 0x62u)
+        return (dev == 0x1100u) ? (512u * 1024u) : (256u * 1024u); /* Sanyo */
+
+    return 256u * 1024u;
+}
+
+static u32 spi_detect_type2_size(void)
+{
+    u32 head = 0;
+    u32 probe = 0;
+    u32 size;
+
+    spi_read_bytes(0, (u8 *)&head, 4, 2);
+    if (head == 0xFFFFFFFFu || head == 0x00000000u)
+        return 64u * 1024u;
+
+    for (size = 8192u; size < 65536u; size += 8192u)
+    {
+        spi_read_bytes(size, (u8 *)&probe, 4, 2);
+        if (probe == head)
+            return size;
+    }
+
+    return 64u * 1024u;
+}
+
+static void spi_detect_backup(int *outType, u32 *outSize)
+{
+    u8 sr;
+    u32 id;
+    u32 spin;
+    u8 t24[4];
+    u8 t16[4];
+    int t24IsZero;
+    int t16IsZero;
+
+    spi_release_cs();
+
+    sr = spi_read_status();
+    if (sr != 0xFFu && (sr & 1u))
+    {
+        for (spin = 0; spin < 200000u; spin++)
+        {
+            sr = spi_read_status();
+            if ((sr & 1u) == 0u)
+                break;
+        }
+    }
+
+    id = spi_read_id();
+
+    if ((sr == 0xFFu && id == 0xFFFFFFu) || (sr == 0x00u && id == 0x000000u))
+    {
+        *outType = -1;
+        *outSize = 0;
+        return;
+    }
+
+    if (sr == 0xF0u && id == 0xFFFFFFu)
+    {
+        *outType = 1;
+        *outSize = 512u;
+        return;
+    }
+
+    if (id != 0xFFFFFFu && id != 0x000000u)
+    {
+        *outType = 3;
+        *outSize = spi_size_from_jedec_id(id);
+        return;
+    }
+
+    /*
+     * RDID returned 0xFFFFFF: either Type 2 (16-bit) EEPROM or an emulated
+     * Type 3 (24-bit) SPI Flash that omits 0x9F RDID (e.g. melonDS or DraStic).
+     */
+    if (spi_probe_type3_flash())
+    {
+        *outType = 3;
+        *outSize = 256u * 1024u;
+        return;
+    }
+
+    /*
+     * Read-only 24-bit vs 16-bit address width check using standard 0x03 READ
+     * at offset 0x1C ("ZeroMission..." header magic):
+     * - On 24-bit Flash, a 16-bit-addressed read clocks its first "data" byte
+     *   during the 3rd address byte (0x00), whereas 24-bit read returns actual
+     *   Flash contents (0xFF when blank, "Zero" when formatted).
+     * - On 16-bit EEPROM, 16-bit read returns 0xFF when blank or "Zero" when
+     *   formatted.
+     */
+    spi_read_bytes(0x00001Cu, t24, 4, 3);
+    spi_read_bytes(0x001Cu, t16, 4, 2);
+    t24IsZero = (t24[0] == 'Z' && t24[1] == 'e' && t24[2] == 'r' && t24[3] == 'o');
+    t16IsZero = (t16[0] == 'Z' && t16[1] == 'e' && t16[2] == 'r' && t16[3] == 'o');
+
+    if ((t24IsZero && !t16IsZero) || (t16[0] == 0x00u && t24[0] != 0x00u))
+    {
+        *outType = 3;
+        *outSize = 256u * 1024u;
+        return;
+    }
+
+    *outType = 2;
+    *outSize = spi_detect_type2_size();
 }
 
 static u32 spi_start_page_program(u32 address, const u8 *data, u32 maxLen, int type)
@@ -169,8 +377,8 @@ static u32 spi_start_page_program(u32 address, const u8 *data, u32 maxLen, int t
         /*
          * Use SPI_EEPROM_PW (0x0A, Page Write) for NDS Type 3 Flash (e.g. ST M45PE20):
          * - Atomically erases and programs a 256-byte page on real NDS Flash chips.
-         * - Works properly in melonDS (whereas 0x02 Page Program writes 0x00 in melonDS)
-         *   and in DeSmuME.
+         * - Works properly in melonDS (whereas 0x02 Page Program writes 0x00 in melonDS),
+         *   DeSmuME, and DraStic.
          */
         REG_AUXSPIDATA = SPI_EEPROM_PW;
         eepromWaitBusy();
@@ -231,6 +439,7 @@ void nds_sram_init(const char *romPath, u8 useDldi)
     sUseDldiSav = 0;
     sEepromType = 0;
     sEepromSize = 0;
+    sBusyFrames = 0;
     sFlushState = SRAM_FLUSH_IDLE;
     sFlushOffset = 0;
     sFlushEnd = 0;
@@ -262,28 +471,19 @@ void nds_sram_init(const char *romPath, u8 useDldi)
     else
     {
         /* Emulator / retail cartridge SPI Flash/EEPROM path */
+        sram_io_enter();
         sysSetBusOwners(true, true);
 
-        sEepromType = cardEepromGetType();
-        if (sEepromType == 2 && spi_probe_type3_flash())
-        {
-            sEepromType = 3;
-            sEepromSize = 256 * 1024;
-        }
-        else if (sEepromType > 0)
-        {
-            sEepromSize = cardEepromGetSize();
-            if (sEepromType == 3 && sEepromSize == 0)
-                sEepromSize = 256 * 1024;
-        }
+        spi_detect_backup(&sEepromType, &sEepromSize);
 
         if (sEepromType > 0 && sEepromSize > 0)
         {
             u32 toRead = sEepromSize;
             if (toRead > MZM_SRAM_SIZE)
                 toRead = MZM_SRAM_SIZE;
-            cardReadEeprom(0, gNdsSram, toRead, sEepromType);
+            spi_read_bytes(0, gNdsSram, toRead, sEepromType);
         }
+        sram_io_leave();
     }
 
     sSramDirty = 0;
@@ -346,7 +546,7 @@ void nds_sram_flush_pending(void)
             status = spi_read_status();
             sram_io_leave();
 
-            if (status & 1u)
+            if (sram_chip_busy(status))
             {
                 /* Chip busy: retry next frame */
                 sSramDirty = 1;
@@ -396,7 +596,7 @@ void nds_sram_flush_pending(void)
 
             while (sFlushOffset < sFlushEnd && pages < SRAM_SPI_PAGES_PER_FRAME)
             {
-                if (spi_read_status() & 1u)
+                if (sram_chip_busy(spi_read_status()))
                     break;
 
                 sFlushOffset += spi_start_page_program(
@@ -417,7 +617,7 @@ void nds_sram_flush_pending(void)
             sysSetBusOwners(true, true);
             status = spi_read_status();
             sram_io_leave();
-            if ((status & 1u) == 0u)
+            if (!sram_chip_busy(status))
                 sFlushState = SRAM_FLUSH_IDLE;
             break;
         }

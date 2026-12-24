@@ -5,7 +5,7 @@ const u8 sRidley_7_Clipdata[76] = {
     #include "extracted/data/rooms/ridley/ridley_7_clipdata.gfx.inc"
 };
 
-const u8 sRidley_7_Bg2[68] = {
+const u8 sRidley_7_Bg2[] = {
     #include "extracted/data/rooms/ridley/ridley_7_bg2.gfx.inc"
 };
 
@@ -33,7 +33,7 @@ const struct SpriteSpawn sRidley_7_SpriteLayer0[8] = {
     SPRITE_SPAWN_TERMINATOR
 };
 
-const u8 sRidley_7_Bg0[464] = {
+const u8 sRidley_7_Bg0[] = {
     #include "extracted/data/rooms/ridley/ridley_7_bg0.gfx.inc"
 };
 

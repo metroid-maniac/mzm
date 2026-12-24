@@ -5291,7 +5291,10 @@ static u32 FileSelectUpdateFading(void)
                 }
                 else if (gNdsDualTitleFadeInMain)
                 {
-                    nds_main_screen_set_dim_immediate((u8)(16 - step));
+                    u8 mainLevel = (u8)(16 - step);
+                    nds_main_title_set_fade(mainLevel);
+                    if (nds_sub_screen_get_dim() > mainLevel)
+                        nds_sub_screen_set_dim_immediate(mainLevel);
                     if (step >= 16)
                         gNdsDualTitleFadeInMain = 0;
                 }
@@ -5323,8 +5326,8 @@ static u32 FileSelectUpdateFading(void)
                     /* Entering Gallery / Fusion Gallery:
                      * fade out File Select overlays on Sub (leaving Chozo BG),
                      * while fading Top Title Screen to black. */
-                    if (step == 0 && !NDS_TOUCH_ENABLED())
-                        nds_sub_screen_set_enabled(0u);
+                    if (!NDS_TOUCH_ENABLED())
+                        nds_sub_screen_set_dim_immediate(step);
 
                     FILE_SELECT_DATA.bldcnt = BLDCNT_BG0_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL |
                         BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_OBJ_FIRST_TARGET_PIXEL |
@@ -5332,10 +5335,12 @@ static u32 FileSelectUpdateFading(void)
                     gWrittenToBldalpha_L = (u8)(16 - step);
                     gWrittenToBldalpha_H = step;
 
-                    nds_main_screen_set_dim_immediate(step);
+                    nds_main_title_set_fade(step);
 
                     if (step >= 16)
                     {
+                        if (!NDS_TOUCH_ENABLED())
+                            nds_sub_screen_set_enabled_immediate(0u);
                         FILE_SELECT_DATA.dispcnt = DCNT_BG3;
                         FILE_SELECT_DATA.bldcnt = 0;
                         gWrittenToBldalpha_L = 16;
@@ -5353,11 +5358,9 @@ static u32 FileSelectUpdateFading(void)
                 }
                 else
                 {
-                    /* Starting or continuing game: fade both Top and Bottom screens to black */
-                    if (step == 0)
-                        nds_sub_screen_set_enabled(0u);
-
-                    nds_main_screen_set_dim_immediate(step);
+                    /* Starting or continuing game: fade both Top and Bottom screens to black at the same speed */
+                    nds_main_title_set_fade(step);
+                    nds_sub_screen_set_dim_immediate(step);
 
                     if (step >= 16)
                     {
@@ -5585,20 +5588,41 @@ static void FileSelectInit(void)
 #if defined(NDS) || defined(DUAL_MODE)
     if (IS_NDS() && gNdsFileSelectOnSub)
     {
+        u8 subCustomChozo = nds_hal_is_engine_custom(NDS_ENGINE_SUB);
+
         nds_hal_release_vram_d_to_sub_sprite();
         if (!gNdsDualTitleActive)
             TitleScreenInitSettledForDualFileSelect(TRUE);
 
-        /* Keep Chozo BG (BG3) visible on Sub Engine without a black flash */
-        WRITE_16(REG_DISPCNT, FILE_SELECT_DATA.dispcnt = DCNT_BG3);
+        if (subCustomChozo)
+        {
+            /* Keep Chozo BG visible on BG2 (0x06200000/0x06205000) + custom border OBJs while loading Mode 0 BG3 */
+            nds_border_write_oam((vu16 *)0x07000400u, 1u, 1u);
+            WRITE_16(REG_DISPCNT, DCNT_BG2 | DCNT_OBJ);
+        }
+        else
+        {
+            /* Keep Chozo BG (BG3) visible on Sub Engine without a black flash */
+            WRITE_16(REG_DISPCNT, FILE_SELECT_DATA.dispcnt = DCNT_BG3);
+        }
         WRITE_16(REG_BLDY, gWrittenToBldy_NonGameplay = 0);
         WRITE_16(REG_BLDCNT, FILE_SELECT_DATA.bldcnt = 0);
 
         gNextOamSlot = 0;
-        BitFill(3, 0, VRAM_BASE, 0x8000, 32);
         BitFill(3, 0, VRAM_BASE + 0xD800, 0x2000, 32);
         BitFill(3, 0, VRAM_OBJ, 0x8000, 32);
         ResetFreeOam();
+
+        if (subCustomChozo)
+        {
+            CallLZ77UncompVram(sFileSelectChozoBackgroundGfx, VRAM_BASE + 0x8000);
+            CallLZ77UncompVram(sFileSelectChozoBackgroundTileTable, VRAM_BASE + 0xF800);
+            WRITE_16(REG_BG3CNT, CREATE_BGCNT(2, 31, BGCNT_LOW_PRIORITY, BGCNT_SIZE_256x256));
+            WRITE_16(REG_BG3HOFS, NON_GAMEPLAY_START_BG_POS / PIXEL_SIZE);
+            WRITE_16(REG_BG3VOFS, NON_GAMEPLAY_START_BG_POS / PIXEL_SIZE);
+            WRITE_16(REG_DISPCNT, FILE_SELECT_DATA.dispcnt = DCNT_BG3);
+        }
+        BitFill(3, 0, VRAM_BASE, 0x8000, 32);
     }
     else
 #endif
@@ -5772,7 +5796,10 @@ static void FileSelectInit(void)
         WRITE_16(REG_BLDY, gWrittenToBldy_NonGameplay = 0);
         WRITE_16(REG_BLDCNT, FILE_SELECT_DATA.bldcnt);
         WRITE_16(REG_BLDALPHA, C_16_2_8(gWrittenToBldalpha_H, gWrittenToBldalpha_L));
-        nds_sub_screen_set_enabled(1u);
+        if (gNdsDualTitleFadeInMain)
+            nds_sub_screen_enable_keep_dim();
+        else
+            nds_sub_screen_set_enabled(1u);
     }
     else
 #endif
