@@ -47,7 +47,20 @@ def main():
         tw, th = x["target_size"]
         ow, oh = x["orig_size"]
         pl, pr, pt, pb = x["padding"]
-        make_border_png(os.path.join(ROOT, x["canvas_file"]), tw, th, pl, pt, ow, oh)
+        cpath = os.path.join(ROOT, x["canvas_file"])
+        if os.path.basename(cpath) == "enter_tourian_bg_256x192.png":
+            # Original 31x20 visible region is shifted by pad_l=8, pad_t=16, with (0,0) tile repainted
+            img = Image.open(cpath).convert("RGB")
+            rgb = np.array(img, dtype=np.uint8)
+            rgba = np.zeros((th, tw, 4), dtype=np.uint8)
+            rgba[:, :, :3] = rgb
+            rgba[:, :, 3] = 255
+            rgba[16:176, 8:256, :] = 0
+            rgba[16:24, 8:16, :3] = rgb[16:24, 8:16]
+            rgba[16:24, 8:16, 3] = 255
+            Image.fromarray(rgba, "RGBA").save(to_border_name(cpath))
+        else:
+            make_border_png(cpath, tw, th, pl, pt, ow, oh)
         count += 1
 
     # Also process the initial 3 menu assets

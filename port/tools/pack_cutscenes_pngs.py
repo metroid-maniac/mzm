@@ -352,6 +352,7 @@ def pack_cutscene_4bpp(
     assert decompress_lz77(gfx_comp) == bytes(gfx)
     gfx_inc_path = f"{INC_DIR}/{rel_dir}/{gfx_name}.inc"
     if gfx_as_u8:
+        os.makedirs(os.path.dirname(gfx_inc_path), exist_ok=True)
         with open(gfx_inc_path, "w") as f:
             f.write(",".join(f"{b}u" for b in gfx_comp))
         n_gfx = len(gfx_comp)

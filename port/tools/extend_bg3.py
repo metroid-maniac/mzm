@@ -256,6 +256,14 @@ def main():
                 t_mr[r * 32 + c] = 0xF344
     save_bg3("brinstar/map_room.rle.inc", hdr_mr, t_mr)
 
+    # 12. ridley/ridley_bg3_5.gfx.inc (Ridley repeating wall BG3)
+    # Extend SB0 rows 29..31 from rows 27..28 so top-of-screen wrap continues seamlessly.
+    hdr_r5, t_r5 = load_bg3("ridley/ridley_bg3_5.gfx")
+    t_r5[29 * 32 : 30 * 32] = t_r5[27 * 32 : 28 * 32]
+    t_r5[30 * 32 : 31 * 32] = t_r5[28 * 32 : 29 * 32]
+    t_r5[31 * 32 : 32 * 32] = t_r5[27 * 32 : 28 * 32]
+    save_bg3("ridley/ridley_bg3_5.gfx.inc", hdr_r5, t_r5)
+
 
 if __name__ == "__main__":
     main()

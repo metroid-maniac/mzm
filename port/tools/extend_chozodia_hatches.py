@@ -244,7 +244,7 @@ def compress_lz77(data: bytes) -> bytes:
                 idx = window.rfind(needle)
                 while idx != -1:
                     disp = (pos - (start + idx))
-                    if disp >= 1:
+                    if disp >= 2:
                         ml = 3
                         while ml < max_len and data[start + idx + ml] == data[pos + ml]:
                             ml += 1

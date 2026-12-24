@@ -115,7 +115,8 @@ def put_block(gfx: bytearray, base: int, grid):
 
 def process_sheet(bin_rel: str, inc_rel: str, dst_base: int):
     bin_path = os.path.join(ROOT, "data/sprites", bin_rel)
-    inc_path = os.path.join(ROOT, "include/extracted/data/sprites", inc_rel)
+    inc_path = os.path.join(ROOT, "port/include/extracted/data/sprites", inc_rel)
+    os.makedirs(os.path.dirname(inc_path), exist_ok=True)
 
     gfx = bytearray(decompress_lz77(open(bin_path, "rb").read()))
     col8e = get_block(gfx, 0x8E, 32, 32)

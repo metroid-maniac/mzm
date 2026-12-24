@@ -98,7 +98,8 @@ def save_tt(rel_inc: str, tiles: list[int]) -> int:
     comp = compress_lz77(dec)
     assert decompress_lz77(comp) == dec, f"LZ77 round-trip failed for {rel_inc}"
     u32s = struct.unpack(f"<{len(comp) // 4}I", comp)
-    inc_path = os.path.join(ROOT, "include/extracted/data/menus", rel_inc)
+    inc_path = os.path.join(ROOT, "port/include/extracted/data/menus", rel_inc)
+    os.makedirs(os.path.dirname(inc_path), exist_ok=True)
     with open(inc_path, "w") as f:
         f.write(",".join(f"{v}u" for v in u32s))
     print(f"Wrote {rel_inc}: {len(u32s)} u32s ({len(comp)} bytes)")

@@ -101,6 +101,7 @@ def compress_lz77(data: bytes) -> bytes:
 
 def write_u32_inc(path: str, payload: bytes) -> int:
     assert len(payload) % 4 == 0
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     u32s = struct.unpack(f"<{len(payload) // 4}I", payload)
     with open(path, "w") as f:
         f.write(",".join(f"{v}u" for v in u32s))
@@ -362,8 +363,8 @@ def main():
 
     # File Select & Erase SRAM
     dat_fs = os.path.join(ROOT, "data/menus/file_select")
-    inc_fs = os.path.join(ROOT, "include/extracted/data/menus/file_select")
-    inc_es = os.path.join(ROOT, "include/extracted/data/menus/erase_sram")
+    inc_fs = os.path.join(ROOT, "port/include/extracted/data/menus/file_select")
+    inc_es = os.path.join(ROOT, "port/include/extracted/data/menus/erase_sram")
     tt_fs = struct.unpack("<1024H", decompress_lz77(open(f"{dat_fs}/chozo_background.tt", "rb").read()))
     used_fs = set(tt_fs[r * 32 + c] & 0x3FF for r in range(20) for c in range(30))
     free_fs = sorted(set(range(640)) - used_fs) + list(range(640, 704))
@@ -383,7 +384,7 @@ def main():
 
     # Chozo Hint Mural
     dat_ch = os.path.join(ROOT, "data/menus/pause_screen")
-    inc_ch = os.path.join(ROOT, "include/extracted/data/menus/pause_screen")
+    inc_ch = os.path.join(ROOT, "port/include/extracted/data/menus/pause_screen")
     print("=== Packing Chozo Statue Hint Mural ===")
     pack_tiled_256x192(
         "chozo_hint_mural_256x192.png",

@@ -1,8 +1,10 @@
 # Metroid: Zero Mission — GBA / Nintendo DS / Dual-Mode Makefile (devkitARM + libnds)
 # Primary targets:
-#   make / make gba  -> mzm_gba.gba  (Pure 8 MB GBA ROM)
-#   make nds         -> mzm_nds.nds  (Standalone Slot-1 Nintendo DS ROM)
-#   make dual        -> mzm_dual.gba (Dual-Mode 8 MB GBA + PassMe NDS ROM)
+#   make / make gba    -> mzm_gba.gba  (Pure 8 MB GBA ROM)
+#   make nds           -> mzm_nds.nds  (Standalone Slot-1 Nintendo DS ROM)
+#   make dual          -> mzm_dual.gba (Dual-Mode 8 MB GBA + PassMe NDS ROM)
+#   make extract       -> Extract base EU ROM + build all 256x192 NDS/Dual asset overrides
+#   make clean         -> Remove build outputs (add DATA=1 to also remove extracted data)
 
 DEVKITPRO ?= /opt/devkitpro
 DEVKITARM ?= $(DEVKITPRO)/devkitARM
@@ -156,10 +158,30 @@ $(NES_EMU_BIN): $(NES_EMU_ELF) port/tools/pack_nes_overlay.py
 
 .DEFAULT_GOAL := gba
 
-.PHONY: all gba nds dual clean stats passme_stub test_thumb test_shift test_data_shift
+PORT_EXTRACT_STAMP := port/include/extracted/.stamp
+
+.PHONY: all gba nds dual extract clean stats passme_stub test_thumb test_shift test_data_shift
 
 all: gba
 nds: $(TARGET).nds
+
+# Extract base EU GBA ROM data and generate all NDS/Dual 256x192 border overrides.
+# Also runs automatically via $(PORT_EXTRACT_STAMP) when building from a freshly cloned/cleaned repo.
+$(PORT_EXTRACT_STAMP):
+	@if [ ! -d include/extracted ] || [ ! -d data ] || [ ! -d sound/direct_sound_samples ]; then \
+		echo "[EXTRACT] Base GBA ROM (mzm_eu_baserom.gba)"; \
+		python3 tools/extractor.py -r eu -q; \
+	fi
+	@echo "[EXTRACT] NDS & Dual-Mode 256x192 port assets"
+	@python3 port/tools/build_port_assets.py
+	@touch $@
+
+extract:
+	@echo "[EXTRACT] Base GBA ROM (mzm_eu_baserom.gba)"
+	@python3 tools/extractor.py -r eu -q
+	@echo "[EXTRACT] NDS & Dual-Mode 256x192 port assets"
+	@python3 port/tools/build_port_assets.py
+	@touch $(PORT_EXTRACT_STAMP)
 
 # Isolation builds: Thumb-only and layout-only.
 test_thumb:
@@ -280,6 +302,9 @@ $(TARGET).nds: $(BUILD)/$(TARGET)_arm9.elf $(BUILD)/$(TARGET)_arm7.elf $(NITRO_D
 
 clean:
 	rm -rf $(BUILD) $(NITRO_DIR) $(TARGET).nds build_dual mzm_dual.gba build_gba mzm_gba.gba passme_stub.nds
+ifeq ($(DATA),1)
+	rm -rf data sound/direct_sound_samples include/extracted port/include/extracted port/include/nds_*_data.inc port/tools/__pycache__ port/tools/.review_cache
+endif
 
 # =============================================================================
 # Dual-Mode 8 MB GBA + PassMe NDS Target (`make dual` -> mzm_dual.gba)
@@ -521,5 +546,7 @@ $(GBA_TARGET).gba: $(GBA_BUILD)/$(GBA_TARGET).elf
 	@$(OBJCOPY) -O binary --gap-fill=0xFF --pad-to=0x08800000 $< $@
 	@$(GBAFIX) $@ -tZEROMISSIONP -cBMXP -m01 -r00 >/dev/null
 	@ls -lh $@
+
+$(ALL_OBJS) $(NES_EMU_OBJS) $(DUAL_ALL_OBJS) $(GBA_ALL_OBJS): | $(PORT_EXTRACT_STAMP)
 
 -include $(PORT_OBJS:.o=.d) $(MZM_OBJS:.o=.d) $(DUAL_PORT_OBJS:.o=.d) $(DUAL_MZM_OBJS:.o=.d) $(GBA_MZM_OBJS:.o=.d)

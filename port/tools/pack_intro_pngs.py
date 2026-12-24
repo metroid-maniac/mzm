@@ -32,7 +32,7 @@ from port.tools.export_expansion_canvases import load_pal
 
 PNG_DIR = os.path.join(ROOT, "port/assets/viewport_256x192/intro")
 DATA_DIR = os.path.join(ROOT, "data")
-INC_DIR = os.path.join(ROOT, "include/extracted/data")
+INC_DIR = os.path.join(ROOT, "port/include/extracted/data")
 
 
 def pack_multibank_4bpp(

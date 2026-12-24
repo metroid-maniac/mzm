@@ -18,11 +18,11 @@ import struct
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-ART_DIR = "/home/jaime/.gemini/antigravity-cli/brain/47dc708f-4715-4771-9b39-42f5de7f1b87"
+PNG_DIR = os.path.join(ROOT, "port/assets/viewport_256x192")
 
-IMG_TITLE = os.path.join(ART_DIR, "out_title_256x392_1796210887520.jpg")
-IMG_FILE_SELECT = os.path.join(ART_DIR, "out_file_select_256x192_v2_1796210936291.jpg")
-IMG_CHOZO_HINT = os.path.join(ART_DIR, "out_chozo_hint_256x192_v2_1796210902038.jpg")
+IMG_TITLE = os.path.join(PNG_DIR, "title_screen_bg3_borders.png")
+IMG_FILE_SELECT = os.path.join(PNG_DIR, "file_select_chozo_borders.png")
+IMG_CHOZO_HINT = os.path.join(PNG_DIR, "chozo_hint_mural_borders.png")
 
 HFLIP = 0x0400
 VFLIP = 0x0800
@@ -103,6 +103,7 @@ def compress_lz77(data: bytes) -> bytes:
 
 def write_u32_inc(path: str, payload: bytes) -> int:
     assert len(payload) % 4 == 0
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     u32s = struct.unpack(f"<{len(payload) // 4}I", payload)
     with open(path, "w") as f:
         f.write(",".join(f"{v}u" for v in u32s))
@@ -276,7 +277,7 @@ def extract_8x8_rgb(img: Image.Image, tx: int, ty: int):
 def pack_chozo_hint():
     print("=== Packing Chozo Statue Hint Mural (256x192) ===")
     dat = os.path.join(ROOT, "data/menus/pause_screen")
-    inc = os.path.join(ROOT, "include/extracted/data/menus/pause_screen")
+    inc = os.path.join(ROOT, "port/include/extracted/data/menus/pause_screen")
 
     tt = list(struct.unpack("<1024H", decompress_lz77(open(f"{dat}/chozo_hint_background.tt", "rb").read())))
     gfx = bytearray(decompress_lz77(open(f"{dat}/chozo_hint_background.gfx.lz", "rb").read()))
@@ -330,8 +331,8 @@ def pack_chozo_hint():
 def pack_file_select():
     print("=== Packing File Select & Erase SRAM Chozo Background (256x192) ===")
     dat_fs = os.path.join(ROOT, "data/menus/file_select")
-    inc_fs = os.path.join(ROOT, "include/extracted/data/menus/file_select")
-    inc_es = os.path.join(ROOT, "include/extracted/data/menus/erase_sram")
+    inc_fs = os.path.join(ROOT, "port/include/extracted/data/menus/file_select")
+    inc_es = os.path.join(ROOT, "port/include/extracted/data/menus/erase_sram")
 
     tt = list(struct.unpack("<1024H", decompress_lz77(open(f"{dat_fs}/chozo_background.tt", "rb").read())))
     gfx = bytearray(decompress_lz77(open(f"{dat_fs}/chozo_background.gfx.lz", "rb").read()))
@@ -389,7 +390,7 @@ def pack_file_select():
 def pack_title_screen():
     print("=== Packing Title Screen Starfield & Ground (256x392) ===")
     dat = os.path.join(ROOT, "data/menus/title_screen")
-    inc = os.path.join(ROOT, "include/extracted/data/menus/title_screen")
+    inc = os.path.join(ROOT, "port/include/extracted/data/menus/title_screen")
 
     tt = list(struct.unpack("<2048H", decompress_lz77(open(f"{dat}/space_background.tt", "rb").read())))
     gfx_space = bytearray(decompress_lz77(open(f"{dat}/space_background.gfx.lz", "rb").read()))  # 800 tiles (0..799)
