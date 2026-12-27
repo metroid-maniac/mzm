@@ -151,7 +151,7 @@ static u8 StatueOpeningInit(void)
     CallLZ77UncompVram(sStatueOpeningRoomTileTable, BGCNT_TO_VRAM_TILE_BASE(sStatueOpeningPageData[0].tiletablePage));
     CallLZ77UncompVram(sStatueOpening_3effc8, BGCNT_TO_VRAM_TILE_BASE(sStatueOpeningPageData[1].tiletablePage));
     CallLZ77UncompVram(&sBrinstar_Bg3_9[4], BGCNT_TO_VRAM_TILE_BASE(sStatueOpeningPageData[2].tiletablePage));
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
     {
         u16* bg1Sb1 = (u16*)BGCNT_TO_VRAM_TILE_BASE(sStatueOpeningPageData[0].tiletablePage + 1);
         u16* bg2Sb1 = (u16*)BGCNT_TO_VRAM_TILE_BASE(sStatueOpeningPageData[1].tiletablePage + 1);

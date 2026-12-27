@@ -10,7 +10,7 @@ const struct CutscenePageData sStatueOpeningPageData[3] = {
         .tiletablePage = 0x10,
         .priority = 1,
         .bg = DCNT_BG1,
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         .screenSize = 0x8000
 #else
         .screenSize = 0
@@ -18,14 +18,14 @@ const struct CutscenePageData sStatueOpeningPageData[3] = {
     },
     [1] = {
         .graphicsPage = 0,
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         .tiletablePage = 0x12,
 #else
         .tiletablePage = 0x11,
 #endif
         .priority = 2,
         .bg = DCNT_BG2,
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         .screenSize = 0x8000
 #else
         .screenSize = 0
@@ -33,7 +33,7 @@ const struct CutscenePageData sStatueOpeningPageData[3] = {
     },
     [2] = {
         .graphicsPage = 2,
-#ifdef NDS
+#if defined(NDS) || defined(DUAL_MODE)
         .tiletablePage = 0x14,
 #else
         .tiletablePage = 0x12,
