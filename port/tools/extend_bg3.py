@@ -203,37 +203,10 @@ def main():
                 t7[sb * 1024 + r * 32 + c] = 0x82E9
     save_bg3("norfair/norfair_bg3_7.gfx.inc", hdr7, t7)
 
-    # 7. chozodia/chozodia_bg3_10.gfx.inc (Chozodia outdoor canyon 32x32 BG3, 8 rooms)
-    # Rows 30..31 contained dark brown ground (0xA31F) wrapping directly onto the top of
-    # the purple sky above row 0 (0xC303) when NDS shifts BG3 VOFS by -16px.
-    # Fill rows 30..31 with row 0's sky tile (0xC303).
-    hdr_c10, t_c10 = load_bg3("chozodia/chozodia_bg3_10.gfx")
-    for r in (30, 31):
-        for c in range(32):
-            t_c10[r * 32 + c] = 0xC303
-    save_bg3("chozodia/chozodia_bg3_10.gfx.inc", hdr_c10, t_c10)
-
-    # 8. crateria/crateria_bg3_0.gfx.inc (Crateria outdoor night sky 32x64 BG3, 4 rooms)
-    # Rows 62..63 contained dark brown ground (0x631F) wrapping directly onto the top of
-    # the dark purple night sky above row 0 (0x72D7) when NDS shifts BG3 VOFS by -16px.
-    # Fill rows 62..63 with row 0's night sky tile (0x72D7).
-    hdr_cr0, t_cr0 = load_bg3("crateria/crateria_bg3_0.gfx")
-    for r in (62, 63):
-        sb, lr = divmod(r, 32)
-        for c in range(32):
-            t_cr0[sb * 1024 + lr * 32 + c] = 0x72D7
-    save_bg3("crateria/crateria_bg3_0.gfx.inc", hdr_cr0, t_cr0)
-
-    # 9. chozodia/chozodia_bg3_9.gfx.inc (Chozodia outdoor yellow-olive sky 32x64 BG3, 5 rooms)
-    # Rows 62..63 contained olive ground (0xA31F) wrapping directly onto the top of
-    # the sky above row 0 (0xB2D7) when NDS shifts BG3 VOFS by -16px.
-    # Fill rows 62..63 with row 0's sky tile (0xB2D7).
-    hdr_c9, t_c9 = load_bg3("chozodia/chozodia_bg3_9.gfx")
-    for r in (62, 63):
-        sb, lr = divmod(r, 32)
-        for c in range(32):
-            t_c9[sb * 1024 + lr * 32 + c] = 0xB2D7
-    save_bg3("chozodia/chozodia_bg3_9.gfx.inc", hdr_c9, t_c9)
+    # 7-9. chozodia_bg3_10, crateria_bg3_0, chozodia_bg3_9 are NOT modified here:
+    # their bottom rows hold ground visible at the bottom of the 256x192 viewport
+    # (e.g. behind Samus's gunship during the Crateria landing sequence). Top-wrap
+    # is prevented in code by ScrollBg3ClampsAtTop() in src/scroll.c instead.
 
     # 10. crateria/crateria_bg3_2.gfx.inc (Crateria cavern floor 64x32 BG3, crateria:2)
     # Row 19 is light blue-grey ground (0x63D5/0x67D5) while rows 20..21 were solid black
