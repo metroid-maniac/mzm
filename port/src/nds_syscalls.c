@@ -201,9 +201,9 @@ void LZ77UncompWram(const void *src, void *dst)
  */
 void LZ77UncompVram(const void *src, void *dst)
 {
+    static u8 window[4096];
     struct LzStream st;
     vu16 *d16 = (vu16 *)nds_translate_vram_ptr(dst);
-    u8 window[4096];
     u32 header;
     u32 decompSize;
     u32 dstOff = 0;

@@ -245,7 +245,7 @@ static void pause_banner_prepare(void)
 
 static void build_live_sub_oam(void)
 {
-    union OamData savedOam[128];
+    static union OamData savedOam[128];
     u8 savedNextSlot = gNextOamSlot;
     s16 savedOamX = gOamXOffset_NonGameplay;
     s16 savedOamY = gOamYOffset_NonGameplay;
@@ -387,7 +387,7 @@ void nds_upload_visor_bg1_32x24(const u16 *src30x20, const u16 *top2rows)
 {
     static const u8 blMap[13] = { 0, 1, 2, 3, 4, 4, 5, 6, 7, 8, 9, 10, 11 };
     static const u8 brMap[13] = { 18, 19, 20, 21, 22, 23, 24, 25, 25, 26, 27, 28, 29 };
-    u16 buf[32 * 32];
+    static u16 buf[32 * 32];
     u32 dr, i, c;
 
     memset(buf, 0, sizeof(buf));
@@ -433,7 +433,7 @@ void nds_upload_visor_bg2_32x24(const u16 *src30x20, u8 isWorldMap)
     static const u8 rRowMap[23] = {
         1, 2, 3, 4, 4, 4, 5, 6, 7, 8, 9, 10, 11, 11, 11, 12, 13, 14, 15, 16, 17, 18, 19
     };
-    u16 buf[32 * 32];
+    static u16 buf[32 * 32];
     u32 i, sr, c;
     u32 rStart = isWorldMap ? 26u : 21u;
 

@@ -162,7 +162,7 @@ struct PcmCacheEntry {
 };
 
 static s8 sPcmPool[PCM_POOL_SIZE] __attribute__((aligned(4)));
-static struct PcmCacheEntry sPcmEntries[PCM_MAX_ENTRIES] __attribute__((section(".sbss")));
+static struct PcmCacheEntry sPcmEntries[PCM_MAX_ENTRIES];
 static u32 sPcmEntryCount __attribute__((section(".dtcm"))) = 0;
 static u32 sPcmPoolUsed __attribute__((section(".dtcm"))) = 0;
 
@@ -609,6 +609,8 @@ unsigned int nds_audio_pump(void)
     }
     while (sAudioVblankDone != sAudioVblankNeed)
     {
+        u32 oldIme = *(vu32 *)0x04000208u;
+        *(vu32 *)0x04000208u = 0u;
         sAudioVblankDone++;
         sAudioPumpCount++;
         if (sStreamActive && sStreamLastFrame != nds_stream_get_frames())
@@ -616,6 +618,7 @@ unsigned int nds_audio_pump(void)
             sStreamLastFrame++;
             mzm_audio_advance_vblank();
         }
+        *(vu32 *)0x04000208u = oldIme;
         UpdateAudio();
     }
     sInAudioPump = 0;

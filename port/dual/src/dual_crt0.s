@@ -335,13 +335,13 @@ _nds_arm9_start:
     ldr     r0, =0x0005307D
     mcr     p15, 0, r0, c1, c0, 0
 
-    /* Set ARM9 stacks in 1-cycle DTCM (0x03007800..0x03007FF7) */
+    /* Set ARM9 stacks in 1-cycle DTCM (IRQ: 0x03007D00..0x03007FA0, SYS: ..0x03007D00) */
     msr     cpsr_c, #0xD2                       /* IRQ mode */
     ldr     sp, =0x03007FA0
     msr     cpsr_c, #0xD3                       /* SVC mode */
     ldr     sp, =0x03007FE0
     msr     cpsr_c, #0xDF                       /* SYS mode */
-    ldr     sp, =0x03007E60
+    ldr     sp, =0x03007D00
 
     /* Copy NDS-only hot code into 32 KB ITCM (0x00000000) */
     ldr     r0, =__itcm_lma

@@ -185,7 +185,7 @@ static void copy_chunk(const void *src, void *dst, u32 len, u8 bitSize)
     {
         if (nds_is_vrom(src))
         {
-            u8 buf[64];
+            static u8 buf[64];
             u32 sAddr = (u32)src;
             u8 *d = (u8 *)dst;
             while (len > 0)
@@ -237,7 +237,7 @@ static void copy_chunk(const void *src, void *dst, u32 len, u8 bitSize)
     {
         if (nds_is_vrom(src))
         {
-            u8 tmp[OAM_SIZE];
+            static u8 tmp[OAM_SIZE];
             u32 clen = len > OAM_SIZE ? OAM_SIZE : len;
             nds_vrom_read((u32)src, tmp, clen);
             nds_oam_copy(tmp, clen);
@@ -262,8 +262,8 @@ static void copy_chunk(const void *src, void *dst, u32 len, u8 bitSize)
 
     if (nds_is_vrom(src))
     {
-        /* Read from NitroFS VROM cache in 512-byte stack chunks and write 16/32-bit safe for VRAM */
-        u8 buf[512];
+        /* Read from NitroFS VROM cache in 512-byte chunks and write 16/32-bit safe for VRAM */
+        static u8 buf[512];
         u32 sAddr = (u32)src;
         u8 *d = (u8 *)dst;
         while (len > 0)

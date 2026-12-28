@@ -332,7 +332,17 @@ static void handle_pm_cmd(DualIpc *ipc)
 
 static inline void arm7_halt(void)
 {
-    __asm__ volatile ("swi 0x060000" ::: "r0", "r1", "r2", "r3");
+    __asm__ volatile ("swi 0x060000" ::: "r0", "r1", "r2", "r3", "memory");
+}
+
+static inline void arm7_irq_disable(void)
+{
+    __asm__ volatile ("msr cpsr_c, #0x9F" ::: "memory");
+}
+
+static inline void arm7_irq_enable(void)
+{
+    __asm__ volatile ("msr cpsr_c, #0x1F" ::: "memory");
 }
 
 void dual_arm7_main(void)
@@ -368,6 +378,13 @@ void dual_arm7_main(void)
             ipc->pm_ack = ipc->pm_seq;
         }
         ipc->ext_keys = REG_EXTKEYIN;
-        arm7_halt();
+
+        /* Mask CPU IRQ across the idle check + Halt so an IPC_SYNC arriving in the
+         * window leaves REG_IF set and wakes HALTCNT immediately instead of sleeping
+         * until the next VBlank/Timer3. */
+        arm7_irq_disable();
+        if (ipc->snd_seq == ipc->snd_ack && ipc->pm_seq == ipc->pm_ack)
+            arm7_halt();
+        arm7_irq_enable();
     }
 }
