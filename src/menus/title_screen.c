@@ -546,7 +546,11 @@ void unk_76978(u8 param_1)
 {
 #ifndef NDS
     if (IS_NDS())
+    {
+        if (param_1 & 8)
+            TITLE_SCREEN_DATA.unk_24 = gBg3VOFS_NonGameplay = BLOCK_SIZE * 12 + HALF_BLOCK_SIZE;
         return;
+    }
     if (param_1 & 1)
     {
         DmaTransfer(3, (void*)sEwramPointer + 0x4000, VRAM_BASE + 0x4000, 0x800, 16);
@@ -1856,6 +1860,13 @@ void TitleScreenVBlank(void)
 
     WRITE_16(REG_BG3HOFS, SUB_PIXEL_TO_PIXEL(gBg3HOFS_NonGameplay));
     WRITE_16(REG_BG3VOFS, SUB_PIXEL_TO_PIXEL(gBg3VOFS_NonGameplay));
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+    {
+        /* The bitmap title BG is affine on NDS; BG3VOFS does not scroll it. */
+        *(vu32 *)0x0400003Cu = (u32)SUB_PIXEL_TO_PIXEL(gBg3VOFS_NonGameplay) << 8;
+    }
+#endif
 
     WRITE_16(REG_DISPCNT, TITLE_SCREEN_DATA.dispcnt);
     WRITE_16(REG_BLDY, gWrittenToBldy_NonGameplay);
