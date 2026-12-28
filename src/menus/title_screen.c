@@ -1681,6 +1681,7 @@ void TitleScreenRestoreFromFileSelect(void)
     gBg1HOFS_NonGameplay = gBg1VOFS_NonGameplay = 0;
     gBg2HOFS_NonGameplay = gBg2VOFS_NonGameplay = 0;
     gBg3HOFS_NonGameplay = gBg3VOFS_NonGameplay = 0;
+    gOamXOffset_NonGameplay = gOamYOffset_NonGameplay = 0;
     gWrittenToBldy_NonGameplay = 0;
     gWrittenToBldalpha_L = 16;
     gWrittenToBldalpha_H = 0;
@@ -1782,6 +1783,14 @@ void TitleScreenTickDualBackground(void)
     u8 savedNextOamSlot;
     s16 savedOamX;
     s16 savedOamY;
+    u16 savedBg0H;
+    u16 savedBg0V;
+    u16 savedBg1H;
+    u16 savedBg1V;
+    u16 savedBg2H;
+    u16 savedBg2V;
+    u16 savedBg3H;
+    u16 savedBg3V;
     u32 i;
 
     if (!gNdsDualTitleActive)
@@ -1790,18 +1799,31 @@ void TitleScreenTickDualBackground(void)
     prevEngine = nds_hal_get_engine();
     nds_hal_set_engine(NDS_ENGINE_MAIN);
 
-    /* Preserve overlapping head of gNonGameplayRam (FileSelectData) and gOamData */
+    /* Preserve overlapping head of gNonGameplayRam (FileSelectData), gOamData,
+     * and non-gameplay BG/OAM scroll globals (title sparkles are bound to BG0). */
     sSavedFileSelectHead = TITLE_SCREEN_DATA;
     for (i = 0; i < 128; i++)
         sSavedFileSelectOam[i] = gOamData[i];
     savedNextOamSlot = gNextOamSlot;
     savedOamX = gOamXOffset_NonGameplay;
     savedOamY = gOamYOffset_NonGameplay;
+    savedBg0H = gBg0HOFS_NonGameplay;
+    savedBg0V = gBg0VOFS_NonGameplay;
+    savedBg1H = gBg1HOFS_NonGameplay;
+    savedBg1V = gBg1VOFS_NonGameplay;
+    savedBg2H = gBg2HOFS_NonGameplay;
+    savedBg2V = gBg2VOFS_NonGameplay;
+    savedBg3H = gBg3HOFS_NonGameplay;
+    savedBg3V = gBg3VOFS_NonGameplay;
 
     /* Restore Title Screen state and advance sky glow, logo sheen, and sparkle animations */
     TITLE_SCREEN_DATA = sSavedTitleScreenData;
     gOamXOffset_NonGameplay = 0;
     gOamYOffset_NonGameplay = 0;
+    gBg0HOFS_NonGameplay = gBg0VOFS_NonGameplay = 0;
+    gBg1HOFS_NonGameplay = gBg1VOFS_NonGameplay = 0;
+    gBg2HOFS_NonGameplay = gBg2VOFS_NonGameplay = 0;
+    gBg3HOFS_NonGameplay = gBg3VOFS_NonGameplay = 0;
 
     TITLE_SCREEN_DATA.effectsTimer++;
     if ((TITLE_SCREEN_DATA.type & TITLE_SCREEN_TYPE_ALL_SPARKLES_ENDED) == TITLE_SCREEN_TYPE_ALL_SPARKLES_ENDED)
@@ -1829,13 +1851,21 @@ void TitleScreenTickDualBackground(void)
 
     sSavedTitleScreenData = TITLE_SCREEN_DATA;
 
-    /* Restore FileSelectData head, gOamData, and engine */
+    /* Restore FileSelectData head, gOamData, scroll globals, and engine */
     TITLE_SCREEN_DATA = sSavedFileSelectHead;
     for (i = 0; i < 128; i++)
         gOamData[i] = sSavedFileSelectOam[i];
     gNextOamSlot = savedNextOamSlot;
     gOamXOffset_NonGameplay = savedOamX;
     gOamYOffset_NonGameplay = savedOamY;
+    gBg0HOFS_NonGameplay = savedBg0H;
+    gBg0VOFS_NonGameplay = savedBg0V;
+    gBg1HOFS_NonGameplay = savedBg1H;
+    gBg1VOFS_NonGameplay = savedBg1V;
+    gBg2HOFS_NonGameplay = savedBg2H;
+    gBg2VOFS_NonGameplay = savedBg2V;
+    gBg3HOFS_NonGameplay = savedBg3H;
+    gBg3VOFS_NonGameplay = savedBg3V;
 
     nds_hal_set_engine(prevEngine);
 }
