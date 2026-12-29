@@ -285,19 +285,35 @@ $(BUILD)/$(TARGET)_arm7.elf: port/arm7/nds_arm7.c port/linker/nds_arm7.ld port/l
 		-specs=port/linker/nds_arm7.specs \
 		port/arm7/nds_arm7.c -L$(LIBNDS)/lib -lnds7 -o $@
 
-# ROM header game code (AMCP = Mario Kart DS EUR, 256 KB SPI flash; chosen so emulator save databases pick the right save type). Override: make NDS_GAMECODE=XXXX
-NDS_GAMECODE ?= AMCP
+# ROM header game/maker code (standard homebrew ####/00 with 0x4000 NTR header so YSMenu/TTDS,
+# DSPico, and other flashcarts auto-DLDI-patch properly while melonDS/DeSmuME/DraStic still save).
+# Override if needed: make nds NDS_GAMECODE=AMCP NDS_MAKERCODE=01
+NDS_HASH        := \#
+NDS_GAMECODE    ?= $(NDS_HASH)$(NDS_HASH)$(NDS_HASH)$(NDS_HASH)
+NDS_MAKERCODE   ?= 00
+NDS_HEADER_SIZE ?= 0x4000
 
 $(TARGET).nds: $(BUILD)/$(TARGET)_arm9.elf $(BUILD)/$(TARGET)_arm7.elf $(NITRO_DIR)/mzm_vrom.bin port/assets/icon.bmp
 	@echo "[NDSTOOL] $@"
 	@$(NDSTOOL) -c $@ \
+		-h $(NDS_HEADER_SIZE) \
 		-9 $(BUILD)/$(TARGET)_arm9.elf \
 		-7 $(BUILD)/$(TARGET)_arm7.elf \
-		-g $(NDS_GAMECODE) 01 "METROID ZM" \
+		-g "$(NDS_GAMECODE)" $(NDS_MAKERCODE) "METROID ZM" \
 		-b port/assets/icon.bmp "Metroid: Zero Mission;Nintendo" \
 		-d $(NITRO_DIR)
-	@python3 -c 'b=bytearray(open("$@","rb").read()); b[0x12]=0x00; open("$@","wb").write(b)'
-	@$(NDSTOOL) -f $@
+	@python3 -c 'import struct; \
+		b=bytearray(open("$@","rb").read()); \
+		app_end,hdr_sz=struct.unpack_from("<II",b,0x80); \
+		b[0x12]=0x00; \
+		zlen=min(hdr_sz,0x1000)-0x180; \
+		b[0x180:0x180+zlen]=bytes(zlen) if zlen>0 else b""; \
+		crc=0xFFFF; \
+		exec("for x in b[:0x15E]:\n crc^=x\n for _ in range(8): crc=(crc>>1)^0xA001 if (crc&1) else crc>>1"); \
+		struct.pack_into("<H",b,0x15E,crc); \
+		trim=(app_end+0x1FF)&~0x1FF; \
+		b=b[:trim] if len(b)>trim else b; \
+		open("$@","wb").write(b)'
 	@ls -lh $@
 
 clean:

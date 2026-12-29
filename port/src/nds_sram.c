@@ -1,6 +1,7 @@
 #include <nds/card.h>
 #include <nds/memory.h>
 #include <nds/system.h>
+#include <nds/arm9/cache.h>
 #include <fat.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -457,6 +458,7 @@ void nds_sram_init(const char *romPath, u8 useDldi)
         if (fd >= 0)
         {
             u32 total = 0;
+            DC_FlushRange(gNdsSram, MZM_SRAM_SIZE);
             while (total < MZM_SRAM_SIZE)
             {
                 ssize_t got = read(fd, gNdsSram + total, MZM_SRAM_SIZE - total);
@@ -630,6 +632,7 @@ void nds_sram_flush_pending(void)
                 if (chunk > SRAM_DLDI_CHUNK_SIZE)
                     chunk = SRAM_DLDI_CHUNK_SIZE;
                 sram_io_enter();
+                DC_FlushRange(gNdsSram + sFlushOffset, chunk);
                 written = write(sSavFd, gNdsSram + sFlushOffset, chunk);
                 sram_io_leave();
                 if (written > 0)

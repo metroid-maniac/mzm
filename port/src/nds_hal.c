@@ -13,7 +13,7 @@
 #ifndef DUAL_MODE
 /* Virtual GBA RAM buffers allocated in NDS Main RAM (gNdsIwram is placed by linker script) */
 u8 gNdsEwram[256 * 1024] __attribute__((aligned(4)));
-u8 gNdsSram[32 * 1024]   __attribute__((aligned(4)));
+u8 gNdsSram[32 * 1024]   __attribute__((aligned(32)));
 #endif
 
 #define NDS_SCREEN_OFFSET_X 8
@@ -44,6 +44,8 @@ extern unsigned int nds_vrom_get_debug_off(void);
 extern unsigned int nds_vrom_get_debug_f0(void);
 extern unsigned int nds_vrom_get_debug_f1(void);
 extern unsigned int nds_vrom_is_dldi(void);
+extern unsigned int nds_vrom_dldi_patched(void);
+extern const char *nds_vrom_get_rom_path(void);
 extern void nds_sram_init(const char *romPath, u8 useDldi);
 extern void nds_sram_flush_pending(void);
 extern int nds_sram_get_type(void);
@@ -398,7 +400,10 @@ static void nds_custom_border_upload_vram(u32 vramAddr, const u16 *src)
 static void nds_custom_border_init(const char *romPath)
 {
     if (!nds_vrom_is_dldi())
-        fatInit(4, true);
+    {
+        if (!nds_vrom_dldi_patched() || !fatInit(4, true))
+            return;
+    }
 
     vramSetBankH(VRAM_H_LCD);
 
@@ -1071,14 +1076,19 @@ void nds_hal_init(const char *romPath)
     nds_sub_screen_set_enabled_immediate(0u);
 
 #ifndef DUAL_MODE
-    /* Initialize NitroFS VROM (Slot-1 primary, automatic DLDI fallback on flashcarts) */
+    /* Initialize NitroFS VROM (DLDI first when DLDI-patched, Slot-1 0xB7 primary on emulators) */
     nds_vrom_init(romPath);
+    {
+        const char *resolvedPath = nds_vrom_get_rom_path();
+        if (resolvedPath == NULL)
+            resolvedPath = romPath;
 
-    /* Initialize Save Memory (Cartridge Flash/EEPROM on emulators, DLDI .sav on flashcarts) */
-    nds_sram_init(romPath, (u8)nds_vrom_is_dldi());
+        /* Initialize Save Memory (Cartridge Flash/EEPROM on emulators, DLDI .sav on flashcarts) */
+        nds_sram_init(resolvedPath, (u8)nds_vrom_is_dldi());
 
-    /* Load optional custom 15-bit 256x192 border BMPs (<romname>.top.bmp / <romname>.touch.bmp) */
-    nds_custom_border_init(romPath);
+        /* Load optional custom 15-bit 256x192 border BMPs (<romname>.top.bmp / <romname>.touch.bmp) */
+        nds_custom_border_init(resolvedPath);
+    }
 #else
     (void)romPath;
     nds_sram_init(NULL, 0);
