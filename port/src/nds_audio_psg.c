@@ -29,9 +29,9 @@ static inline void nds_vrom_read(unsigned int vrom_addr, void *dst, unsigned int
 #endif
 
 /* Programmable Wave 3 & 7-bit LFSR Noise PCM buffers: MUST reside in Main RAM (not DTCM) for ARM7 DMA */
-static s8 sWavePcm[32] __attribute__((aligned(4)));
-/* 4x 127-step GBA 7-bit LFSR metallic noise sequence (508 bytes = 127 words, 4-byte aligned, per GBARunner2/3) */
-static s8 sLfsr7Pcm[508] __attribute__((aligned(4)));
+static s8 sWavePcm[32] __attribute__((aligned(32)));
+/* 4x 127-step GBA 7-bit LFSR metallic noise sequence (508 bytes = 127 words, 32-byte aligned, per GBARunner2/3) */
+static s8 sLfsr7Pcm[508] __attribute__((aligned(32)));
 static u8 sLfsr7Built = 0;
 
 /* PSG per-channel state (0=Square1, 1=Square2, 2=Wave3, 3=Noise4) */

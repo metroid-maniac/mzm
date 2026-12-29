@@ -34,9 +34,12 @@ extern void agbmain(void);
 
 static void __attribute__((section(".itcm"))) dual_nds_irq_handler(void)
 {
-    uint32_t ie = REG_IE_9;
-    uint32_t if_flags = REG_IF_9;
-    uint32_t active = ie & if_flags;
+    uint32_t ie, if_flags, active;
+    if (REG_IME_9 == 0u)
+        return;
+    ie = REG_IE_9;
+    if_flags = REG_IF_9;
+    active = ie & if_flags;
 
     REG_IF_9 = active;
     *(volatile uint32_t *)0x03007FF8u |= active;
@@ -271,8 +274,10 @@ void nds_dual_main(void)
     /* Power on both 2D engines and place Main engine on Top LCD */
     REG_POWCNT1_9 = 0x820Fu;
 
-    /* Ensure ARM9 owns Slot-2 with safe timing (SRAM 18c, ROM N=8c, S=4c) */
-    REG_EXMEMCNT_9 = 0x4017u;
+    /* Ensure ARM9 owns Slot-2 with safe timing (SRAM 18c, ROM N=8c, S=4c) and
+     * ARM7 keeps Main RAM priority (bit 15 = 1, matching NDS BIOS/libnds) so
+     * ARM9 bursts never starve ARM7 SPU DMA FIFOs during room transitions. */
+    REG_EXMEMCNT_9 = 0xC017u;
 
     /* Initialize ARM9 IRQ dispatcher in DTCM (0x03007FFC) */
     dual_nds_irq_init();

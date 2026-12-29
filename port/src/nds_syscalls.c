@@ -1,6 +1,6 @@
 #include "syscalls.h"
 #include "nds_hal.h"
-#include "nds_vrom.h"
+#include <nds_vrom.h>
 #include "dma.h"
 #include "gba/dma.h"
 

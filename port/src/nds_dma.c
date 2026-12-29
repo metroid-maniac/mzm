@@ -1,5 +1,5 @@
 #include "nds_hal.h"
-#include "nds_vrom.h"
+#include <nds_vrom.h>
 #include "dma.h"
 #include "gba/dma.h"
 #include "gba/memory.h"
@@ -9,6 +9,7 @@
 /* Linker symbols for MZM hot IWRAM globals placed in DTCM */
 extern u8 __mzm_dtcm_start[];
 extern u8 __mzm_dtcm_end[];
+extern volatile u8 gNdsInIrq;
 
 /* HBlank DMA0 state in DTCM (runs 160x/frame in HBlank ISR) */
 static boolu8 sHdmaActive __attribute__((section(".dtcm"))) = FALSE;
@@ -176,7 +177,7 @@ void nds_oam_copy(const void *src, u32 byteLen)
     }
 }
 
-static void copy_chunk(const void *src, void *dst, u32 len, u8 bitSize)
+static void __attribute__((noinline)) copy_chunk(const void *src, void *dst, u32 len, u8 bitSize)
 {
     u32 dAddr = (u32)dst;
 
@@ -263,12 +264,13 @@ static void copy_chunk(const void *src, void *dst, u32 len, u8 bitSize)
     if (nds_is_vrom(src))
     {
         /* Read from NitroFS VROM cache in 512-byte chunks and write 16/32-bit safe for VRAM */
-        static u8 buf[512];
+        static u8 bufs[2][512];
+        u8 *buf = bufs[gNdsInIrq];
         u32 sAddr = (u32)src;
         u8 *d = (u8 *)dst;
         while (len > 0)
         {
-            u32 chunk = len > sizeof(buf) ? sizeof(buf) : len;
+            u32 chunk = len > 512u ? 512u : len;
             nds_vrom_read(sAddr, buf, chunk);
             if (bitSize == 32 && (chunk & 3) == 0 && (((u32)d & 3) == 0))
             {
@@ -310,7 +312,7 @@ static void copy_chunk(const void *src, void *dst, u32 len, u8 bitSize)
     }
 }
 
-static void fill_chunk(u32 value, void *dst, u32 len, u8 bitSize)
+static void __attribute__((noinline)) fill_chunk(u32 value, void *dst, u32 len, u8 bitSize)
 {
     u32 dAddr = (u32)dst;
 
@@ -366,11 +368,22 @@ void nds_DmaTransfer(u8 channel, const void *src, void *dst, u32 len, u8 bitSize
 void DmaTransfer(u8 channel, const void *src, void *dst, u32 len, u8 bitSize)
 #endif
 {
+    const u8 *s = (const u8 *)src;
+    u8 *d = (u8 *)dst;
+    u32 step;
     (void)channel;
     if (len == 0)
         return;
-    copy_chunk(src, dst, len, bitSize);
-    nds_audio_pump();
+    step = (!gNdsInIrq && !nds_is_vrom(src)) ? 2048u : len;
+    while (len > 0u)
+    {
+        u32 chunk = len > step ? step : len;
+        copy_chunk(s, d, chunk, bitSize);
+        s += chunk;
+        d += chunk;
+        len -= chunk;
+        nds_audio_pump();
+    }
 }
 
 #ifdef DUAL_MODE
@@ -383,6 +396,7 @@ void BitFill(u8 channel, u32 value, void *dst, u32 len, u8 bitSize)
     if (len == 0)
         return;
     fill_chunk(value, dst, len, bitSize);
+    nds_audio_pump();
 }
 
 void nds_dma_set(u8 channel, const void *src, void *dst, u32 cnt)
@@ -437,6 +451,10 @@ void nds_dma_set(u8 channel, const void *src, void *dst, u32 cnt)
     }
     else
     {
-        copy_chunk(src, dst, byteLen, bitSize);
+#ifdef DUAL_MODE
+        nds_DmaTransfer(channel, src, dst, byteLen, bitSize);
+#else
+        DmaTransfer(channel, src, dst, byteLen, bitSize);
+#endif
     }
 }

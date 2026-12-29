@@ -138,11 +138,11 @@ static u8 sInAudioPump __attribute__((section(".dtcm"))) = 0;
  */
 #if NDS_HIRES_AUDIO
 #define HIRES_RING_SAMPLES 3072u
-u32 gNdsMusicMixBuf[6144] __attribute__((aligned(4)));
-static s16 sHiresRingR[HIRES_RING_SAMPLES] __attribute__((aligned(4)));
-static s16 sHiresRingL[HIRES_RING_SAMPLES] __attribute__((aligned(4)));
+u32 gNdsMusicMixBuf[6144] __attribute__((aligned(32)));
+static s16 sHiresRingR[HIRES_RING_SAMPLES] __attribute__((aligned(32)));
+static s16 sHiresRingL[HIRES_RING_SAMPLES] __attribute__((aligned(32)));
 #else
-u32 gNdsMusicMixBuf[3072] __attribute__((aligned(4)));
+u32 gNdsMusicMixBuf[3072] __attribute__((aligned(32)));
 #endif
 
 unsigned int nds_audio_get_pump_count(void) { return (unsigned int)sAudioPumpCount; }
@@ -229,7 +229,7 @@ int nds_safe_play_noise(u16 freq, u8 volume, u8 pan)
 }
 #else
 /* Safe non-deadlocking wrappers around libnds FIFO_SOUND play commands */
-static int nds_fifo_sound_play(FifoMessage *msg)
+static int __attribute__((noinline)) nds_fifo_sound_play(FifoMessage *msg)
 {
     u32 timeout = 200000;
 
@@ -377,7 +377,7 @@ static inline u32 nds_stream_get_frames(void)
     return *(volatile u32 *)memUncached((void *)&sStreamFrameBuf[0]);
 }
 
-static int nds_stream_fifo_send(const struct NdsStreamCmd *cmd)
+static int __attribute__((noinline)) nds_stream_fifo_send(const struct NdsStreamCmd *cmd)
 {
     u32 timeout = 200000;
 
@@ -430,7 +430,7 @@ static void nds_stream_stop_hw(void)
 }
 #endif
 
-static void nds_audio_stream_stop(void)
+static void __attribute__((noinline)) nds_audio_stream_stop(void)
 {
     if (sStreamActive)
     {
@@ -529,6 +529,20 @@ unsigned char nds_audio_should_update(void)
     return 0u;
 }
 
+static void __attribute__((noinline)) nds_audio_snap_to_frame(u32 curFrame)
+{
+    u8 unk_c = mzm_audio_get_blocks_per_frame();
+    u8 unk_e = mzm_audio_get_ring_blocks();
+    sStreamLastFrame = curFrame;
+    if (unk_c != 0u && unk_e != 0u)
+    {
+        u32 ringFrames = (u32)unk_e / (u32)unk_c;
+        if (ringFrames != 0u)
+            mzm_audio_set_play_block((u8)(((curFrame + 1u) % ringFrames) * (u32)unk_c));
+    }
+    sAudioVblankNeed = sAudioVblankDone;
+}
+
 /* Advance MZM's audio frame counter from ARM7 Timer3 (closed-loop SPU pacing) */
 void nds_audio_vblank_tick(void)
 {
@@ -556,73 +570,76 @@ void nds_audio_vblank_tick(void)
     if (pending > 4u)
     {
         /* Large stall (e.g. returning from NES emulator): snap directly to SPU block */
-        u8 unk_c = mzm_audio_get_blocks_per_frame();
-        u8 unk_e = mzm_audio_get_ring_blocks();
-        sStreamLastFrame = curFrame;
-        if (unk_c != 0u && unk_e != 0u)
-        {
-            u32 ringFrames = (u32)unk_e / (u32)unk_c;
-            if (ringFrames != 0u)
-                mzm_audio_set_play_block((u8)(((curFrame + 1u) % ringFrames) * (u32)unk_c));
-        }
-        sAudioVblankNeed = sAudioVblankDone;
+        nds_audio_snap_to_frame(curFrame);
         sAudioFrameReady = 1u;
         return;
     }
 
-    u32 queued = sAudioVblankNeed - sAudioVblankDone;
-
-    if (!mzm_audio_is_vblank_active() || !gNdsInVblankWait)
-    {
-        /* Main thread is busy; defer pending audio frames to nds_audio_pump() */
-        if (pending > queued)
-            sAudioVblankNeed += (pending - queued);
-    }
-    else
+    if (mzm_audio_is_vblank_active() && gNdsInVblankWait)
     {
         /* Main thread will run UpdateAudio() right after VBlank for 1 frame;
-         * queue any additional catch-up frames for nds_audio_pump(). */
+         * any remaining pending frames stay visible via curFrame - sStreamLastFrame. */
         sStreamLastFrame++;
         mzm_audio_advance_vblank();
         sAudioFrameReady = 1u;
-        if (pending - 1u > queued)
-            sAudioVblankNeed += (pending - 1u - queued);
     }
 }
 
 /*
  * Cooperative main-thread audio pump called at safe checkpoints during I/O,
- * LZ77 decompression, and DMA transfers. Returns 1 if UpdateAudio() ran.
+ * LZ77/RLE decompression, and DMA transfers. Returns 1 if UpdateAudio() ran.
  */
 unsigned int nds_audio_pump(void)
 {
-    if (__builtin_expect(sAudioVblankDone == sAudioVblankNeed, 1))
-        return 0;
+    unsigned int ran = 0u;
+
     if (!sAudioInitialized || sInAudioPump || gNdsInIrq || mzm_audio_is_occupied())
+        return 0;
+    if (__builtin_expect(sStreamActive
+            ? (sStreamLastFrame == nds_stream_get_frames())
+            : (sAudioVblankDone == sAudioVblankNeed), 1))
         return 0;
 
     sInAudioPump = 1;
-    {
-        u32 lag = sAudioVblankNeed - sAudioVblankDone;
-        if (lag > sAudioMaxLag)
-            sAudioMaxLag = lag;
-    }
-    while (sAudioVblankDone != sAudioVblankNeed)
+    for (;;)
     {
         u32 oldIme = *(vu32 *)0x04000208u;
         *(vu32 *)0x04000208u = 0u;
-        sAudioVblankDone++;
-        sAudioPumpCount++;
-        if (sStreamActive && sStreamLastFrame != nds_stream_get_frames())
+        if (sStreamActive)
         {
-            sStreamLastFrame++;
-            mzm_audio_advance_vblank();
+            u32 curFrame = nds_stream_get_frames();
+            u32 pending  = curFrame - sStreamLastFrame;
+            if (pending == 0u)
+            {
+                *(vu32 *)0x04000208u = oldIme;
+                break;
+            }
+            if (pending > sAudioMaxLag)
+                sAudioMaxLag = pending;
+            if (pending > 4u)
+                nds_audio_snap_to_frame(curFrame);
+            else
+            {
+                sStreamLastFrame++;
+                mzm_audio_advance_vblank();
+            }
         }
+        else
+        {
+            if (sAudioVblankDone == sAudioVblankNeed)
+            {
+                *(vu32 *)0x04000208u = oldIme;
+                break;
+            }
+            sAudioVblankDone++;
+        }
+        sAudioPumpCount++;
         *(vu32 *)0x04000208u = oldIme;
         UpdateAudio();
+        ran = 1u;
     }
     sInAudioPump = 0;
-    return 1;
+    return ran;
 }
 
 /*

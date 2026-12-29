@@ -2,7 +2,7 @@
 #define NDS_HAL_H
 
 #include "types.h"
-#include "nds_vrom.h"
+#include <nds_vrom.h>
 
 /* Virtual GBA RAM buffers allocated in NDS Main RAM */
 extern u8 gNdsEwram[256 * 1024];

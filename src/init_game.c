@@ -50,8 +50,9 @@ void InitializeGame(void)
 #if defined(NDS) || defined(DUAL_MODE)
     if (IS_NDS())
     {
-        /* Analogous faster Slot-2 waitstates on NDS: SRAM 8c (4 GBA cycles), ROM N=6c (3 GBA cycles), S=4c */
-        *(vu16 *)0x04000204u = (*(vu16 *)0x04000204u & (u16)~0x001Fu) | 0x0019u;
+        /* Match GBA 3-1 ROM waitstates on NDS (33.5 MHz = 2x GBA clock):
+         * SRAM 18c, ROM N=8c (4 GBA cycles = 238 ns), S=4c (2 GBA cycles = 119 ns). */
+        *(vu16 *)0x04000204u = (*(vu16 *)0x04000204u & (u16)~0x001Fu) | 0x0017u;
     }
     else
 #endif

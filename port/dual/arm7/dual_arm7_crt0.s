@@ -16,9 +16,11 @@ _arm7_start:
     mvn     r1, #0
     str     r1, [r0, #0x214]        /* REG_IF  = 0xFFFFFFFF */
 
-    /* Setup IRQ stack (0x0380FF00) and SYS stack (0x0380FC00) */
+    /* Setup IRQ stack (0x0380FF00), SVC stack (0x0380FFE0), and SYS stack (0x0380FC00) */
     msr     cpsr_c, #0xD2           /* IRQ mode, IRQ/FIQ disabled */
     ldr     sp, =0x0380FF00
+    msr     cpsr_c, #0xD3           /* SVC mode, IRQ/FIQ disabled */
+    ldr     sp, =0x0380FFE0
     msr     cpsr_c, #0xDF           /* SYS mode, IRQ/FIQ disabled */
     ldr     sp, =0x0380FC00
 

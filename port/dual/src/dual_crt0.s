@@ -257,8 +257,9 @@ _nds_arm9_ram_trampoline:
     str     r1, [r0, #0x210]                    /* REG_IE  = 0 */
     /* Claim Slot-2 & Slot-1 for ARM9, conservative timing:
      * bits 0-1 = 3 (SRAM 18c), bits 2-3 = 1 (ROM N=8c), bit 4 = 1 (ROM S=4c),
-     * bit 7 = 0 (ARM9 owns Slot-2), bit 11 = 0 (ARM9 owns Slot-1), bit 14 = 1 (main RAM priority) */
-    mov     r1, #0x4000
+     * bit 7 = 0 (ARM9 owns Slot-2), bit 11 = 0 (ARM9 owns Slot-1),
+     * bit 14 = 1 (Main RAM sync), bit 15 = 1 (ARM7 Main RAM priority, prevents SPU FIFO starvation) */
+    mov     r1, #0xC000
     orr     r1, r1, #0x17
     add     r2, r0, #0x200
     strh    r1, [r2, #0x04]                     /* REG_EXMEMCNT */

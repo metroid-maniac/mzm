@@ -155,6 +155,10 @@ void RoomLoad(void)
     RoomSetInitialTilemap(0);
     RoomSetInitialTilemap(1);
     RoomSetInitialTilemap(2);
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+        nds_audio_pump();
+#endif
     AnimatedGraphicsLoad();
     AnimatedGraphicsTanksAnimationReset();
     HazeSetBackgroundEffect();
@@ -918,6 +922,10 @@ u32 RoomRleDecompress(u8 isBg, const u8* src, u8* dst)
 
 #undef RLE_READ_NEXT
 #undef RLE_PEEK
+#if defined(NDS) || defined(DUAL_MODE)
+    if (IS_NDS())
+        nds_audio_pump();
+#endif
     return size;
 }
 
